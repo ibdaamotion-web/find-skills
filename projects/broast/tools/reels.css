@@ -1,0 +1,45 @@
+
+/* ---- reels 1080x1920 overrides ---- */
+#streak { left:-200px; width:1480px; }
+.fullv { position:absolute; inset:0; opacity:0; z-index:3; }
+.fullv video { position:absolute; left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+.mfull { left:0; top:0; width:1080px; height:1920px; -webkit-mask-image:none; mask-image:none; }
+.housev { position:absolute; left:-437px; top:600px; width:1955px; height:1100px; opacity:0; z-index:3;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%); }
+.housev video { position:absolute; left:0; top:0; width:1955px; height:1100px; object-fit:cover; }
+.tblock { top:220px; left:0; width:1080px; height:auto; justify-content:flex-start; }
+.tape { margin-top:26px; }
+.tape .price { font-size:128px; }
+#topshade { position:absolute; left:0; top:0; width:1080px; height:1050px; z-index:14; opacity:0;
+  background: linear-gradient(to bottom, rgba(20,2,2,.8), rgba(20,2,2,.45) 55%, transparent); }
+#hooktxt { z-index:15; }
+.bigtag { font-size:150px; }
+.shutter { left:0; width:1080px; height:640px; }
+.divider { left:0; width:1080px; height:8px; }
+#cardstack { left:40px; top:430px; width:1000px; height:760px; }
+.card { left:60px; top:40px; width:880px; height:640px; }
+#mealtitle { left:0; width:1080px; top:190px; font-size:140px; }
+#counter { left:0; width:1080px; top:1140px; height:300px; }
+#mealtape { left:250px; top:1460px; }
+#tagEnd { left:0; width:1080px; top:905px; font-size:112px; }
+#bar { left:0; bottom:auto; top:1440px; width:1080px; height:480px; flex-direction:column; justify-content:flex-start; gap:16px; padding:46px 30px 0; background: linear-gradient(to bottom, #c62020, #7d0b0b 45%, #2a0303); }
+#addr { font-size:36px; gap:12px; }
+#addr .ico { width:52px; height:52px; }
+#phone { font-size:94px; }
+#wipe { width:1500px; height:2000px; }
+#vig { background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,.45) 100%); }
+
+#heat { position:absolute; left:-100px; right:-100px; bottom:-200px; height:1100px; opacity:0; z-index:5; pointer-events:none; mix-blend-mode:screen;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,120,20,.55), rgba(255,60,0,.18) 45%, transparent 70%); }
+
+.tape .slogan { font-family:'Lalezar'; font-size:92px; line-height:1.35; color:var(--red); white-space:nowrap; }
+#bar { gap:6px !important; padding-top:34px !important; }
+#phone, #wa { display:flex; align-items:center; gap:22px; font-family:'MontX'; font-weight:900; font-size:84px; color:var(--yellow); letter-spacing:2px; text-shadow: 0 5px 0 var(--red2); }
+#wa .ico, #phone .ico { width:70px; height:70px; }
+
+/* brand orange (logo circle / menu) instead of red */
+#base { background: radial-gradient(ellipse at 50% 42%, #FFB347 0%, #F7931E 38%, #E06A0C 72%, #9C3F06 100%) !important; }
+.rays { background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.42) 0deg 7deg, rgba(255,255,255,0) 7deg 20deg) !important; }
+#endshade { background: linear-gradient(to bottom, rgba(247,147,30,.55), rgba(224,106,12,.7) 55%, rgba(120,45,5,.9)) !important; }
+#vig { background: radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(80,25,0,.35) 100%) !important; }
+.bigtag, #tagEnd, #mealtitle { text-shadow: 0 9px 0 #9C3F06, 0 0 40px rgba(120,40,0,.55) !important; }
