@@ -1,0 +1,128 @@
+[
+ {
+  "i": 0,
+  "start": 0.0,
+  "d": 3.3,
+  "src": "/home/user/find-skills/projects/broast/fried-chicken-screen/intro_logo_v1.mp4",
+  "note": "logo intro"
+ },
+ {
+  "i": 1,
+  "start": 3.3,
+  "d": 4.2,
+  "src": "plate",
+  "note": "rooster box"
+ },
+ {
+  "i": 2,
+  "start": 7.2,
+  "d": 1.8,
+  "src": "497f41f9",
+  "note": "hook float"
+ },
+ {
+  "i": 3,
+  "start": 9.0,
+  "d": 1.857,
+  "src": "497f41f9",
+  "note": "hook splash"
+ },
+ {
+  "i": 4,
+  "start": 10.507,
+  "d": 4.0,
+  "src": "acfd9bac",
+  "note": "spice"
+ },
+ {
+  "i": 5,
+  "start": 14.257,
+  "d": 1.714,
+  "src": "73c9aae2",
+  "note": "flour"
+ },
+ {
+  "i": 6,
+  "start": 15.671,
+  "d": 2.5,
+  "src": "05d35a7a",
+  "note": "oil"
+ },
+ {
+  "i": 7,
+  "start": 17.871,
+  "d": 4.0,
+  "src": "66adbf21",
+  "note": "rise"
+ },
+ {
+  "i": 8,
+  "start": 21.871,
+  "d": 2.5,
+  "src": "684e2ac9",
+  "note": "rise2"
+ },
+ {
+  "i": 9,
+  "start": 24.071,
+  "d": 4.0,
+  "src": "1148ed22",
+  "note": "split"
+ },
+ {
+  "i": 10,
+  "start": 27.771,
+  "d": 3.5,
+  "src": "aa64f4c4",
+  "note": "vortex"
+ },
+ {
+  "i": 11,
+  "start": 30.971,
+  "d": 4.0,
+  "src": "3da13eba",
+  "note": "hot sauce"
+ },
+ {
+  "i": 12,
+  "start": 34.671,
+  "d": 4.0,
+  "src": "bb5b8e1a",
+  "note": "garlic drizzle"
+ },
+ {
+  "i": 13,
+  "start": 38.371,
+  "d": 4.5,
+  "src": "b43bc616",
+  "note": "strips"
+ },
+ {
+  "i": 14,
+  "start": 42.871,
+  "d": 2.5,
+  "src": "e91b0d8f",
+  "note": "strip steam"
+ },
+ {
+  "i": 15,
+  "start": 45.071,
+  "d": 5.0,
+  "src": "6dc2b585",
+  "note": "box boom"
+ },
+ {
+  "i": 16,
+  "start": 49.771,
+  "d": 4.0,
+  "src": "7eb8fa2a",
+  "note": "box sauces"
+ },
+ {
+  "i": 17,
+  "start": 53.421,
+  "d": 8.0,
+  "src": "66adbf21",
+  "note": "end bg"
+ }
+]

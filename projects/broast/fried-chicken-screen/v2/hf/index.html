@@ -40,7 +40,7 @@ html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
   background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
   -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%); mask-image:radial-gradient(circle,#000 8%,transparent 55%); }
 #knock, #thumbs, #rbox { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-#crack { position:absolute; inset:0; }
+#rboxW { position:absolute; inset:0; }
 /* end */
 #endLogo { position:absolute; left:1130px; top:40px; width:470px; height:611px; filter:drop-shadow(0 30px 40px rgba(40,6,0,.6)); }
 #cta { position:absolute; left:1035px; top:650px; width:660px; text-align:center; font-size:118px; line-height:1.15; direction:rtl; }
@@ -55,17 +55,12 @@ html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="93.972" data-width="1920" data-height="1080">
-<video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="93.972" data-track-index="0" muted playsinline></video>
-<div id="plateB" class="clip" data-start="0.0" data-duration="4.2" data-track-index="1" data-layout-allow-overflow><div id="raysB"></div></div>
-<video id="rbox" class="clip" src="assets/v/rbox.webm" data-start="0.0" data-duration="4.2" data-track-index="2" muted playsinline></video>
-<div id="plate" class="clip" data-start="35.439" data-duration="4.4" data-track-index="1" data-layout-allow-overflow><div id="rays"></div>
-<div id="crack"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><g id="crackg" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round">
-<path d="M1180 420 L1300 300 L1380 330 L1520 180"/><path d="M1180 420 L1350 470 L1480 440 L1700 520"/><path d="M1180 420 L1240 560 L1210 700 L1290 860"/>
-<path d="M1180 420 L1060 330 L980 360 L860 220"/><path d="M1180 420 L1050 520 L930 510 L760 640"/><path d="M1300 300 L1330 230"/><path d="M1350 470 L1380 560"/><circle cx="1180" cy="420" r="26"/></g></svg></div></div>
-<video id="knock" class="clip" src="assets/v/knock.webm" data-start="35.439" data-duration="4.4" data-media-start="0.6" data-track-index="2" muted playsinline></video>
-<video id="thumbs" class="clip" src="assets/v/thumbs.webm" data-start="85.972" data-duration="5.8" data-track-index="2" muted playsinline></video>
-<div id="fx" class="clip" data-start="0" data-duration="93.972" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap>
+<div id="root" data-composition-id="main" data-start="0" data-duration="61.421" data-width="1920" data-height="1080">
+<video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="61.421" data-track-index="0" muted playsinline></video>
+<div id="plateB" class="clip" data-start="3.3" data-duration="4.2" data-track-index="1" data-layout-allow-overflow><div id="raysB"></div></div>
+<div id="rboxW"><video id="rbox" class="clip" src="assets/v/rbox.webm" data-start="3.3" data-duration="4.2" data-track-index="2" muted playsinline></video></div>
+<video id="thumbs" class="clip" src="assets/v/thumbs.webm" data-start="53.421" data-duration="5.8" data-track-index="2" muted playsinline></video>
+<div id="fx" class="clip" data-start="0" data-duration="61.421" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap>
 <div id="vig" class="ov"></div>
 <div id="L1" class="leak"></div><div id="L2" class="leak"></div>
 <div id="flare"></div>
@@ -100,12 +95,12 @@ html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
 </div>
 </div>
 <script>
-const CUES = [["c_rb", "words", 0.3, 2.25], ["c_hook1", "rise", 4.1, 5.6], ["c_hook2", "slam", 5.85, 8.439], ["c_spice", "words", 16.239, 20.489], ["c_oil", "words", 23.639, 25.739], ["c_rise", "slam", 26.589, 31.739], ["c_rise2", "slide", 27.089, 31.739], ["c_split", "words", 40.539, 44.789], ["c_vortex", "words", 45.489, 48.739], ["c_hot", "words", 49.689, 55.339], ["c_garlic", "words", 56.289, 61.439], ["c_strips1", "words", 62.239, 67.672], ["c_strips2", "slam", 63.039, 67.672], ["c_box1", "words", 71.522, 78.372], ["c_box2", "words", 73.022, 78.372], ["c_meal1", "words", 79.022, 85.972], ["c_meal2", "words", 80.022, 85.972]];
-const LEAKS = [3.85, 5.65, 8.239, 15.339, 20.539, 23.139, 25.589, 31.789, 35.439, 39.539, 44.789, 48.689, 55.289, 61.439, 67.672, 70.822, 78.422, 85.972];
+const CUES = [["c_rb", "words", 3.9, 5.55], ["c_hook1", "rise", 7.45, 8.95], ["c_hook2", "slam", 9.2, 10.757], ["c_spice", "words", 11.407, 14.157], ["c_oil", "words", 16.171, 17.971], ["c_rise", "slam", 18.871, 21.521], ["c_rise2", "slide", 19.371, 21.521], ["c_split", "words", 25.071, 27.721], ["c_vortex", "words", 28.471, 31.021], ["c_hot", "words", 31.971, 34.621], ["c_garlic", "words", 35.671, 38.321], ["c_strips1", "words", 39.171, 42.521], ["c_strips2", "slam", 39.971, 42.521], ["c_box1", "words", 45.771, 49.721], ["c_box2", "words", 47.071, 49.721], ["c_meal1", "words", 50.371, 53.421], ["c_meal2", "words", 50.871, 53.421]];
+const LEAKS = [7.2, 15.671, 24.071, 30.971, 38.371, 53.421];
 const PBD = 4.2;
-const BOOM = 9.939, PS = 35.439, PD = 4.4, ES = 85.972, ED = 8.0, TOTAL = 93.972;
-const SPLASH = 5.85;
-gsap.set([".kt", ".kt .w", ".echo", ".ring", "#logoWrap", "#bug", "#endLogo", "#cta", "#endBar", "#strobe", "#fade", ".leak", "#flare", "#crackg"], { opacity: 0 });
+const BUG = 7.2, PBS = 3.3, ES = 53.421, ED = 8.0, TOTAL = 61.421;
+const SPLASH = 9.2;
+gsap.set([".kt", ".kt .w", ".echo", ".ring", "#logoWrap", "#bug", "#endLogo", "#cta", "#endBar", "#strobe", "#fade", ".leak", "#flare"], { opacity: 0 });
 const tl = gsap.timeline({ paused: true });
 const ni = { immediateRender: false };
 
@@ -124,7 +119,7 @@ CUES.forEach(([id, anim, tin, tout]) => {
     tl.fromTo(words, { opacity: 0, scale: 3, rotation: -5 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.24, ease: "power4.in", ...ni }, tin)
       .to(words, { scale: 1.07, duration: 0.08 }, tin + 0.24).to(words, { scale: 1, duration: 0.45, ease: "elastic.out(1.1,0.45)" }, tin + 0.32);
   } else if (anim === "words") {
-    words.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 120, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.4)", ...ni }, tin + i * 0.2));
+    words.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 120, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.4)", ...ni }, tin + i * (words.length > 4 ? 0.1 : 0.2)));
   } else if (anim === "rise") {
     tl.fromTo(words, { opacity: 0, y: 80, scaleX: 1.4 }, { opacity: 1, y: 0, scaleX: 1, duration: 0.6, ease: "expo.out", ...ni }, tin);
   } else if (anim === "slide") {
@@ -140,22 +135,13 @@ tl.fromTo("#strobe", { opacity: 0.7 }, { opacity: 0, duration: 0.12, ...ni }, SP
 tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.5, ease: "expo.out", ...ni }, SPLASH + 0.2);
 
 // logo out of the box explosion, then flies to the corner bug
-tl.fromTo("#logoWrap", { opacity: 0, scale: 0.2, rotation: -20 }, { opacity: 1, scale: 1.12, rotation: 0, duration: 0.35, ease: "back.out(2)", ...ni }, BOOM)
-  .to("#logoWrap", { scale: 1, duration: 0.5, ease: "elastic.out(1,0.5)" }, BOOM + 0.35)
-  .fromTo(".ring", { opacity: 0.9, scale: 0.5 }, { opacity: 0, scale: 4.5, duration: 0.8, ease: "expo.out", stagger: 0.1, ...ni }, BOOM + 0.05)
-  .fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.6, ease: "expo.out", ...ni }, BOOM + 0.05)
-  .fromTo("#logoShine", { backgroundPosition: "120% 0" }, { backgroundPosition: "-40% 0", duration: 0.8, ease: "power2.inOut", ...ni }, BOOM + 1.0)
-  .to("#logoWrap", { x: 853, y: -424, scale: 0.227, duration: 0.6, ease: "power3.inOut" }, BOOM + 3.0)
-  .set("#logoWrap", { opacity: 0 }, BOOM + 3.6).set("#bug", { opacity: 1 }, BOOM + 3.6);
 
 // hook: rooster thrusts the box, chicken bursts at camera
-tl.fromTo("#raysB", { rotation: 0 }, { rotation: 30, duration: PBD, ease: "none", ...ni }, 0);
-tl.fromTo("#strobe", { opacity: 0.55 }, { opacity: 0, duration: 0.12, ...ni }, 2.3);
-tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.5, ease: "expo.out", ...ni }, 2.3);
-// rooster plate: rays + crack on the knock
-tl.fromTo("#rays", { rotation: 0 }, { rotation: 25, duration: PD, ease: "none", ...ni }, PS);
-tl.fromTo("#crackg", { opacity: 0, scale: 0.2, transformOrigin: "1180px 420px" }, { opacity: 0.95, scale: 1, duration: 0.18, ease: "expo.out", ...ni }, PS + 2.3);
-tl.fromTo("#strobe", { opacity: 0.5 }, { opacity: 0, duration: 0.1, ...ni }, PS + 2.3);
+tl.fromTo("#raysB", { rotation: 0 }, { rotation: 30, duration: PBD, ease: "none", ...ni }, PBS);
+tl.fromTo("#rboxW", { scale: 0.3, y: 500, rotation: -8 }, { scale: 1, y: 0, rotation: 0, duration: 0.55, ease: "back.out(1.7)", ...ni }, PBS);
+tl.fromTo("#strobe", { opacity: 0.55 }, { opacity: 0, duration: 0.12, ...ni }, PBS + 2.3);
+tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.5, ease: "expo.out", ...ni }, PBS + 2.3);
+tl.to("#bug", { opacity: 1, duration: 0.4 }, BUG);
 
 // end card
 tl.to("#bug", { opacity: 0, duration: 0.3 }, ES);

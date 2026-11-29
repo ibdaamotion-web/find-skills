@@ -9,6 +9,8 @@ TMP = sys.argv[3] if len(sys.argv) > 3 else "/tmp/v2seg"
 os.makedirs(TMP, exist_ok=True)
 
 def src(key):
+    if os.path.exists(key):
+        return key
     return glob.glob(os.path.join(CL, key + "-*.mp4"))[0]
 
 def run(cmd):
@@ -71,7 +73,7 @@ def main():
     for i, (p, d) in enumerate(segs):
         inputs += ["-i", p]
     for i in range(len(segs)):
-        fc.append(f"[{i}:v]fps=30,setpts=PTS-STARTPTS,settb=1/30[n{i}]")
+        fc.append(f"[{i}:v]fps=30,setsar=1,setpts=PTS-STARTPTS,settb=1/30[n{i}]")
     cur = "[n0]"
     total = segs[0][1]
     for i in range(1, len(segs)):
