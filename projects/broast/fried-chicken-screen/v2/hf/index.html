@@ -55,12 +55,12 @@ html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="78.821" data-width="1920" data-height="1080">
-<video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="78.821" data-track-index="0" muted playsinline></video>
-<div id="plateB" class="clip" data-start="3.3" data-duration="6.5" data-track-index="1" data-layout-allow-overflow><div id="raysB"></div></div>
-<div id="rboxW"><video id="rbox" class="clip" src="assets/v/rbox.webm" data-start="3.3" data-duration="6.5" data-track-index="2" muted playsinline></video></div>
-<video id="thumbs" class="clip" src="assets/v/thumbs.webm" data-start="70.821" data-duration="5.8" data-track-index="2" muted playsinline></video>
-<div id="fx" class="clip" data-start="0" data-duration="78.821" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap>
+<div id="root" data-composition-id="main" data-start="0" data-duration="117.55" data-width="1920" data-height="1080">
+<video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="117.55" data-track-index="0" muted playsinline></video>
+<div id="plateB" class="clip" data-start="3.3" data-duration="7.55" data-track-index="1" data-layout-allow-overflow><div id="raysB"></div></div>
+<div id="rboxW"><video id="rbox" class="clip" src="assets/v/rbox.webm" data-start="3.3" data-duration="7.55" data-track-index="2" muted playsinline></video></div>
+<video id="thumbs" class="clip" src="assets/v/thumbs.webm" data-start="109.55" data-duration="5.8" data-track-index="2" muted playsinline></video>
+<div id="fx" class="clip" data-start="0" data-duration="117.55" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap>
 <div id="vig" class="ov"></div>
 <div id="L1" class="leak"></div><div id="L2" class="leak"></div>
 <div id="flare"></div>
@@ -97,11 +97,11 @@ html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
 </div>
 </div>
 <script>
-const CUES = [["c_spice2", "words", 17.107, 19.107], ["c_orbit", "words", 59.271, 62.421], ["c_rb", "words", 3.9, 5.55], ["c_hook1", "rise", 9.75, 11.25], ["c_hook2", "slam", 11.5, 13.057], ["c_spice", "words", 13.707, 16.457], ["c_oil", "words", 20.971, 22.771], ["c_rise", "slam", 23.671, 26.321], ["c_rise2", "slide", 24.171, 26.321], ["c_split", "words", 29.871, 32.521], ["c_vortex", "words", 36.071, 38.621], ["c_hot", "words", 40.971, 43.621], ["c_garlic", "words", 44.671, 47.321], ["c_strips1", "words", 52.871, 56.221], ["c_strips2", "slam", 53.671, 56.221], ["c_box1", "words", 63.171, 67.121], ["c_box2", "words", 64.471, 67.121], ["c_meal1", "words", 67.771, 70.821], ["c_meal2", "words", 68.271, 70.821]];
-const LEAKS = [9.5, 20.471, 28.871, 35.371, 43.671, 52.071, 67.171];
-const PBD = 6.5;
-const BUG = 9.5, PBS = 3.3, ES = 70.821, ED = 8.0, TOTAL = 78.821;
-const SPLASH = 11.5;
+const CUES = [["c_spice2", "words", 22.55, 25.1], ["c_orbit", "words", 88.15, 95.2], ["c_rb", "words", 3.9, 5.55], ["c_hook1", "rise", 10.65, 13.15], ["c_hook2", "slam", 13.35, 16.85], ["c_spice", "words", 18.45, 22.15], ["c_oil", "words", 32.65, 35.15], ["c_rise", "slam", 35.75, 41.25], ["c_rise2", "slide", 36.25, 41.25], ["c_split", "words", 50.35, 56.9], ["c_vortex", "words", 57.35, 60.7], ["c_hot", "words", 61.35, 67.9], ["c_garlic", "words", 68.65, 75.2], ["c_strips1", "words", 75.75, 82.5], ["c_strips2", "slam", 76.55, 82.5], ["c_box1", "words", 95.65, 102.5], ["c_box2", "words", 96.95, 102.5], ["c_meal1", "words", 102.85, 109.8], ["c_meal2", "words", 103.35, 109.8]];
+const LEAKS = [];
+const PBD = 7.55;
+const BUG = 10.25, PBS = 3.3, ES = 109.55, ED = 8.0, TOTAL = 117.55;
+const SPLASH = 13.35;
 gsap.set([".kt", ".kt .w", ".echo", ".ring", "#logoWrap", "#bug", "#endLogo", "#cta", "#endBar", "#strobe", "#fade", ".leak", "#flare"], { opacity: 0 });
 const tl = gsap.timeline({ paused: true });
 const ni = { immediateRender: false };
