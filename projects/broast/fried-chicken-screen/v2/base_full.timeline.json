@@ -2,125 +2,132 @@
  {
   "i": 0,
   "start": 0.0,
+  "d": 4.2,
+  "src": "plate",
+  "note": "rooster box"
+ },
+ {
+  "i": 1,
+  "start": 3.85,
   "d": 1.8,
   "src": "497f41f9",
   "note": "hook float"
  },
  {
-  "i": 1,
-  "start": 1.8,
+  "i": 2,
+  "start": 5.65,
   "d": 2.889,
   "src": "497f41f9",
   "note": "hook splash"
  },
  {
-  "i": 2,
-  "start": 4.389,
+  "i": 3,
+  "start": 8.239,
   "d": 7.5,
   "src": "6dc2b585",
   "note": "box boom + logo"
  },
  {
-  "i": 3,
-  "start": 11.489,
+  "i": 4,
+  "start": 15.339,
   "d": 5.5,
   "src": "acfd9bac",
   "note": "spice"
  },
  {
-  "i": 4,
-  "start": 16.689,
+  "i": 5,
+  "start": 20.539,
   "d": 3.0,
   "src": "73c9aae2",
   "note": "flour"
  },
  {
-  "i": 5,
-  "start": 19.289,
+  "i": 6,
+  "start": 23.139,
   "d": 2.8,
   "src": "05d35a7a",
   "note": "oil"
  },
  {
-  "i": 6,
-  "start": 21.739,
+  "i": 7,
+  "start": 25.589,
   "d": 6.5,
   "src": "66adbf21",
   "note": "rise"
  },
  {
-  "i": 7,
-  "start": 27.939,
+  "i": 8,
+  "start": 31.789,
   "d": 4.0,
   "src": "684e2ac9",
   "note": "rise2"
  },
  {
-  "i": 8,
-  "start": 31.589,
+  "i": 9,
+  "start": 35.439,
   "d": 4.4,
   "src": "plate",
   "note": "rooster plate"
  },
  {
-  "i": 9,
-  "start": 35.689,
+  "i": 10,
+  "start": 39.539,
   "d": 5.6,
   "src": "1148ed22",
   "note": "split"
  },
  {
-  "i": 10,
-  "start": 40.939,
+  "i": 11,
+  "start": 44.789,
   "d": 4.2,
   "src": "aa64f4c4",
   "note": "vortex"
  },
  {
-  "i": 11,
-  "start": 44.839,
+  "i": 12,
+  "start": 48.689,
   "d": 7.0,
   "src": "3da13eba",
   "note": "hot sauce"
  },
  {
-  "i": 12,
-  "start": 51.439,
+  "i": 13,
+  "start": 55.289,
   "d": 6.5,
   "src": "bb5b8e1a",
   "note": "garlic drizzle"
  },
  {
-  "i": 13,
-  "start": 57.589,
+  "i": 14,
+  "start": 61.439,
   "d": 6.583,
   "src": "b43bc616",
   "note": "strips"
  },
  {
-  "i": 14,
-  "start": 63.822,
+  "i": 15,
+  "start": 67.672,
   "d": 3.5,
   "src": "e91b0d8f",
   "note": "strip steam"
  },
  {
-  "i": 15,
-  "start": 66.972,
+  "i": 16,
+  "start": 70.822,
   "d": 7.9,
   "src": "26b3fa88",
   "note": "box orbit"
  },
  {
-  "i": 16,
-  "start": 74.572,
+  "i": 17,
+  "start": 78.422,
   "d": 7.9,
   "src": "7eb8fa2a",
   "note": "box sauces"
  },
  {
-  "i": 17,
-  "start": 82.122,
+  "i": 18,
+  "start": 85.972,
   "d": 8.0,
   "src": "66adbf21",
   "note": "end bg"

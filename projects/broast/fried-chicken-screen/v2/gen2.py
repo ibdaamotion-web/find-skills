@@ -14,6 +14,7 @@ def end(note, pad=0.35):
 
 # kinetic text cues: id, lines [(text, cls, size)], top, anim, t_in, t_out
 CUES = [
+    ("c_rb", [("جاهز", "fill", 190), ("للقرمشة؟", "gold", 190)], 30, "words", at("rooster box", 0.3), at("rooster box", 2.25)),
     ("c_hook1", [("القرمشة دي", "fill", 210)], 360, "rise", at("hook float", 0.25), end("hook float", 0.05)),
     ("c_hook2", [("بتتشاف!", "gold", 330)], 300, "slam", at("hook splash", 0.2), end("hook splash", 0.1)),
     ("c_spice", [("سر", "fill", 240), ("التتبيلة", "gold", 240)], 330, "words", at("spice", 0.9), end("spice")),
@@ -35,6 +36,7 @@ CUES = [
 LEAKS = [s["start"] for s in TL[1:]]  # every cut gets a soft light sweep
 BOOM = at("box boom + logo", 1.7)
 PLATE = N["rooster plate"]
+PB = N["rooster box"]
 ENDS = N["end bg"]
 
 def cue_html(cid, lines, top):
@@ -81,11 +83,11 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#0d0505; 
   background:linear-gradient(110deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%); background-size:300% 100%; background-position:120% 0; }}
 .ring {{ position:absolute; left:50%; top:50%; width:400px; height:400px; margin:-200px 0 0 -200px; border-radius:50%; border:16px solid rgba(255,240,200,.9); }}
 /* rooster plate */
-#plate {{ position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 50% 50%, #ffb347 0%, #f7931e 38%, #e06a0c 70%, #9c3f06 100%); }}
-#rays {{ position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px;
+#plate, #plateB {{ position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 50% 50%, #ffb347 0%, #f7931e 38%, #e06a0c 70%, #9c3f06 100%); }}
+#rays, #raysB {{ position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px;
   background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
   -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%); mask-image:radial-gradient(circle,#000 8%,transparent 55%); }}
-#knock, #thumbs {{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }}
+#knock, #thumbs, #rbox {{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }}
 #crack {{ position:absolute; inset:0; }}
 /* end */
 #endLogo {{ position:absolute; left:1130px; top:40px; width:470px; height:611px; filter:drop-shadow(0 30px 40px rgba(40,6,0,.6)); }}
@@ -103,6 +105,8 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#0d0505; 
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1920" data-height="1080">
 <video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="{TOTAL}" data-track-index="0" muted playsinline></video>
+<div id="plateB" class="clip" data-start="{PB['start']}" data-duration="{PB['d']}" data-track-index="1" data-layout-allow-overflow><div id="raysB"></div></div>
+<video id="rbox" class="clip" src="assets/v/rbox.webm" data-start="{PB['start']}" data-duration="{PB['d']}" data-track-index="2" muted playsinline></video>
 <div id="plate" class="clip" data-start="{PLATE['start']}" data-duration="{PLATE['d']}" data-track-index="1" data-layout-allow-overflow><div id="rays"></div>
 <div id="crack"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><g id="crackg" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round">
 <path d="M1180 420 L1300 300 L1380 330 L1520 180"/><path d="M1180 420 L1350 470 L1480 440 L1700 520"/><path d="M1180 420 L1240 560 L1210 700 L1290 860"/>
@@ -130,6 +134,7 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#0d0505; 
 <script>
 const CUES = {cue_js};
 const LEAKS = {json.dumps(LEAKS)};
+const PBD = {PB['d']};
 const BOOM = {BOOM}, PS = {PLATE['start']}, PD = {PLATE['d']}, ES = {ENDS['start']}, ED = {ENDS['d']}, TOTAL = {TOTAL};
 const SPLASH = {at("hook splash", 0.2)};
 gsap.set([".kt", ".kt .w", ".echo", ".ring", "#logoWrap", "#bug", "#endLogo", "#cta", "#endBar", "#strobe", "#fade", ".leak", "#flare", "#crackg"], {{ opacity: 0 }});
@@ -175,6 +180,10 @@ tl.fromTo("#logoWrap", {{ opacity: 0, scale: 0.2, rotation: -20 }}, {{ opacity: 
   .to("#logoWrap", {{ x: 853, y: -424, scale: 0.227, duration: 0.6, ease: "power3.inOut" }}, BOOM + 3.0)
   .set("#logoWrap", {{ opacity: 0 }}, BOOM + 3.6).set("#bug", {{ opacity: 1 }}, BOOM + 3.6);
 
+// hook: rooster thrusts the box, chicken bursts at camera
+tl.fromTo("#raysB", {{ rotation: 0 }}, {{ rotation: 30, duration: PBD, ease: "none", ...ni }}, 0);
+tl.fromTo("#strobe", {{ opacity: 0.55 }}, {{ opacity: 0, duration: 0.12, ...ni }}, 2.3);
+tl.fromTo("#flare", {{ opacity: 1, scaleX: 0.1 }}, {{ opacity: 0, scaleX: 1.3, duration: 0.5, ease: "expo.out", ...ni }}, 2.3);
 // rooster plate: rays + crack on the knock
 tl.fromTo("#rays", {{ rotation: 0 }}, {{ rotation: 25, duration: PD, ease: "none", ...ni }}, PS);
 tl.fromTo("#crackg", {{ opacity: 0, scale: 0.2, transformOrigin: "1180px 420px" }}, {{ opacity: 0.95, scale: 1, duration: 0.18, ease: "expo.out", ...ni }}, PS + 2.3);

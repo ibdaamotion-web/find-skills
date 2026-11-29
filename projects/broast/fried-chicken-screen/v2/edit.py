@@ -14,14 +14,18 @@ def src(key):
 def run(cmd):
     subprocess.run(cmd, check=True)
 
+import hashlib
+def shot_key(s):
+    return hashlib.md5(json.dumps({k: v for k, v in s.items() if k not in ("tr", "td", "note")}, sort_keys=True).encode()).hexdigest()[:12]
+
 def render_shot(i, s):
-    if os.environ.get("REUSE"):
-        out = os.path.join(TMP, f"s{i:03d}.mp4")
+    if True:
+        out = os.path.join(TMP, f"h{shot_key(s)}.mp4")
         if os.path.exists(out):
             return out, (s["d"] if s.get("plate") else (s["b"] - s["a"]) / s.get("sp", 1.0))
     if s.get("plate"):
         d = s["d"]
-        out = os.path.join(TMP, f"s{i:03d}.mp4")
+        out = os.path.join(TMP, f"h{shot_key(s)}.mp4")
         run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
              f"gradients=s={W}x{H}:r=30:type=radial:c0=0xFFB347:c1=0xF7931E:c2=0xE06A0C:c3=0x9C3F06:nb_colors=4:x0=960:y0=540:x1=1920:y1=1080:speed=0.00001",
              "-t", f"{d}", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "14", "-r", "30", out])
@@ -54,7 +58,7 @@ def render_shot(i, s):
     if s.get("blurin"):
         pass
     vf.append("unsharp=5:5:0.5,format=yuv420p")
-    out = os.path.join(TMP, f"s{i:03d}.mp4")
+    out = os.path.join(TMP, f"h{shot_key(s)}.mp4")
     run(["ffmpeg", "-v", "error", "-y", "-i", src(s["src"]), "-an", "-vf", ",".join(vf), "-t", f"{d:.4f}",
          "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-r", "30", out])
     return out, d
