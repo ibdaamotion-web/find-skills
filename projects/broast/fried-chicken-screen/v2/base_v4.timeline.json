@@ -1,0 +1,170 @@
+[
+ {
+  "i": 0,
+  "start": 0.0,
+  "d": 3.3,
+  "src": "/home/user/find-skills/projects/broast/fried-chicken-screen/intro_logo_v1.mp4",
+  "note": "logo intro"
+ },
+ {
+  "i": 1,
+  "start": 3.3,
+  "d": 6.5,
+  "src": "plate",
+  "note": "rooster box"
+ },
+ {
+  "i": 2,
+  "start": 9.5,
+  "d": 1.8,
+  "src": "497f41f9",
+  "note": "hook float"
+ },
+ {
+  "i": 3,
+  "start": 11.3,
+  "d": 1.857,
+  "src": "497f41f9",
+  "note": "hook splash"
+ },
+ {
+  "i": 4,
+  "start": 12.807,
+  "d": 4.0,
+  "src": "acfd9bac",
+  "note": "spice"
+ },
+ {
+  "i": 5,
+  "start": 16.807,
+  "d": 2.5,
+  "src": "acfd9bac",
+  "note": "spice2"
+ },
+ {
+  "i": 6,
+  "start": 19.057,
+  "d": 1.714,
+  "src": "73c9aae2",
+  "note": "flour"
+ },
+ {
+  "i": 7,
+  "start": 20.471,
+  "d": 2.5,
+  "src": "05d35a7a",
+  "note": "oil"
+ },
+ {
+  "i": 8,
+  "start": 22.671,
+  "d": 4.0,
+  "src": "66adbf21",
+  "note": "rise"
+ },
+ {
+  "i": 9,
+  "start": 26.671,
+  "d": 2.5,
+  "src": "684e2ac9",
+  "note": "rise2"
+ },
+ {
+  "i": 10,
+  "start": 28.871,
+  "d": 4.0,
+  "src": "1148ed22",
+  "note": "split"
+ },
+ {
+  "i": 11,
+  "start": 32.571,
+  "d": 3.1,
+  "src": "1148ed22",
+  "note": "split ring"
+ },
+ {
+  "i": 12,
+  "start": 35.371,
+  "d": 3.5,
+  "src": "aa64f4c4",
+  "note": "vortex"
+ },
+ {
+  "i": 13,
+  "start": 38.871,
+  "d": 1.4,
+  "src": "6fd2ac00",
+  "note": "knife open"
+ },
+ {
+  "i": 14,
+  "start": 39.971,
+  "d": 4.0,
+  "src": "3da13eba",
+  "note": "hot sauce"
+ },
+ {
+  "i": 15,
+  "start": 43.671,
+  "d": 4.0,
+  "src": "bb5b8e1a",
+  "note": "garlic drizzle"
+ },
+ {
+  "i": 16,
+  "start": 47.671,
+  "d": 2.5,
+  "src": "bb5b8e1a",
+  "note": "garlic settle"
+ },
+ {
+  "i": 17,
+  "start": 49.871,
+  "d": 2.5,
+  "src": "b43bc616",
+  "note": "strips sauce"
+ },
+ {
+  "i": 18,
+  "start": 52.071,
+  "d": 4.5,
+  "src": "b43bc616",
+  "note": "strips"
+ },
+ {
+  "i": 19,
+  "start": 56.571,
+  "d": 2.5,
+  "src": "e91b0d8f",
+  "note": "strip steam"
+ },
+ {
+  "i": 20,
+  "start": 58.771,
+  "d": 4.0,
+  "src": "26b3fa88",
+  "note": "box orbit"
+ },
+ {
+  "i": 21,
+  "start": 62.471,
+  "d": 5.0,
+  "src": "6dc2b585",
+  "note": "box boom"
+ },
+ {
+  "i": 22,
+  "start": 67.171,
+  "d": 4.0,
+  "src": "7eb8fa2a",
+  "note": "box sauces"
+ },
+ {
+  "i": 23,
+  "start": 70.821,
+  "d": 8.0,
+  "src": "66adbf21",
+  "note": "end bg"
+ }
+]
