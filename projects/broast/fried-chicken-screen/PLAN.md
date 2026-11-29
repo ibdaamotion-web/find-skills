@@ -185,3 +185,38 @@ H1 بيبيع الفرايد تشيكن بالظبط، يعني القرمشة. 
 2. **المدة:** هل الشاشة بتسمح بـ 45 ث في الدورة، ولا أقصر من كده؟
 3. **المشاهد اللي عندك:** ابعتها، وأنا أحدد هتتحط فين في الستوري بورد وإيه اللي لسه محتاجين نولده.
 4. **اللي مكتوب على الشاشة:** نكتب فيه «اطلب دلوقتي» ولا «توصيل»؟
+
+---
+
+## 9. المشاهد المرجعية اللي اتبعتت (4 تسجيلات شاشة من Pinterest)
+
+**مهم:** دي فيديوهات بتاعة ناس تانية، وعليها علامات مائية (Aanya UGC Studio / Vallarta / Next Frame / Fallrugs Food) وواجهة التطبيق، ورأسي 720×1600. **مش هنحط أي فريم منها في الإعلان.** هنستخدمها **مرجع للستايل**، ونولد مشاهدنا في Flow بهوية Broast:
+- خلفية أحمر غامق لحد أسود
+- إضاءة حافة برتقالي
+- علبة كرافت
+- والديك
+
+| المرجع | اللي عاجبنا فيه | هيتحط فين | البرومبت |
+|---|---|---|---|
+| R1 · Next Frame (فرخة ← دقيق ← زيت ← دهبي) | نفس قصتنا بالظبط: انفجار الدقيق، وكاميرا جوه الزيت والفقاقيع | S02 · S03 · S04 | موجودين فوق، مع تعديل بسيط تحت |
+| R2 · Aanya (دبوس طاير + فتافيت لفّة حلزونية + الفلقة بالبخار) | الفتافيت اللي بتلف حوالين القطعة، والبخار وقت الفلقة | S01 · S05 · لوب الإند كارد | R2-a تحت |
+| R3 · Vallarta (صوص بيتصب على القطعة) | صوص لامع بيتصب في سلو موشن | لقطة جديدة S08b قبل كارت المحتويات | R3-a تحت |
+| R4 · Fallrugs (سكينة بتقطع قشرة مقرمشة + فتافيت على الخشب) | صوت القرمشة «بيتشاف» من الفتافيت | S10 الاستربس | R4-a تحت |
+
+### R2-a — الدبوس في دوامة فتافيت (Quality) — بديل/إضافة لـ S01 وخلفية الإند كارد
+> Medium macro shot, one large golden crispy fried chicken drumstick floats and slowly rotates in the center of the frame, hundreds of golden crunchy crumbs and tiny oil droplets spiral around it in a slow vortex, thin wisps of steam rise from it, a small kraft paper box with fried chicken pieces softly out of focus below, deep dark-red to black background with warm orange bokeh, strong orange rim light, camera slow 45-degree orbit. [FOOD LOOK] [END]
+
+### S04 (تعديل بعد R1) — الغطسة في الزيت
+> أضف للبرومت: `extreme close-up inside the oil: the floured coating puffs up, thousands of tiny bubbles cling and rise around the drumstick as it turns from pale to deep golden in one continuous shot`
+
+### R3-a — صوص حار بيتصب (Fast) — S08b
+> Close-up, a glossy red hot sauce is poured in slow motion over a crispy golden fried chicken breast sitting in an open kraft paper box, the sauce ribbons and drips into the crunchy crags, droplets splash, steam, dark-red to black background, orange rim light, slow push-in. [FOOD LOOK] [END]
+
+### R4-a — قطع الاستربس (Fast) — S10
+> Close-up, a chef's knife slices through a thick crispy golden chicken strip on a dark wooden board in slow motion, the crunchy coating shatters and golden crumbs scatter across the board, juicy white meat revealed with steam, three more strips stacked behind, dark-red to black background, orange rim light. [FOOD LOOK] [END]
+
+**هوية البراند جوه الشغل المولَّد:**
+- **Ingredients:** صورة علبة الكرافت وصور القطع من المنيو (`deliverables/broast-refs/S08_box-*.jpg`).
+- **اللوجو:** مش هيتولد في Flow خالص. هيتحط في الإديت على العلبة (Tracking) وفي الإطار.
+- **الإطار البرتقالي #F7931E:** موجود ثابت حوالين الكادر طول الفيديو، والأكل بيخرج منه.
+- **الألوان:** الجريد بيتظبط على البرتقالي والأحمر بتوع المنيو.
