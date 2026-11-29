@@ -23,7 +23,7 @@ def render_shot(i, s):
         d = s["d"]
         out = os.path.join(TMP, f"s{i:03d}.mp4")
         run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
-             f"gradients=s={W}x{H}:r=30:type=radial:c0=0xFFB347:c1=0xF7931E:c2=0xE06A0C:c3=0x9C3F06:nb_colors=4:x0=960:y0=540:x1=0:y1=-200:speed=0",
+             f"gradients=s={W}x{H}:r=30:type=radial:c0=0xFFB347:c1=0xF7931E:c2=0xE06A0C:c3=0x9C3F06:nb_colors=4:x0=960:y0=540:x1=1920:y1=1080:speed=0.00001",
              "-t", f"{d}", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "14", "-r", "30", out])
         return out, d
     """s: src, a, b, sp (speed), mi (interp), z0/z1 punch zoom, shake [t,...], rgb, rev, cx/cy zoom centre"""

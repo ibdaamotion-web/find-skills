@@ -25,12 +25,12 @@ CUES = [
     ("c_hot", [("صوص حار", "gold", 230), ("يولّع", "fill", 230)], 120, "words", at("hot sauce", 1.0), end("hot sauce")),
     ("c_garlic", [("تومية", "gold", 220), ("على الاستربس", "fill", 220)], 120, "words", at("garlic drizzle", 1.0), end("garlic drizzle")),
     ("c_strips1", [("وجبات", "fill", 210), ("المكس", "gold", 210)], 150, "words", at("strips", 0.8), end("strips")),
-    ("c_strips2", [("والاستربس", "gold", 210)], 450, "slam", at("strips", 1.6), end("strips")),
+    ("c_strips2", [("والاستربس", "gold", 210)], 760, "slam", at("strips", 1.6), end("strips")),
     ("c_box1", [("وجبات", "fill", 240), ("البروست", "gold", 240)], 110, "words", at("box orbit", 0.7), end("box orbit")),
     ("c_box2", [("من قطعتين", "fill", 150), ("لحد", "fill", 150), ("12 قطعة", "gold", 150)], 690, "words", at("box orbit", 2.2), end("box orbit")),
     ("c_meal1", [("وكل وجبة", "fill", 180), ("معاها", "gold", 180)], 90, "words", at("box sauces", 0.6), end("box sauces")),
-    ("c_meal2", [("بطاطس", "fill", 120), ("•", "gold", 120), ("رز", "fill", 120), ("•", "gold", 120), ("عيش", "fill", 120), ("•", "gold", 120),
-                 ("كولسلو", "fill", 120), ("•", "gold", 120), ("تومية", "fill", 120), ("•", "gold", 120), ("كاتشب", "fill", 120)], 860, "words", at("box sauces", 1.6), end("box sauces")),
+    ("c_meal2", [("بطاطس", "fill", 100), ("•", "gold", 100), ("رز", "fill", 100), ("•", "gold", 100), ("عيش", "fill", 100), ("•", "gold", 100),
+                 ("كولسلو", "fill", 100), ("•", "gold", 100), ("تومية", "fill", 100), ("•", "gold", 100), ("كاتشب", "fill", 100)], 880, "words", at("box sauces", 1.6), end("box sauces")),
 ]
 LEAKS = [s["start"] for s in TL[1:]]  # every cut gets a soft light sweep
 BOOM = at("box boom + logo", 1.7)
@@ -69,7 +69,8 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#0d0505; 
   background:linear-gradient(90deg, transparent, rgba(255,190,90,.6) 30%, #fff 50%, rgba(255,190,90,.6) 70%, transparent);
   box-shadow:0 0 40px 14px rgba(255,160,40,.85), 0 0 140px 40px rgba(255,120,0,.45); }}
 .kt {{ position:absolute; left:60px; right:60px; text-align:center; direction:rtl; line-height:1.05; }}
-.kt .w {{ display:inline-block; margin:0 18px; }}
+.kt .w {{ display:inline-block; margin:0 14px; }}
+#c_meal2 {{ white-space:nowrap; left:0; right:0; }}
 .fill {{ color:#fff; -webkit-text-stroke:12px var(--redk); paint-order:stroke fill; text-shadow:0 12px 0 var(--redk), 0 28px 60px rgba(0,0,0,.55); }}
 .gold {{ color:var(--gold); -webkit-text-stroke:12px var(--redk); paint-order:stroke fill; text-shadow:0 12px 0 var(--redk), 0 28px 60px rgba(0,0,0,.55); }}
 .echo {{ position:absolute; left:0; right:0; top:300px; text-align:center; direction:rtl; font-size:330px; line-height:1.05; color:transparent; -webkit-text-stroke:5px var(--gold); }}
@@ -80,6 +81,7 @@ html, body {{ width:1920px; height:1080px; overflow:hidden; background:#0d0505; 
   background:linear-gradient(110deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%); background-size:300% 100%; background-position:120% 0; }}
 .ring {{ position:absolute; left:50%; top:50%; width:400px; height:400px; margin:-200px 0 0 -200px; border-radius:50%; border:16px solid rgba(255,240,200,.9); }}
 /* rooster plate */
+#plate {{ position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 50% 50%, #ffb347 0%, #f7931e 38%, #e06a0c 70%, #9c3f06 100%); }}
 #rays {{ position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px;
   background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
   -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%); mask-image:radial-gradient(circle,#000 8%,transparent 55%); }}
@@ -151,7 +153,7 @@ CUES.forEach(([id, anim, tin, tout]) => {{
   }} else if (anim === "words") {{
     words.forEach((w, i) => tl.fromTo(w, {{ opacity: 0, y: 120, scale: 0.5 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.4)", ...ni }}, tin + i * 0.2));
   }} else if (anim === "rise") {{
-    tl.fromTo(words, {{ opacity: 0, y: 80, letterSpacing: "20px" }}, {{ opacity: 1, y: 0, letterSpacing: "0px", duration: 0.6, ease: "expo.out", ...ni }}, tin);
+    tl.fromTo(words, {{ opacity: 0, y: 80, scaleX: 1.4 }}, {{ opacity: 1, y: 0, scaleX: 1, duration: 0.6, ease: "expo.out", ...ni }}, tin);
   }} else if (anim === "slide") {{
     tl.fromTo(words, {{ opacity: 0, x: 900 }}, {{ opacity: 1, x: 0, duration: 0.4, ease: "expo.out", ...ni }}, tin);
   }}

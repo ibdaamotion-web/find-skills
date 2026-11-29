@@ -6,100 +6,158 @@
 <script src="assets/js/gsap.min.js"></script>
 <style>
 @font-face { font-family: "Lalezar"; src: url(assets/fonts/lalezar.woff2) format("woff2"); }
+@font-face { font-family: "Cairo"; font-weight: 900; src: url(assets/fonts/cairo900.woff2) format("woff2"); }
+@font-face { font-family: "Mont"; font-weight: 900; src: url(assets/fonts/mont900.woff2) format("woff2"); }
 :root { --orange:#f7931e; --hi:#ffb347; --red:#b71c1c; --redk:#4a0606; --gold:#ffc400; }
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
 #root { position:relative; width:1920px; height:1080px; overflow:hidden; font-family:"Lalezar", sans-serif; }
 #base { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#fx { position:absolute; inset:0; }
 .ov { position:absolute; inset:0; pointer-events:none; }
-#vig { background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 60%, rgba(30,6,0,.55) 100%); }
-#strobe { background:#fff; opacity:0; }
-.leak { position:absolute; width:1600px; height:1600px; border-radius:50%; opacity:0; mix-blend-mode:screen;
-  background:radial-gradient(circle, rgba(255,240,200,.95) 0%, rgba(255,170,60,.75) 28%, rgba(255,110,0,.25) 55%, rgba(255,90,0,0) 70%); }
-#flare { position:absolute; left:-200px; top:50%; width:2320px; height:10px; margin-top:-5px; opacity:0; mix-blend-mode:screen;
+#vig { background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 60%, rgba(30,6,0,.5) 100%); }
+#strobe { background:#fff; }
+.leak { position:absolute; width:1700px; height:1700px; border-radius:50%; mix-blend-mode:screen;
+  background:radial-gradient(circle, rgba(255,240,200,.85) 0%, rgba(255,170,60,.6) 28%, rgba(255,110,0,.2) 55%, rgba(255,90,0,0) 70%); }
+#flare { position:absolute; left:-200px; top:50%; width:2320px; height:10px; margin-top:-5px; mix-blend-mode:screen;
   background:linear-gradient(90deg, transparent, rgba(255,190,90,.6) 30%, #fff 50%, rgba(255,190,90,.6) 70%, transparent);
   box-shadow:0 0 40px 14px rgba(255,160,40,.85), 0 0 140px 40px rgba(255,120,0,.45); }
-#bug { position:absolute; right:48px; top:40px; width:120px; height:156px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
-/* kinetic type */
-.kt { position:absolute; left:0; right:0; text-align:center; direction:rtl; white-space:nowrap; }
-.fill { color:#fff; -webkit-text-stroke:14px var(--redk); paint-order:stroke fill; text-shadow:0 14px 0 var(--redk), 0 30px 60px rgba(0,0,0,.55); }
-.outl { color:transparent; -webkit-text-stroke:5px var(--gold); }
-.gold { color:var(--gold); -webkit-text-stroke:14px var(--redk); paint-order:stroke fill; text-shadow:0 14px 0 var(--redk), 0 30px 60px rgba(0,0,0,.55); }
-.w { display:inline-block; }
-#k1 { top:300px; font-size:330px; line-height:1; }
-#k1e1, #k1e2, #k1e3 { top:300px; font-size:330px; line-height:1; }
-#k1b { top:640px; font-size:150px; }
-#k2 { top:330px; font-size:240px; }
-#k3 { top:120px; font-size:280px; }
-#k3b { top:470px; font-size:200px; }
-#k4 { top:640px; font-size:190px; }
-#k4 .w { margin:0 22px; }
-#k2 .w { margin:0 26px; }
+.kt { position:absolute; left:60px; right:60px; text-align:center; direction:rtl; line-height:1.05; }
+.kt .w { display:inline-block; margin:0 14px; }
+#c_meal2 { white-space:nowrap; left:0; right:0; }
+.fill { color:#fff; -webkit-text-stroke:12px var(--redk); paint-order:stroke fill; text-shadow:0 12px 0 var(--redk), 0 28px 60px rgba(0,0,0,.55); }
+.gold { color:var(--gold); -webkit-text-stroke:12px var(--redk); paint-order:stroke fill; text-shadow:0 12px 0 var(--redk), 0 28px 60px rgba(0,0,0,.55); }
+.echo { position:absolute; left:0; right:0; top:300px; text-align:center; direction:rtl; font-size:330px; line-height:1.05; color:transparent; -webkit-text-stroke:5px var(--gold); }
+/* logo */
+#logoWrap { position:absolute; left:50%; top:50%; width:520px; height:676px; margin:-338px 0 0 -260px; }
+#logoWrap img { width:100%; height:100%; filter:drop-shadow(0 30px 40px rgba(40,6,0,.6)); }
+#logoShine { position:absolute; inset:0; -webkit-mask-image:url(assets/img/logo.png); mask-image:url(assets/img/logo.png); -webkit-mask-size:100% 100%; mask-size:100% 100%;
+  background:linear-gradient(110deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%); background-size:300% 100%; background-position:120% 0; }
+.ring { position:absolute; left:50%; top:50%; width:400px; height:400px; margin:-200px 0 0 -200px; border-radius:50%; border:16px solid rgba(255,240,200,.9); }
+/* rooster plate */
+#plate { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 50% 50%, #ffb347 0%, #f7931e 38%, #e06a0c 70%, #9c3f06 100%); }
+#rays { position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px;
+  background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%); mask-image:radial-gradient(circle,#000 8%,transparent 55%); }
+#knock, #thumbs { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#crack { position:absolute; inset:0; }
+/* end */
+#endLogo { position:absolute; left:1130px; top:40px; width:470px; height:611px; filter:drop-shadow(0 30px 40px rgba(40,6,0,.6)); }
+#cta { position:absolute; left:1035px; top:650px; width:660px; text-align:center; font-size:118px; line-height:1.15; direction:rtl; }
+#endBar { position:absolute; left:0; right:0; bottom:0; height:190px; background:linear-gradient(180deg, rgba(183,28,28,.96) 0%, rgba(74,6,6,.98) 100%); border-top:8px solid var(--gold);
+  display:flex; flex-wrap:wrap; align-content:center; justify-content:center; column-gap:90px; row-gap:4px; direction:rtl; font-family:"Cairo"; font-weight:900; color:#fff; font-size:56px; }
+#ebAddr { order:-1; width:100%; text-align:center; font-size:54px; }
+.lbl { color:var(--gold); margin-left:18px; }
+.num { font-family:"Mont"; font-weight:900; font-size:60px; }
+#thumbs { left:-440px; }
+#bug { position:absolute; right:48px; top:40px; width:118px; height:153px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+#fade { background:#0d0505; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="18.7" data-width="1920" data-height="1080">
-  <video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="18.7" data-track-index="0" muted playsinline></video>
-  <div id="fx" class="clip" data-start="0" data-duration="18.7" data-track-index="1" data-layout-allow-overflow data-layout-allow-overlap>
-    <div id="vig" class="ov"></div>
-    <div id="L1" class="leak"></div><div id="L2" class="leak"></div>
-    <div id="flare"></div>
-    <div id="k1e3" class="kt outl">قرمشة</div><div id="k1e2" class="kt outl">قرمشة</div><div id="k1e1" class="kt outl">قرمشة</div>
-    <div id="k1" class="kt fill">قرمشة</div>
-    <div id="k1b" class="kt gold">مش طبيعية</div>
-    <div id="k2" class="kt"><span class="w fill" id="k2a">سر</span><span class="w gold" id="k2b">التتبيلة</span></div>
-    <div id="k3" class="kt gold">دهبي</div>
-    <div id="k3b" class="kt fill">ومقرمش</div>
-    <div id="k4" class="kt"><span class="w fill" id="k4a">وطري</span><span class="w fill" id="k4b">من</span><span class="w gold" id="k4c">جوّه</span></div>
-    <img id="bug" src="assets/img/logo.png" alt="">
-    <div id="strobe" class="ov"></div>
-  </div>
+<div id="root" data-composition-id="main" data-start="0" data-duration="90.122" data-width="1920" data-height="1080">
+<video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="90.122" data-track-index="0" muted playsinline></video>
+<div id="plate" class="clip" data-start="31.589" data-duration="4.4" data-track-index="1" data-layout-allow-overflow><div id="rays"></div>
+<div id="crack"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><g id="crackg" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round">
+<path d="M1180 420 L1300 300 L1380 330 L1520 180"/><path d="M1180 420 L1350 470 L1480 440 L1700 520"/><path d="M1180 420 L1240 560 L1210 700 L1290 860"/>
+<path d="M1180 420 L1060 330 L980 360 L860 220"/><path d="M1180 420 L1050 520 L930 510 L760 640"/><path d="M1300 300 L1330 230"/><path d="M1350 470 L1380 560"/><circle cx="1180" cy="420" r="26"/></g></svg></div></div>
+<video id="knock" class="clip" src="assets/v/knock.webm" data-start="31.589" data-duration="4.4" data-media-start="0.6" data-track-index="2" muted playsinline></video>
+<video id="thumbs" class="clip" src="assets/v/thumbs.webm" data-start="82.122" data-duration="5.8" data-track-index="2" muted playsinline></video>
+<div id="fx" class="clip" data-start="0" data-duration="90.122" data-track-index="3" data-layout-allow-overflow data-layout-allow-overlap>
+<div id="vig" class="ov"></div>
+<div id="L1" class="leak"></div><div id="L2" class="leak"></div>
+<div id="flare"></div>
+<div id="e1" class="echo">بتتشاف!</div><div id="e2" class="echo">بتتشاف!</div>
+<div id="c_hook1" class="kt" style="top:360px"><span class="w fill" style="font-size:210px">القرمشة دي</span></div>
+<div id="c_hook2" class="kt" style="top:300px"><span class="w gold" style="font-size:330px">بتتشاف!</span></div>
+<div id="c_spice" class="kt" style="top:330px"><span class="w fill" style="font-size:240px">سر</span><span class="w gold" style="font-size:240px">التتبيلة</span></div>
+<div id="c_oil" class="kt" style="top:620px"><span class="w fill" style="font-size:190px">في الزيت</span><span class="w gold" style="font-size:190px">السخن</span></div>
+<div id="c_rise" class="kt" style="top:130px"><span class="w gold" style="font-size:280px">دهبي</span></div>
+<div id="c_rise2" class="kt" style="top:480px"><span class="w fill" style="font-size:210px">ومقرمش</span></div>
+<div id="c_split" class="kt" style="top:650px"><span class="w fill" style="font-size:190px">وطري</span><span class="w fill" style="font-size:190px">من</span><span class="w gold" style="font-size:190px">جوّه</span></div>
+<div id="c_vortex" class="kt" style="top:380px"><span class="w fill" style="font-size:190px">قرمشة في</span><span class="w gold" style="font-size:190px">كل قطمة</span></div>
+<div id="c_hot" class="kt" style="top:120px"><span class="w gold" style="font-size:230px">صوص حار</span><span class="w fill" style="font-size:230px">يولّع</span></div>
+<div id="c_garlic" class="kt" style="top:120px"><span class="w gold" style="font-size:220px">تومية</span><span class="w fill" style="font-size:220px">على الاستربس</span></div>
+<div id="c_strips1" class="kt" style="top:150px"><span class="w fill" style="font-size:210px">وجبات</span><span class="w gold" style="font-size:210px">المكس</span></div>
+<div id="c_strips2" class="kt" style="top:760px"><span class="w gold" style="font-size:210px">والاستربس</span></div>
+<div id="c_box1" class="kt" style="top:110px"><span class="w fill" style="font-size:240px">وجبات</span><span class="w gold" style="font-size:240px">البروست</span></div>
+<div id="c_box2" class="kt" style="top:690px"><span class="w fill" style="font-size:150px">من قطعتين</span><span class="w fill" style="font-size:150px">لحد</span><span class="w gold" style="font-size:150px">12 قطعة</span></div>
+<div id="c_meal1" class="kt" style="top:90px"><span class="w fill" style="font-size:180px">وكل وجبة</span><span class="w gold" style="font-size:180px">معاها</span></div>
+<div id="c_meal2" class="kt" style="top:880px"><span class="w fill" style="font-size:100px">بطاطس</span><span class="w gold" style="font-size:100px">•</span><span class="w fill" style="font-size:100px">رز</span><span class="w gold" style="font-size:100px">•</span><span class="w fill" style="font-size:100px">عيش</span><span class="w gold" style="font-size:100px">•</span><span class="w fill" style="font-size:100px">كولسلو</span><span class="w gold" style="font-size:100px">•</span><span class="w fill" style="font-size:100px">تومية</span><span class="w gold" style="font-size:100px">•</span><span class="w fill" style="font-size:100px">كاتشب</span></div>
+<div id="r1" class="ring"></div><div id="r2" class="ring"></div>
+<div id="logoWrap"><img src="assets/img/logo.png" alt="Broast Chicken"><div id="logoShine"></div></div>
+<img id="bug" src="assets/img/logo.png" alt="">
+<img id="endLogo" src="assets/img/logo.png" alt="">
+<div id="cta"><span class="gold">اطلب دلوقتي</span></div>
+<div id="endBar"><div id="ebAddr">الزرقا – كوبري المركز – بجوار فرع فوري</div>
+<div><span class="lbl">تليفون</span><span class="num" dir="ltr">01029215423</span></div>
+<div><span class="lbl">واتساب</span><span class="num" dir="ltr">01127923862</span></div></div>
+<div id="strobe" class="ov"></div>
+<div id="fade" class="ov"></div>
+</div>
 </div>
 <script>
-gsap.set([".kt", ".kt .w"], { opacity: 0 });
-gsap.set(".leak", { opacity: 0 });
-gsap.set("#flare", { opacity: 0, scaleX: 0 });
-gsap.set("#bug", { opacity: 0 });
+const CUES = [["c_hook1", "rise", 0.25, 1.75], ["c_hook2", "slam", 2.0, 4.589], ["c_spice", "words", 12.389, 16.639], ["c_oil", "words", 19.789, 21.889], ["c_rise", "slam", 22.739, 27.889], ["c_rise2", "slide", 23.239, 27.889], ["c_split", "words", 36.689, 40.939], ["c_vortex", "words", 41.639, 44.889], ["c_hot", "words", 45.839, 51.489], ["c_garlic", "words", 52.439, 57.589], ["c_strips1", "words", 58.389, 63.822], ["c_strips2", "slam", 59.189, 63.822], ["c_box1", "words", 67.672, 74.522], ["c_box2", "words", 69.172, 74.522], ["c_meal1", "words", 75.172, 82.122], ["c_meal2", "words", 76.172, 82.122]];
+const LEAKS = [1.8, 4.389, 11.489, 16.689, 19.289, 21.739, 27.939, 31.589, 35.689, 40.939, 44.839, 51.439, 57.589, 63.822, 66.972, 74.572, 82.122];
+const BOOM = 6.089, PS = 31.589, PD = 4.4, ES = 82.122, ED = 8.0, TOTAL = 90.122;
+const SPLASH = 2.0;
+gsap.set([".kt", ".kt .w", ".echo", ".ring", "#logoWrap", "#bug", "#endLogo", "#cta", "#endBar", "#strobe", "#fade", ".leak", "#flare", "#crackg"], { opacity: 0 });
 const tl = gsap.timeline({ paused: true });
 const ni = { immediateRender: false };
 
-// cut moments from the footage timeline
-const HARD = [1.0, 1.5, 4.07, 5.36, 6.56, 11.83];      // strobe on hard cuts
-const SOFT = [4.36, 7.31, 9.45, 10.83, 13.93, 15.18, 16.7]; // leak sweeps on xfades
-HARD.forEach((t) => tl.fromTo("#strobe", { opacity: 0.85 }, { opacity: 0, duration: 0.1, ease: "none", ...ni }, t));
-SOFT.forEach((t, i) => {
-  const L = i % 2 ? "#L2" : "#L1", fromX = i % 2 ? 1700 : -1400, toX = i % 2 ? -1300 : 1600, y = [-300, 100, -500, 0][i % 4];
-  tl.fromTo(L, { x: fromX, y, opacity: 0, scale: 0.8 }, { x: (fromX + toX) / 2, opacity: 1, scale: 1.2, duration: 0.3, ease: "power2.in", ...ni }, t - 0.3)
-    .to(L, { x: toX, opacity: 0, scale: 0.9, duration: 0.45, ease: "power2.out" }, t);
+// soft light sweep on every cut
+LEAKS.forEach((t, i) => {
+  const L = i % 2 ? "#L2" : "#L1", fx = i % 2 ? 1800 : -1500, tx = i % 2 ? -1400 : 1700, y = [-400, 0, -650, 150][i % 4];
+  tl.fromTo(L, { x: fx, y, opacity: 0, scale: 0.8 }, { x: (fx + tx) / 2, opacity: 0.9, scale: 1.15, duration: 0.35, ease: "sine.in", ...ni }, t - 0.35)
+    .to(L, { x: tx, opacity: 0, scale: 0.9, duration: 0.55, ease: "sine.out" }, t);
 });
-[1.5, 11.83].forEach((t) => tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { scaleX: 1.3, opacity: 0, duration: 0.5, ease: "expo.out", ...ni }, t));
-tl.to("#bug", { opacity: 1, duration: 0.3 }, 0.2);
 
-// K1: "قرمشة" slam on the burst, echo outlines expand
-tl.fromTo("#k1", { opacity: 0, scale: 3.2, rotation: -6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.22, ease: "power4.in", ...ni }, 1.5)
-  .to("#k1", { scale: 1.08, duration: 0.08 }, 1.72).to("#k1", { scale: 1, duration: 0.4, ease: "elastic.out(1.2,0.4)" }, 1.8);
-["#k1e1", "#k1e2", "#k1e3"].forEach((e, i) =>
-  tl.fromTo(e, { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.5 + i * 0.35, duration: 0.7, ease: "expo.out", ...ni }, 1.72 + i * 0.08));
-tl.fromTo("#k1b", { opacity: 0, y: 120, scaleY: 0.2 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.3, ease: "back.out(2.5)", ...ni }, 2.15)
-  .to("#k1", { scale: 1.12, duration: 1.7, ease: "none" }, 2.2)
-  .to(["#k1", "#k1b"], { opacity: 0, scale: 2.2, duration: 0.22, ease: "power3.in" }, 3.85);
+// kinetic text
+CUES.forEach(([id, anim, tin, tout]) => {
+  const el = "#" + id, words = document.querySelectorAll(el + " .w");
+  tl.set(el, { opacity: 1 }, tin);
+  if (anim === "slam") {
+    tl.fromTo(words, { opacity: 0, scale: 3, rotation: -5 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.24, ease: "power4.in", ...ni }, tin)
+      .to(words, { scale: 1.07, duration: 0.08 }, tin + 0.24).to(words, { scale: 1, duration: 0.45, ease: "elastic.out(1.1,0.45)" }, tin + 0.32);
+  } else if (anim === "words") {
+    words.forEach((w, i) => tl.fromTo(w, { opacity: 0, y: 120, scale: 0.5 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(2.4)", ...ni }, tin + i * 0.2));
+  } else if (anim === "rise") {
+    tl.fromTo(words, { opacity: 0, y: 80, scaleX: 1.4 }, { opacity: 1, y: 0, scaleX: 1, duration: 0.6, ease: "expo.out", ...ni }, tin);
+  } else if (anim === "slide") {
+    tl.fromTo(words, { opacity: 0, x: 900 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out", ...ni }, tin);
+  }
+  tl.to(words, { scale: "+=0.05", duration: Math.max(0.2, tout - tin - 0.6), ease: "none" }, tin + 0.6);
+  tl.to(el, { opacity: 0, y: -60, duration: 0.28, ease: "power2.in" }, tout);
+});
 
-// K2: "سر التتبيلة" word slams on the punch cut
-tl.set("#k2", { opacity: 1 }, 5.36)
-  .fromTo("#k2a", { opacity: 0, y: -260, rotation: 10 }, { opacity: 1, y: 0, rotation: 0, duration: 0.2, ease: "power4.in", ...ni }, 5.36)
-  .fromTo("#k2b", { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.in", ...ni }, 5.6)
-  .to("#k2b", { scale: 1.06, duration: 0.08 }, 5.82).to("#k2b", { scale: 1, duration: 0.35, ease: "elastic.out(1.2,0.4)" }, 5.9)
-  .to("#k2", { x: -2200, duration: 0.3, ease: "power3.in" }, 6.95);
+// hook splash: strobe + echoes + flare
+tl.fromTo("#strobe", { opacity: 0.7 }, { opacity: 0, duration: 0.12, ...ni }, SPLASH);
+["#e1", "#e2"].forEach((e, i) => tl.fromTo(e, { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.6 + i * 0.4, duration: 0.7, ease: "expo.out", ...ni }, SPLASH + 0.24 + i * 0.08));
+tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.5, ease: "expo.out", ...ni }, SPLASH + 0.2);
 
-// K3: "دهبي / ومقرمش" on the rise
-tl.fromTo("#k3", { opacity: 0, y: -200, scaleY: 1.6 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.25, ease: "power4.in", ...ni }, 14.15)
-  .fromTo("#k3b", { opacity: 0, x: 900 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out", ...ni }, 14.6)
-  .to(["#k3", "#k3b"], { opacity: 0, y: -80, duration: 0.25, ease: "power2.in" }, 15.9);
+// logo out of the box explosion, then flies to the corner bug
+tl.fromTo("#logoWrap", { opacity: 0, scale: 0.2, rotation: -20 }, { opacity: 1, scale: 1.12, rotation: 0, duration: 0.35, ease: "back.out(2)", ...ni }, BOOM)
+  .to("#logoWrap", { scale: 1, duration: 0.5, ease: "elastic.out(1,0.5)" }, BOOM + 0.35)
+  .fromTo(".ring", { opacity: 0.9, scale: 0.5 }, { opacity: 0, scale: 4.5, duration: 0.8, ease: "expo.out", stagger: 0.1, ...ni }, BOOM + 0.05)
+  .fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { opacity: 0, scaleX: 1.3, duration: 0.6, ease: "expo.out", ...ni }, BOOM + 0.05)
+  .fromTo("#logoShine", { backgroundPosition: "120% 0" }, { backgroundPosition: "-40% 0", duration: 0.8, ease: "power2.inOut", ...ni }, BOOM + 1.0)
+  .to("#logoWrap", { x: 853, y: -424, scale: 0.227, duration: 0.6, ease: "power3.inOut" }, BOOM + 3.0)
+  .set("#logoWrap", { opacity: 0 }, BOOM + 3.6).set("#bug", { opacity: 1 }, BOOM + 3.6);
 
-// K4: "وطري من جوّه" word stagger on the split
-tl.set("#k4", { opacity: 1 }, 16.9);
-["#k4a", "#k4b", "#k4c"].forEach((w, i) =>
-  tl.fromTo(w, { opacity: 0, y: 140, scale: 0.4 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(2.6)", ...ni }, 16.9 + i * 0.22));
+// rooster plate: rays + crack on the knock
+tl.fromTo("#rays", { rotation: 0 }, { rotation: 25, duration: PD, ease: "none", ...ni }, PS);
+tl.fromTo("#crackg", { opacity: 0, scale: 0.2, transformOrigin: "1180px 420px" }, { opacity: 0.95, scale: 1, duration: 0.18, ease: "expo.out", ...ni }, PS + 2.3);
+tl.fromTo("#strobe", { opacity: 0.5 }, { opacity: 0, duration: 0.1, ...ni }, PS + 2.3);
+
+// end card
+tl.to("#bug", { opacity: 0, duration: 0.3 }, ES);
+tl.fromTo("#endLogo", { opacity: 0, scale: 2.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "power4.in", ...ni }, ES + 0.4)
+  .to("#endLogo", { scale: 1.06, duration: 0.1 }, ES + 0.7).to("#endLogo", { scale: 1, duration: 0.5, ease: "elastic.out(1.1,0.45)" }, ES + 0.8)
+  .fromTo("#cta", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)", ...ni }, ES + 1.1)
+  .fromTo("#endBar", { opacity: 0, y: 200 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out", ...ni }, ES + 1.4)
+  .fromTo("#cta", { scale: 1 }, { scale: 1.08, duration: 0.35, yoyo: true, repeat: 5, ease: "sine.inOut", ...ni }, ES + 2.5)
+  .fromTo("#thumbs", { x: 0 }, { x: -900, duration: 0.45, ease: "power3.in", ...ni }, ES + 5.3)
+  .fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.5, ...ni }, TOTAL - 0.55);
 
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;
