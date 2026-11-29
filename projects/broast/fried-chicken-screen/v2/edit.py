@@ -18,7 +18,14 @@ def render_shot(i, s):
     if os.environ.get("REUSE"):
         out = os.path.join(TMP, f"s{i:03d}.mp4")
         if os.path.exists(out):
-            return out, (s["b"] - s["a"]) / s.get("sp", 1.0)
+            return out, (s["d"] if s.get("plate") else (s["b"] - s["a"]) / s.get("sp", 1.0))
+    if s.get("plate"):
+        d = s["d"]
+        out = os.path.join(TMP, f"s{i:03d}.mp4")
+        run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i",
+             f"gradients=s={W}x{H}:r=30:type=radial:c0=0xFFB347:c1=0xF7931E:c2=0xE06A0C:c3=0x9C3F06:nb_colors=4:x0=960:y0=540:x1=0:y1=-200:speed=0",
+             "-t", f"{d}", "-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "14", "-r", "30", out])
+        return out, d
     """s: src, a, b, sp (speed), mi (interp), z0/z1 punch zoom, shake [t,...], rgb, rev, cx/cy zoom centre"""
     a, b, sp = s["a"], s["b"], s.get("sp", 1.0)
     d = (b - a) / sp
@@ -27,6 +34,8 @@ def render_shot(i, s):
         vf.append("reverse")
     vf.append(f"setpts=PTS/{sp}")
     vf.append("minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1" if s.get("mi") else "fps=30")
+    if s.get("vfx"):
+        vf.append(s["vfx"])
     z0, z1 = s.get("z0", 1.0), s.get("z1", 1.06)
     ease = s.get("ease", "lin")
     p = f"(t/{d:.4f})" if ease == "lin" else f"(1-pow(1-t/{d:.4f},3))"
@@ -82,7 +91,7 @@ def main():
     for i, (p, d) in enumerate(segs):
         if i and shots[i].get("tr"):
             t -= shots[i].get("td", 0.25)
-        tl.append({"i": i, "start": round(t, 3), "d": round(d, 3), "src": shots[i]["src"], "note": shots[i].get("note", "")})
+        tl.append({"i": i, "start": round(t, 3), "d": round(d, 3), "src": shots[i].get("src", "plate"), "note": shots[i].get("note", "")})
         t += d
     json.dump(tl, open(os.path.splitext(sys.argv[2])[0] + ".timeline.json", "w"), indent=1)
     print("total", round(t, 3))
