@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/js/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0d0505;
+        --orange: #f7931e;
+        --orange-hi: #ffb347;
+        --orange-deep: #e06a0c;
+        --rust: #9c3f06;
+        --red: #b71c1c;
+        --gold: #ffc400;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      .full { position: absolute; inset: 0; }
+      #stage { position: absolute; inset: 0; }
+      #bg {
+        background: radial-gradient(ellipse 60% 70% at 50% 50%, var(--orange-hi) 0%, var(--orange) 38%, var(--orange-deep) 70%, var(--rust) 100%);
+      }
+      #rays {
+        position: absolute; left: 50%; top: 50%; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px;
+        background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.16) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg);
+        -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 55%); mask-image: radial-gradient(circle, #000 8%, transparent 55%);
+      }
+      #vig { background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 55%, rgba(60,15,0,0.65) 100%); }
+      #slit {
+        position: absolute; left: 0; top: 50%; width: 1920px; height: 6px; margin-top: -3px;
+        background: linear-gradient(90deg, transparent, var(--orange-hi) 20%, #fff 50%, var(--orange-hi) 80%, transparent);
+        box-shadow: 0 0 40px 12px rgba(247,147,30,0.8);
+      }
+      #door { position: absolute; inset: 0; overflow: hidden; }
+      #frame {
+        position: absolute; left: 6%; top: 6%; right: 6%; bottom: 6%;
+        border: 40px solid var(--orange); border-radius: 18px;
+        box-shadow: 0 0 0 6px var(--red), inset 0 0 0 6px var(--red), 0 0 60px rgba(0,0,0,0.45);
+      }
+      .ring {
+        position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px;
+        border-radius: 50%; border: 18px solid rgba(255,255,255,0.9);
+      }
+      #crumbs, #embers { position: absolute; inset: 0; }
+      .crumb { position: absolute; left: 960px; top: 540px; border-radius: 40% 55% 45% 60%;
+        background: radial-gradient(circle at 35% 30%, #ffe08a, #e8a23a 55%, #a85a12); }
+      .ember { position: absolute; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 12px 4px rgba(255,196,0,0.8); }
+      #logoWrap { position: absolute; left: 50%; top: 50%; width: 600px; height: 780px; margin: -390px 0 0 -300px; }
+      #logo { width: 100%; height: 100%; display: block; filter: drop-shadow(0 30px 40px rgba(60,10,0,0.55)); }
+      #shine {
+        position: absolute; inset: 0;
+        -webkit-mask-image: url(assets/img/logo.png); mask-image: url(assets/img/logo.png);
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.85) 50%, transparent 60%);
+        background-size: 300% 100%; background-position: 120% 0;
+      }
+      #flash { background: #fff6e0; }
+      #outflash { background: radial-gradient(circle, #fff3d6 0%, var(--orange-hi) 45%, var(--orange) 100%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3.3" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="3.3" data-track-index="0" data-layout-allow-overflow data-layout-allow-overlap>
+        <div id="door">
+          <div id="bg" class="full"></div>
+          <div id="rays"></div>
+          <div id="vig" class="full"></div>
+        </div>
+        <div id="embers"></div>
+        <div id="r1" class="ring"></div>
+        <div id="r2" class="ring"></div>
+        <div id="crumbs"></div>
+        <div id="logoWrap"><img id="logo" src="assets/img/logo.png" alt="Broast Chicken" /><div id="shine"></div></div>
+        <div id="frame"></div>
+        <div id="slit"></div>
+        <div id="flash" class="full"></div>
+        <div id="outflash" class="full"></div>
+      </div>
+    </div>
+    <script>
+      // seeded RNG: deterministic particles
+      let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const crumbs = document.getElementById("crumbs"), embers = document.getElementById("embers");
+      const C = [], E = [];
+      for (let i = 0; i < 90; i++) {
+        const d = document.createElement("div"); d.className = "crumb";
+        const z = 10 + rnd() * 42; d.style.width = z + "px"; d.style.height = z * (0.6 + rnd() * 0.5) + "px";
+        d.style.margin = (-z / 2) + "px 0 0 " + (-z / 2) + "px"; crumbs.appendChild(d);
+        const a = rnd() * Math.PI * 2, r = 500 + rnd() * 900;
+        C.push({ d, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.75, rot: rnd() * 720 - 360, s: 0.6 + rnd() * 1.4 });
+      }
+      for (let i = 0; i < 40; i++) {
+        const d = document.createElement("div"); d.className = "ember";
+        const z = 3 + rnd() * 6; d.style.width = d.style.height = z + "px";
+        d.style.left = (rnd() * 1920) + "px"; d.style.top = (700 + rnd() * 500) + "px"; embers.appendChild(d);
+        E.push({ d, dy: 400 + rnd() * 600, dx: rnd() * 160 - 80, t: rnd() * 1.2 });
+      }
+
+      // initial states (immediate, outside the timeline)
+      gsap.set("#door", { clipPath: "inset(50% 0% 50% 0%)" });
+      gsap.set("#slit", { scaleX: 0, opacity: 1 });
+      gsap.set("#logoWrap", { scale: 3.4, opacity: 0, rotation: -8 });
+      gsap.set(".ring", { scale: 0, opacity: 0 });
+      gsap.set("#frame", { scale: 1.12, opacity: 0 });
+      gsap.set(["#flash", "#outflash"], { opacity: 0 });
+      gsap.set(C.map(c => c.d), { x: 0, y: 0, opacity: 0 });
+      gsap.set(E.map(e => e.d), { opacity: 0 });
+      const tl = gsap.timeline({ paused: true });
+
+      // 0.00-0.35 light slit grows; 0.35-0.75 door opens
+      tl.to("#slit", { scaleX: 1, duration: 0.35, ease: "expo.out" }, 0.0)
+        .to("#door", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "expo.inOut" }, 0.35)
+        .to("#slit", { scaleY: 60, opacity: 0, duration: 0.4, ease: "expo.in" }, 0.35)
+        .to("#rays", { rotation: 40, duration: 3.3, ease: "none" }, 0);
+
+      // embers drifting up
+      E.forEach(e => {
+        tl.to(e.d, { opacity: 1, duration: 0.2 }, 0.5 + e.t * 0.5)
+          .to(e.d, { y: -e.dy, x: e.dx, duration: 2.4, ease: "none" }, 0.5 + e.t * 0.5)
+          .to(e.d, { opacity: 0, duration: 0.4 }, 2.5 + e.t * 0.3);
+      });
+
+      // 0.80-1.05 logo slam
+      tl.to("#logoWrap", { scale: 1, opacity: 1, rotation: 0, duration: 0.25, ease: "power4.in" }, 0.8);
+      const HIT = 1.05;
+      tl.to("#flash", { opacity: 0.6, duration: 0.04 }, HIT)
+        .to("#flash", { opacity: 0, duration: 0.2, ease: "power2.out" }, HIT + 0.04)
+        .fromTo("#r1", { scale: 0.6, opacity: 1 }, { scale: 5, opacity: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, HIT)
+        .fromTo("#r2", { scale: 0.4, opacity: 0.8 }, { scale: 3.5, opacity: 0, duration: 0.75, ease: "expo.out", immediateRender: false }, HIT + 0.08)
+        .to("#logoWrap", { scale: 1.08, duration: 0.12, ease: "power2.out" }, HIT)
+        .to("#logoWrap", { scale: 1, duration: 0.5, ease: "elastic.out(1.1,0.45)" }, HIT + 0.12)
+        .to("#frame", { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, HIT + 0.05);
+      // shake
+      const sh = [[18, -12], [-16, 10], [12, 8], [-8, -6], [5, 4], [0, 0]];
+      sh.forEach((p, i) => tl.to("#stage", { x: p[0], y: p[1], duration: 0.035, ease: "none" }, HIT + i * 0.035));
+      // crumbs burst out past the frame
+      C.forEach(c => {
+        tl.to(c.d, { opacity: 1, duration: 0.02 }, HIT)
+          .to(c.d, { x: c.x, y: c.y, rotation: c.rot, scale: c.s, duration: 1.1, ease: "expo.out" }, HIT)
+          .to(c.d, { y: "+=120", opacity: 0, duration: 0.7, ease: "power1.in" }, HIT + 1.0);
+      });
+
+      // 1.6-2.2 shine sweep
+      tl.to("#shine", { backgroundPosition: "-40% 0", duration: 0.6, ease: "power2.inOut" }, 1.6);
+      // 2.2-2.75 breathe
+      tl.to("#logoWrap", { scale: 1.04, duration: 0.5, ease: "sine.inOut" }, 2.2);
+
+      // 2.75-3.3 punch into camera -> orange flash (cut to hook)
+      tl.to("#logoWrap", { scale: 7, opacity: 0, duration: 0.45, ease: "expo.in" }, 2.75)
+        .to("#frame", { scale: 1.5, opacity: 0, duration: 0.4, ease: "expo.in" }, 2.8)
+        .to("#outflash", { opacity: 1, duration: 0.2, ease: "power2.in" }, 3.05);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
