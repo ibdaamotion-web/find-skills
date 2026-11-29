@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="assets/js/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Lalezar"; src: url(assets/fonts/lalezar.woff2) format("woff2"); }
+@font-face { font-family: "Cairo"; font-weight: 900; src: url(assets/fonts/cairo900.woff2) format("woff2"); }
+@font-face { font-family: "Mont"; font-weight: 900; src: url(assets/fonts/mont900.woff2) format("woff2"); }
+:root { --ground:#0d0505; --orange:#f7931e; --orange-hi:#ffb347; --orange-deep:#e06a0c; --rust:#9c3f06; --red:#b71c1c; --red-dk:#6d0a0a; --gold:#ffc400; --kraft:#a47a4f; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+#root { position:relative; width:1920px; height:1080px; overflow:hidden; background:var(--ground); font-family:"Lalezar", sans-serif; }
+#cam { position:absolute; inset:0; }
+.wrap { position:absolute; inset:0; }
+.wrap > video, #mealCard video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.orangebg { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 50% 50%, var(--orange-hi) 0%, var(--orange) 38%, var(--orange-deep) 70%, var(--rust) 100%); }
+.rays { position:absolute; left:50%; top:50%; width:3200px; height:3200px; margin:-1600px 0 0 -1600px; background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.15) 0deg 6deg, rgba(255,255,255,0) 6deg 18deg); -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 55%); mask-image:radial-gradient(circle,#000 8%,transparent 55%); }
+.vig { position:absolute; inset:0; background:radial-gradient(ellipse 75% 75% at 50% 50%, transparent 55%, rgba(60,15,0,.65) 100%); }
+video.mascot { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#crack { position:absolute; inset:0; }
+/* titles */
+.ttl { position:absolute; left:0; right:0; bottom:120px; text-align:center; direction:rtl; }
+.tin { display:inline-block; font-size:150px; line-height:1.1; color:#fff; padding:0 60px 10px; background:linear-gradient(180deg, var(--red) 0%, var(--red-dk) 100%); border-radius:24px; box-shadow:0 18px 50px rgba(0,0,0,.5), inset 0 -10px 0 rgba(0,0,0,.18); text-shadow:0 6px 0 rgba(0,0,0,.25); border:6px solid var(--gold); }
+/* meal card */
+#mealCard { opacity:0; position:absolute; left:120px; top:200px; width:1080px; height:608px; border-radius:30px; overflow:hidden; border:14px solid #fff; box-shadow:0 30px 80px rgba(60,10,0,.6); }
+#contents { position:absolute; right:110px; top:150px; width:560px; direction:rtl; text-align:center; }
+#contTitle { font-size:104px; color:#fff; text-shadow:0 6px 0 var(--red-dk); margin-bottom:16px; }
+#chips { display:flex; flex-direction:column; gap:14px; align-items:center; }
+.chip { font-family:"Cairo"; font-weight:900; font-size:62px; line-height:1.25; color:var(--red-dk); background:#fff; border-radius:60px; padding:2px 56px; box-shadow:0 10px 24px rgba(60,10,0,.35); border:5px solid var(--gold); }
+/* ladder */
+#ladder { position:absolute; inset:0; }
+.dim { position:absolute; inset:0; background:radial-gradient(ellipse 70% 70% at 50% 55%, rgba(109,10,10,.55) 0%, rgba(13,5,5,.85) 100%); }
+#ladTitle { position:absolute; top:70px; left:0; right:0; text-align:center; font-size:110px; color:var(--gold); text-shadow:0 6px 0 rgba(0,0,0,.4); direction:rtl; }
+.lad { position:absolute; inset:0; }
+.ladimg { position:absolute; left:170px; top:250px; width:860px; height:600px; object-fit:contain; filter:drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+.ladtxt { position:absolute; right:150px; top:260px; width:720px; text-align:center; direction:rtl; }
+.ladnum { display:flex; justify-content:center; align-items:baseline; gap:24px; }
+.ladnum .n { font-family:"Mont"; font-weight:900; font-size:330px; line-height:1; color:var(--gold); text-shadow:0 14px 0 var(--red), 0 30px 60px rgba(0,0,0,.5); }
+.ladnum .u { font-size:120px; color:#fff; }
+.ladname { margin-top:10px; font-size:120px; color:#fff; background:var(--red); border-radius:22px; display:inline-block; padding:0 46px 8px; border:5px solid var(--gold); }
+#ladBar { position:absolute; bottom:60px; left:0; right:0; text-align:center; font-family:"Cairo"; font-weight:900; font-size:60px; color:#fff; direction:rtl; }
+/* mix */
+#mixA, #mixB { position:absolute; inset:0; direction:rtl; }
+.mtitle { position:absolute; top:90px; left:0; right:0; text-align:center; font-size:130px; color:#fff; text-shadow:0 8px 0 var(--red-dk); }
+.mrow { position:absolute; top:330px; left:0; right:0; display:flex; justify-content:center; gap:60px; perspective:1600px; }
+.mcard { width:540px; padding:30px 20px 40px; background:linear-gradient(180deg, var(--red) 0%, var(--red-dk) 100%); border:8px solid var(--gold); border-radius:34px; text-align:center; box-shadow:0 30px 70px rgba(60,10,0,.55); }
+#mixB .mcard { width:480px; }
+.mt { font-size:120px; color:var(--gold); line-height:1.2; }
+.md { font-family:"Cairo"; font-weight:900; font-size:58px; color:#fff; line-height:1.3; }
+#mixBar { position:absolute; bottom:80px; left:0; right:0; text-align:center; font-family:"Cairo"; font-weight:900; font-size:62px; color:#fff; direction:rtl; text-shadow:0 4px 0 var(--red-dk); }
+/* end */
+#endLogo { position:absolute; left:1100px; top:40px; width:500px; height:650px; filter:drop-shadow(0 30px 40px rgba(60,10,0,.55)); }
+#endShine { position:absolute; left:1100px; top:40px; width:500px; height:650px; -webkit-mask-image:url(assets/img/logo.png); mask-image:url(assets/img/logo.png); -webkit-mask-size:100% 100%; mask-size:100% 100%; background:linear-gradient(110deg, transparent 40%, rgba(255,255,255,.85) 50%, transparent 60%); background-size:300% 100%; background-position:120% 0; }
+#cta { position:absolute; left:1010px; top:665px; width:680px; text-align:center; font-size:120px; color:var(--red-dk); background:var(--gold); border-radius:26px; padding-bottom:8px; box-shadow:0 16px 40px rgba(60,10,0,.5); direction:rtl; }
+#endBar { position:absolute; left:0; right:0; bottom:0; height:190px; background:linear-gradient(180deg, var(--red) 0%, var(--red-dk) 100%); border-top:8px solid var(--gold); display:flex; flex-wrap:wrap; align-content:center; align-items:center; justify-content:center; column-gap:90px; row-gap:4px; direction:rtl; font-family:"Cairo"; font-weight:900; color:#fff; font-size:56px; }
+#ebAddr { order:-1; width:100%; text-align:center; font-size:54px; }
+.eb .lbl { color:var(--gold); margin-left:18px; }
+.eb span[dir=ltr] { font-family:"Mont"; font-weight:900; font-size:60px; }
+#w_end video.mascot { left:-420px; }
+/* global overlays */
+#frame { position:absolute; left:2.5%; top:3.5%; right:2.5%; bottom:3.5%; border:16px solid var(--orange); border-radius:20px; box-shadow:0 0 0 4px var(--red), inset 0 0 0 4px var(--red); }
+#bug { position:absolute; left:58px; top:60px; width:118px; height:153px; filter:drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+.ov { position:absolute; inset:0; pointer-events:none; }
+#flashO { background:radial-gradient(circle, #fff3d6 0%, var(--orange-hi) 40%, var(--orange) 100%); }
+#flashW { background:#fffaf0; }
+#leak { background:radial-gradient(ellipse 40% 60% at 50% 50%, rgba(255,220,150,.95) 0%, rgba(255,150,40,.7) 40%, rgba(255,120,0,0) 75%); mix-blend-mode:screen; }
+#streak { background:repeating-linear-gradient(0deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0) 14px, rgba(255,230,180,.55) 15px, rgba(255,255,255,0) 22px); }
+#flare { position:absolute; left:0; top:50%; width:1920px; height:16px; margin-top:-8px; background:linear-gradient(90deg, transparent, rgba(255,200,120,.0) 10%, #fff 50%, rgba(255,200,120,.0) 90%, transparent); box-shadow:0 0 50px 18px rgba(255,170,60,.8); mix-blend-mode:screen; }
+#crumbs { position:absolute; inset:0; }
+.crumb { position:absolute; left:960px; top:540px; border-radius:40% 55% 45% 60%; background:radial-gradient(circle at 35% 30%, #ffe08a, #e8a23a 55%, #a85a12); }
+#embers { position:absolute; inset:0; }
+.ember { position:absolute; border-radius:50%; background:#fff3c4; box-shadow:0 0 12px 4px rgba(255,196,0,.8); }
+#fadeout { background:var(--ground); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="94.335" data-width="1920" data-height="1080">
+<div id="cam">
+<div class="wrap" id="w_intro"><video id="intro" class="clip" src="assets/v/intro.mp4" data-start="0.0" data-duration="3.3" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_hook"><video id="hook" class="clip" src="assets/v/hook.mp4" data-start="3.3" data-duration="4.967" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_spice"><video id="spice" class="clip" src="assets/v/spice.mp4" data-start="8.267" data-duration="4.367" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_flour"><video id="flour" class="clip" src="assets/v/flour.mp4" data-start="12.634" data-duration="1.9" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_oil"><video id="oil" class="clip" src="assets/v/oil.mp4" data-start="14.534" data-duration="2.933" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_drop"><video id="drop" class="clip" src="assets/v/drop.mp4" data-start="17.467" data-duration="3.6" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_rise"><video id="rise" class="clip" src="assets/v/rise.mp4" data-start="21.067" data-duration="5.267" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_rise2"><video id="rise2" class="clip" src="assets/v/rise2.mp4" data-start="26.334" data-duration="2.4" data-media-start="1.0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_knock"><div id="bg_knock" class="clip orangebg" data-start="28.734" data-duration="6.0" data-track-index="2"><div class="rays"></div><div class="vig"></div></div><div id="crack" class="clip" data-start="31.634" data-duration="3.1" data-track-index="3"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><g id="crackg" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"><path d="M1180 420 L1300 300 L1380 330 L1520 180"/><path d="M1180 420 L1350 470 L1480 440 L1700 520"/><path d="M1180 420 L1240 560 L1210 700 L1290 860"/><path d="M1180 420 L1060 330 L980 360 L860 220"/><path d="M1180 420 L1050 520 L930 510 L760 640"/><path d="M1300 300 L1330 230"/><path d="M1350 470 L1380 560"/><path d="M1240 560 L1320 610"/><circle cx="1180" cy="420" r="26"/></g></svg></div><video id="knock" class="clip mascot" src="assets/v/knock.webm" data-start="28.734" data-duration="6.0" data-track-index="4" muted playsinline></video></div>
+<div class="wrap" id="w_split"><video id="split" class="clip" src="assets/v/split.mp4" data-start="34.734" data-duration="5.667" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_strips"><video id="strips" class="clip" src="assets/v/strips.mp4" data-start="40.401" data-duration="5.267" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_drizzle"><video id="drizzle" class="clip" src="assets/v/drizzle.mp4" data-start="45.668" data-duration="4.367" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_steam"><video id="steam" class="clip" src="assets/v/steam.mp4" data-start="50.035" data-duration="2.0" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_hot"><video id="hot" class="clip" src="assets/v/hot.mp4" data-start="52.035" data-duration="4.7" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_boom"><video id="boom" class="clip" src="assets/v/boom.mp4" data-start="56.735" data-duration="6.333" data-media-start="0" data-track-index="1" muted playsinline></video></div>
+<div class="wrap" id="w_meal"><div id="bg_meal" class="clip orangebg" data-start="63.068" data-duration="5.667" data-track-index="2"><div class="rays"></div><div class="vig"></div><div id="contents"><div id="contTitle">كل وجبة فيها</div><div id="chips"><div class="chip" id="chip0">بطاطس</div><div class="chip" id="chip1">رز</div><div class="chip" id="chip2">عيش</div><div class="chip" id="chip3">كولسلو</div><div class="chip" id="chip4">تومية</div><div class="chip" id="chip5">كاتشب</div></div></div></div><div id="mealCard"><video id="mealv" class="clip" src="assets/v/meal.mp4" data-start="63.068" data-duration="5.667" data-track-index="5" muted playsinline></video></div></div>
+<div class="wrap" id="w_ladder"><video id="ladderv" class="clip" src="assets/v/orbit13.mp4" data-start="68.735" data-duration="13.0" data-track-index="1" muted playsinline></video><div id="ladder" class="clip" data-start="68.735" data-duration="13.0" data-track-index="5"><div class="dim"></div><div id="ladTitle">وجبات البروست</div><div class="lad" id="lad0"><img class="ladimg" src="assets/img/box2.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">2</span><span class="u">قطعة</span></div><div class="ladname">وجبة سناك</div></div></div><div class="lad" id="lad1"><img class="ladimg" src="assets/img/box3.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">3</span><span class="u">قطع</span></div><div class="ladname">وجبة دينر</div></div></div><div class="lad" id="lad2"><img class="ladimg" src="assets/img/box4.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">4</span><span class="u">قطع</span></div><div class="ladname">وجبة الأكيل</div></div></div><div class="lad" id="lad3"><img class="ladimg" src="assets/img/box5.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">5</span><span class="u">قطع</span></div><div class="ladname">وجبة كومبو</div></div></div><div class="lad" id="lad4"><img class="ladimg" src="assets/img/box5.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">6</span><span class="u">قطع</span></div><div class="ladname">وجبة سوبر دينر</div></div></div><div class="lad" id="lad5"><img class="ladimg" src="assets/img/box9.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">9</span><span class="u">قطع</span></div><div class="ladname">وجبة عائلية</div></div></div><div class="lad" id="lad6"><img class="ladimg" src="assets/img/box12.png" alt=""><div class="ladtxt"><div class="ladnum"><span class="n">12</span><span class="u">قطعة</span></div><div class="ladname">وجبة التوفير</div></div></div><div id="ladBar">ومعاها: بطاطس · رز · عيش · كولسلو · تومية · كاتشب</div></div></div>
+<div class="wrap" id="w_mix"><div id="bg_mix" class="clip orangebg" data-start="81.735" data-duration="6.0" data-track-index="2"><div class="rays"></div><div class="vig"></div><div id="mixA"><div class="mtitle">وجبات المكس</div><div class="mrow"><div class="mcard" id="mc0"><div class="mt">مكس 1</div><div class="md">قطعتين بروست<br>+ قطعة استربس</div></div><div class="mcard" id="mc1"><div class="mt">مكس 2</div><div class="md">قطعتين بروست<br>+ قطعتين استربس</div></div></div></div><div id="mixB"><div class="mtitle">وجبات الاستربس</div><div class="mrow"><div class="mcard" id="sc0"><div class="mt">3 قطع</div><div class="md">استربس</div></div><div class="mcard" id="sc1"><div class="mt">4 قطع</div><div class="md">استربس</div></div><div class="mcard" id="sc2"><div class="mt">6 قطع</div><div class="md">استربس</div></div></div></div><div id="mixBar">ومعاهم: بطاطس · رز · عيش · كولسلو · تومية · كاتشب</div></div></div>
+<div class="wrap" id="w_end"><div id="bg_end" class="clip orangebg" data-start="87.735" data-duration="6.6" data-track-index="2"><div class="rays"></div><div class="vig"></div><img id="endLogo" src="assets/img/logo.png" alt="Broast Chicken"><div id="endShine"></div><div id="cta">اطلب دلوقتي</div></div><video id="endv" class="clip mascot" src="assets/v/thumbs.webm" data-start="87.735" data-duration="5.8" data-track-index="4" muted playsinline></video><div id="endBar"><div class="eb" id="ebPhone"><span class="lbl">تليفون</span><span dir="ltr">01029215423</span></div><div class="eb" id="ebWa"><span class="lbl">واتساب</span><span dir="ltr">01127923862</span></div><div class="eb" id="ebAddr">الزرقا – كوبري المركز – بجوار فرع فوري</div></div></div>
+<div id="tHook" class="clip ttl" data-start="5.2" data-duration="2.6" data-track-index="6"><span class="tin">قرمشة مش طبيعية</span></div>
+<div id="tSpice" class="clip ttl" data-start="8.967" data-duration="2.8" data-track-index="6"><span class="tin">سر التتبيلة</span></div>
+<div id="tRise" class="clip ttl" data-start="22.067" data-duration="3.2" data-track-index="6"><span class="tin">دهبي ومقرمش</span></div>
+<div id="tSplit" class="clip ttl" data-start="35.734" data-duration="3.6" data-track-index="6"><span class="tin">وطري من جوّه</span></div>
+<div id="tStrips" class="clip ttl" data-start="41.201" data-duration="3.2" data-track-index="6"><span class="tin">استربس مقرمشة</span></div>
+<div id="tHot" class="clip ttl" data-start="52.835" data-duration="3.2" data-track-index="6"><span class="tin">صوص حار يولّع</span></div>
+<div id="tBoom" class="clip ttl" data-start="58.135" data-duration="3.8" data-track-index="6"><span class="tin">وجبات البروست</span></div>
+</div>
+<div id="ovl" class="clip" data-start="3.3" data-duration="91.035" data-track-index="7" data-layout-allow-overflow data-layout-allow-overlap>
+<div id="embers"></div>
+<div id="frame"></div>
+<img id="bug" src="assets/img/logo.png" alt="">
+<div id="crumbs"></div>
+<div id="streak" class="ov"></div>
+<div id="leak" class="ov"></div>
+<div id="flare"></div>
+<div id="flashW" class="ov"></div>
+<div id="flashO" class="ov"></div>
+<div id="fadeout" class="ov"></div>
+</div>
+</div>
+<script>
+const SEQ = [{"id": "intro", "kind": "v", "src": "assets/v/intro.mp4", "ms": 0, "d": 3.3, "tr": null, "start": 0.0}, {"id": "hook", "kind": "v", "src": "assets/v/hook.mp4", "ms": 0, "d": 4.967, "tr": "flashO", "start": 3.3}, {"id": "spice", "kind": "v", "src": "assets/v/spice.mp4", "ms": 0, "d": 4.367, "tr": "crumb", "start": 8.267}, {"id": "flour", "kind": "v", "src": "assets/v/flour.mp4", "ms": 0, "d": 1.9, "tr": "leak", "start": 12.634}, {"id": "oil", "kind": "v", "src": "assets/v/oil.mp4", "ms": 0, "d": 2.933, "tr": "flashW", "start": 14.534}, {"id": "drop", "kind": "v", "src": "assets/v/drop.mp4", "ms": 0, "d": 3.6, "tr": "zoom", "start": 17.467}, {"id": "rise", "kind": "v", "src": "assets/v/rise.mp4", "ms": 0, "d": 5.267, "tr": "flashO", "start": 21.067}, {"id": "rise2", "kind": "v", "src": "assets/v/rise2.mp4", "ms": 1.0, "d": 2.4, "tr": "whip", "start": 26.334}, {"id": "knock", "kind": "m", "src": "assets/v/knock.webm", "ms": 0, "d": 6.0, "tr": "flashO", "start": 28.734}, {"id": "split", "kind": "v", "src": "assets/v/split.mp4", "ms": 0, "d": 5.667, "tr": "crumb", "start": 34.734}, {"id": "strips", "kind": "v", "src": "assets/v/strips.mp4", "ms": 0, "d": 5.267, "tr": "whip", "start": 40.401}, {"id": "drizzle", "kind": "v", "src": "assets/v/drizzle.mp4", "ms": 0, "d": 4.367, "tr": "leak", "start": 45.668}, {"id": "steam", "kind": "v", "src": "assets/v/steam.mp4", "ms": 0, "d": 2.0, "tr": "zoom", "start": 50.035}, {"id": "hot", "kind": "v", "src": "assets/v/hot.mp4", "ms": 0, "d": 4.7, "tr": "whip", "start": 52.035}, {"id": "boom", "kind": "v", "src": "assets/v/boom.mp4", "ms": 0, "d": 6.333, "tr": "flashO", "start": 56.735}, {"id": "meal", "kind": "card", "src": "assets/v/meal.mp4", "ms": 0, "d": 5.667, "tr": "zoom", "start": 63.068}, {"id": "ladder", "kind": "ladder", "src": "assets/v/orbit13.mp4", "ms": 0, "d": 13.0, "tr": "flashO", "start": 68.735}, {"id": "mix", "kind": "mix", "src": null, "ms": 0, "d": 6.0, "tr": "whip", "start": 81.735}, {"id": "end", "kind": "end", "src": "assets/v/thumbs.webm", "ms": 0, "d": 6.6, "tr": "flashO", "start": 87.735}];
+const S = Object.fromEntries(SEQ.map(s => [s.id, s]));
+const TEXTS = [["tHook", 5.199999999999999, 2.6], ["tSpice", 8.966999999999999, 2.8], ["tRise", 22.067, 3.2], ["tSplit", 35.734, 3.6], ["tStrips", 41.201, 3.2], ["tHot", 52.834999999999994, 3.2], ["tBoom", 58.135, 3.8]];
+const CUTS = [[3.3, "flashO"], [8.267, "crumb"], [12.634, "leak"], [14.534, "flashW"], [17.467, "zoom"], [21.067, "flashO"], [26.334, "whip"], [28.734, "flashO"], [34.734, "crumb"], [40.401, "whip"], [45.668, "leak"], [50.035, "zoom"], [52.035, "whip"], [56.735, "flashO"], [63.068, "zoom"], [68.735, "flashO"], [81.735, "whip"], [87.735, "flashO"]];
+const HITS = [4.85, 19.517, 31.634, 57.235];
+const T0 = S.hook.start, TOTAL = 94.335;
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// particles
+const crumbsEl = document.getElementById("crumbs"), embersEl = document.getElementById("embers");
+const C = [], E = [];
+for (let i = 0; i < 70; i++) {
+  const d = document.createElement("div"); d.className = "crumb";
+  const z = 12 + rnd() * 46; d.style.width = z + "px"; d.style.height = z * (0.6 + rnd() * 0.5) + "px";
+  d.style.margin = (-z / 2) + "px 0 0 " + (-z / 2) + "px"; crumbsEl.appendChild(d);
+  const a = rnd() * Math.PI * 2, r = 600 + rnd() * 900;
+  C.push({ d, x: Math.cos(a) * r, y: Math.sin(a) * r * 0.75, rot: rnd() * 720 - 360, s: 0.6 + rnd() * 1.6 });
+}
+for (let i = 0; i < 45; i++) {
+  const d = document.createElement("div"); d.className = "ember";
+  const z = 3 + rnd() * 7; d.style.width = d.style.height = z + "px";
+  d.style.left = (rnd() * 1920) + "px"; d.style.top = (rnd() * 1080) + "px"; embersEl.appendChild(d);
+  E.push({ d, dy: 300 + rnd() * 500, dx: rnd() * 160 - 80, ph: rnd() * 6 });
+}
+gsap.set(C.map(c => c.d), { opacity: 0 });
+gsap.set(["#flashO", "#flashW", "#leak", "#streak", "#fadeout"], { opacity: 0 });
+gsap.set("#flare", { opacity: 0, scaleX: 0 });
+gsap.set(".ttl .tin", { opacity: 0 });
+gsap.set(".lad", { opacity: 0 });
+gsap.set(".chip", { opacity: 0 });
+gsap.set(".mcard", { opacity: 0 });
+gsap.set(["#mixA", "#mixB"], { opacity: 0 });
+gsap.set(["#endLogo", "#cta", "#endBar"], { opacity: 0 });
+gsap.set("#crackg", { opacity: 0 });
+gsap.set("#frame", { opacity: 0 });
+gsap.set("#bug", { opacity: 0 });
+
+const tl = gsap.timeline({ paused: true });
+
+// persistent brand frame + logo bug
+tl.to("#frame", { opacity: 1, duration: 0.3 }, T0 + 0.1).to("#bug", { opacity: 1, duration: 0.3 }, T0 + 0.4)
+  .to("#bug", { opacity: 0, duration: 0.3 }, S.end.start - 0.3)
+  .to("#frame", { opacity: 0, duration: 0.3 }, S.end.start - 0.2);
+
+// ambient: rays spin, embers drift (loops built from deterministic segments)
+document.querySelectorAll(".rays").forEach((r) => tl.fromTo(r, { rotation: 0 }, { rotation: 40, duration: TOTAL, ease: "none" }, 0));
+E.forEach((e) => {
+  for (let k = T0 + e.ph; k < TOTAL - 3; k += 6) {
+    tl.fromTo(e.d, { opacity: 0, x: 0, y: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, k)
+      .to(e.d, { y: -e.dy, x: e.dx, duration: 3.5, ease: "none" }, k)
+      .to(e.d, { opacity: 0, duration: 0.6 }, k + 2.9);
+  }
+});
+
+// every video wrapper: slow push-in for life
+SEQ.forEach((s) => {
+  if (s.kind === "v") tl.fromTo("#w_" + s.id, { scale: 1.0 }, { scale: 1.06, duration: s.d, ease: "none" }, s.start);
+});
+
+// transitions
+function burst(T) {
+  C.forEach((c) => {
+    tl.fromTo(c.d, { x: 0, y: 0, rotation: 0, scale: 0.3, opacity: 1 }, { x: c.x, y: c.y, rotation: c.rot, scale: c.s, duration: 1.0, ease: "expo.out", immediateRender: false }, T)
+      .to(c.d, { opacity: 0, duration: 0.35 }, T + 0.7);
+  });
+}
+function shake(T, a) {
+  [[a, -a * .7], [-a * .9, a * .6], [a * .6, a * .5], [-a * .4, -a * .3], [a * .2, a * .2], [0, 0]].forEach((p, i) =>
+    tl.to("#cam", { x: p[0], y: p[1], duration: 0.035, ease: "none" }, T + i * 0.035));
+}
+CUTS.forEach(([T, kind]) => {
+  const inId = "#" + "w_" + SEQ.find((s) => s.start === T).id;
+  if (kind === "flashO" || kind === "flashW") {
+    const el = kind === "flashO" ? "#flashO" : "#flashW";
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.in", immediateRender: false }, T - 0.12)
+      .to(el, { opacity: 0, duration: 0.35, ease: "power2.out" }, T);
+    tl.fromTo(inId, { scale: 1.18 }, { scale: 1.0, duration: 0.5, ease: "expo.out", immediateRender: false }, T);
+  } else if (kind === "crumb") {
+    burst(T - 0.25);
+    tl.fromTo("#flashO", { opacity: 0 }, { opacity: 0.6, duration: 0.08, immediateRender: false }, T - 0.08).to("#flashO", { opacity: 0, duration: 0.3 }, T);
+    tl.fromTo(inId, { scale: 1.25, rotation: -3 }, { scale: 1.0, rotation: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, T);
+  } else if (kind === "whip") {
+    tl.fromTo("#streak", { opacity: 0, x: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, T - 0.1).to("#streak", { opacity: 0, duration: 0.2 }, T + 0.05);
+    tl.fromTo(inId, { x: 900, scale: 1.1 }, { x: 0, scale: 1.0, duration: 0.35, ease: "expo.out", immediateRender: false }, T);
+    tl.fromTo("#flare", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.12, immediateRender: false }, T - 0.05).to("#flare", { opacity: 0, duration: 0.35 }, T + 0.07);
+  } else if (kind === "zoom") {
+    tl.fromTo(inId, { scale: 0.55, rotation: 6 }, { scale: 1.0, rotation: 0, duration: 0.55, ease: "back.out(1.6)", immediateRender: false }, T);
+    tl.fromTo("#flashO", { opacity: 0 }, { opacity: 0.75, duration: 0.08, immediateRender: false }, T - 0.08).to("#flashO", { opacity: 0, duration: 0.25 }, T);
+  } else if (kind === "leak") {
+    tl.fromTo("#leak", { opacity: 0, x: -1400, scale: 1.4 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.in", immediateRender: false }, T - 0.35)
+      .to("#leak", { x: 1400, opacity: 0, duration: 0.45, ease: "power2.out" }, T);
+    tl.fromTo(inId, { scale: 1.12 }, { scale: 1.0, duration: 0.6, ease: "expo.out", immediateRender: false }, T);
+  }
+});
+// impact hits: shake + flare + crumbs
+HITS.forEach((T, i) => {
+  shake(T, i === 3 ? 22 : 16);
+  tl.fromTo("#flare", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.1, immediateRender: false }, T).to("#flare", { opacity: 0, duration: 0.4 }, T + 0.12);
+  if (i !== 2) burst(T);
+});
+// knock section: crack
+tl.fromTo("#crackg", { opacity: 0, scale: 0.2, transformOrigin: "1180px 420px" }, { opacity: 0.95, scale: 1, duration: 0.18, ease: "expo.out", immediateRender: false }, S.knock.start + 2.9);
+
+// titles: slam
+TEXTS.forEach(([id, st, d]) => {
+  const el = "#" + id + " .tin";
+  tl.fromTo(el, { opacity: 0, scale: 2.4, rotation: -4 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.28, ease: "power4.in", immediateRender: false }, st)
+    .to(el, { scale: 1.06, duration: 0.12, ease: "power2.out" }, st + 0.28)
+    .to(el, { scale: 1, duration: 0.4, ease: "elastic.out(1,0.5)" }, st + 0.4)
+    .to(el, { opacity: 0, y: 40, duration: 0.25, ease: "power2.in" }, st + d - 0.28);
+});
+
+// contents card
+{
+  const st = S.meal.start;
+  tl.set("#mealCard", { opacity: 1 }, st).set("#mealCard", { opacity: 0 }, st + S.meal.d);
+  tl.fromTo("#mealCard", { x: -900, rotation: -8 }, { x: 0, rotation: 0, duration: 0.6, ease: "expo.out", immediateRender: false }, st);
+  tl.fromTo("#contTitle", { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(2)", immediateRender: false }, st + 0.3);
+  document.querySelectorAll(".chip").forEach((c, i) =>
+    tl.fromTo(c, { opacity: 0, x: 300, scale: 0.6 }, { opacity: 1, x: 0, scale: 1, duration: 0.35, ease: "back.out(2.2)", immediateRender: false }, st + 0.8 + i * 0.35));
+}
+
+// ladder
+{
+  const st = S.ladder.start, step = (S.ladder.d - 0.6) / 7;
+  tl.fromTo("#ladTitle", { opacity: 0, y: -80 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(2)", immediateRender: false }, st + 0.1);
+  for (let i = 0; i < 7; i++) {
+    const t = st + 0.3 + i * step, id = "#lad" + i;
+    tl.set(id, { opacity: 1 }, t)
+      .fromTo(id + " .ladimg", { x: -700, rotation: -12, scale: 0.7 }, { x: 0, rotation: 0, scale: 1, duration: 0.4, ease: "expo.out", immediateRender: false }, t)
+      .fromTo(id + " .n", { scale: 3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "power4.in", immediateRender: false }, t + 0.05)
+      .fromTo(id + " .u", { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, t + 0.25)
+      .fromTo(id + " .ladname", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, t + 0.2);
+    if (i < 6) tl.to(id, { opacity: 0, duration: 0.12 }, t + step - 0.12);
+    tl.fromTo("#flashO", { opacity: 0 }, { opacity: 0.35, duration: 0.05, immediateRender: false }, t + 0.28).to("#flashO", { opacity: 0, duration: 0.2 }, t + 0.33);
+  }
+}
+
+// mix / strips
+{
+  const st = S.mix.start, half = S.mix.d / 2;
+  tl.set("#mixA", { opacity: 1 }, st).to("#mixA", { opacity: 0, duration: 0.15 }, st + half - 0.15).set("#mixB", { opacity: 1 }, st + half);
+  tl.fromTo("#mixA .mtitle", { scale: 2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power4.in", immediateRender: false }, st + 0.1);
+  tl.fromTo("#mixB .mtitle", { scale: 2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power4.in", immediateRender: false }, st + half + 0.05);
+  document.querySelectorAll("#mixA .mcard").forEach((c, i) =>
+    tl.fromTo(c, { opacity: 0, rotationY: 90 }, { opacity: 1, rotationY: 0, duration: 0.45, ease: "back.out(1.8)", immediateRender: false }, st + 0.5 + i * 0.3));
+  document.querySelectorAll("#mixB .mcard").forEach((c, i) =>
+    tl.fromTo(c, { opacity: 0, rotationY: -90 }, { opacity: 1, rotationY: 0, duration: 0.45, ease: "back.out(1.8)", immediateRender: false }, st + half + 0.4 + i * 0.25));
+  tl.fromTo("#mixBar", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, immediateRender: false }, st + 1.2);
+}
+
+// end card
+{
+  const st = S.end.start;
+  tl.fromTo("#endLogo", { opacity: 0, scale: 3, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "power4.in", immediateRender: false }, st + 0.3);
+  shake(st + 0.6, 18); burst(st + 0.6);
+  tl.to("#endLogo", { scale: 1.06, duration: 0.12 }, st + 0.6).to("#endLogo", { scale: 1, duration: 0.5, ease: "elastic.out(1.1,0.45)" }, st + 0.72);
+  tl.fromTo("#cta", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)", immediateRender: false }, st + 1.1);
+  tl.fromTo("#endBar", { opacity: 0, y: 160 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, st + 1.4);
+  [0, 1, 2].forEach((i) => tl.fromTo(["#ebPhone", "#ebWa", "#ebAddr"][i], { scale: 1 }, { scale: 1.12, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.inOut", immediateRender: false }, st + 2.4 + i * 1.0));
+  tl.fromTo("#endShine", { backgroundPosition: "120% 0" }, { backgroundPosition: "-40% 0", duration: 0.7, ease: "power2.inOut", immediateRender: false }, st + 2.0);
+  tl.fromTo("#endShine", { backgroundPosition: "120% 0" }, { backgroundPosition: "-40% 0", duration: 0.7, ease: "power2.inOut", immediateRender: false }, st + 5.0);
+  tl.fromTo("#cta", { scale: 1 }, { scale: 1.08, duration: 0.3, yoyo: true, repeat: 3, ease: "sine.inOut", immediateRender: false }, st + 4.2);
+  tl.to("#endv", { x: -900, duration: 0.4, ease: "power3.in" }, st + 5.35);
+  tl.fromTo("#fadeout", { opacity: 0 }, { opacity: 1, duration: 0.4, immediateRender: false }, TOTAL - 0.45);
+}
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
