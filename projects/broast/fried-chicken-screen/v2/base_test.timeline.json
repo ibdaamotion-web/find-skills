@@ -1,0 +1,100 @@
+[
+ {
+  "i": 0,
+  "start": 0.0,
+  "d": 1.0,
+  "src": "aa64f4c4",
+  "note": "hook orbit"
+ },
+ {
+  "i": 1,
+  "start": 1.0,
+  "d": 0.5,
+  "src": "aa64f4c4",
+  "note": "punch"
+ },
+ {
+  "i": 2,
+  "start": 1.5,
+  "d": 2.571,
+  "src": "aa64f4c4",
+  "note": "burst slowmo"
+ },
+ {
+  "i": 3,
+  "start": 4.071,
+  "d": 0.636,
+  "src": "aa64f4c4",
+  "note": "crumbs rush"
+ },
+ {
+  "i": 4,
+  "start": 4.358,
+  "d": 1.0,
+  "src": "acfd9bac",
+  "note": "spice"
+ },
+ {
+  "i": 5,
+  "start": 5.358,
+  "d": 1.2,
+  "src": "acfd9bac",
+  "note": "spice punch"
+ },
+ {
+  "i": 6,
+  "start": 6.558,
+  "d": 1.0,
+  "src": "acfd9bac",
+  "note": "seasoned"
+ },
+ {
+  "i": 7,
+  "start": 7.308,
+  "d": 2.444,
+  "src": "73c9aae2",
+  "note": "flour"
+ },
+ {
+  "i": 8,
+  "start": 9.452,
+  "d": 1.625,
+  "src": "05d35a7a",
+  "note": "oil"
+ },
+ {
+  "i": 9,
+  "start": 10.827,
+  "d": 1.0,
+  "src": "497f41f9",
+  "note": "float"
+ },
+ {
+  "i": 10,
+  "start": 11.827,
+  "d": 2.4,
+  "src": "497f41f9",
+  "note": "splash"
+ },
+ {
+  "i": 11,
+  "start": 13.927,
+  "d": 1.5,
+  "src": "66adbf21",
+  "note": "rise"
+ },
+ {
+  "i": 12,
+  "start": 15.177,
+  "d": 1.875,
+  "src": "684e2ac9",
+  "note": "rise2"
+ },
+ {
+  "i": 13,
+  "start": 16.702,
+  "d": 2.0,
+  "src": "1148ed22",
+  "note": "split"
+ }
+]

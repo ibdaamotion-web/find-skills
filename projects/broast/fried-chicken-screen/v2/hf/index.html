@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="assets/js/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Lalezar"; src: url(assets/fonts/lalezar.woff2) format("woff2"); }
+:root { --orange:#f7931e; --hi:#ffb347; --red:#b71c1c; --redk:#4a0606; --gold:#ffc400; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:1920px; height:1080px; overflow:hidden; background:#0d0505; }
+#root { position:relative; width:1920px; height:1080px; overflow:hidden; font-family:"Lalezar", sans-serif; }
+#base { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.ov { position:absolute; inset:0; pointer-events:none; }
+#vig { background:radial-gradient(ellipse 80% 80% at 50% 50%, transparent 60%, rgba(30,6,0,.55) 100%); }
+#strobe { background:#fff; opacity:0; }
+.leak { position:absolute; width:1600px; height:1600px; border-radius:50%; opacity:0; mix-blend-mode:screen;
+  background:radial-gradient(circle, rgba(255,240,200,.95) 0%, rgba(255,170,60,.75) 28%, rgba(255,110,0,.25) 55%, rgba(255,90,0,0) 70%); }
+#flare { position:absolute; left:-200px; top:50%; width:2320px; height:10px; margin-top:-5px; opacity:0; mix-blend-mode:screen;
+  background:linear-gradient(90deg, transparent, rgba(255,190,90,.6) 30%, #fff 50%, rgba(255,190,90,.6) 70%, transparent);
+  box-shadow:0 0 40px 14px rgba(255,160,40,.85), 0 0 140px 40px rgba(255,120,0,.45); }
+#bug { position:absolute; right:48px; top:40px; width:120px; height:156px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.55)); }
+/* kinetic type */
+.kt { position:absolute; left:0; right:0; text-align:center; direction:rtl; white-space:nowrap; }
+.fill { color:#fff; -webkit-text-stroke:14px var(--redk); paint-order:stroke fill; text-shadow:0 14px 0 var(--redk), 0 30px 60px rgba(0,0,0,.55); }
+.outl { color:transparent; -webkit-text-stroke:5px var(--gold); }
+.gold { color:var(--gold); -webkit-text-stroke:14px var(--redk); paint-order:stroke fill; text-shadow:0 14px 0 var(--redk), 0 30px 60px rgba(0,0,0,.55); }
+.w { display:inline-block; }
+#k1 { top:300px; font-size:330px; line-height:1; }
+#k1e1, #k1e2, #k1e3 { top:300px; font-size:330px; line-height:1; }
+#k1b { top:640px; font-size:150px; }
+#k2 { top:330px; font-size:240px; }
+#k3 { top:120px; font-size:280px; }
+#k3b { top:470px; font-size:200px; }
+#k4 { top:640px; font-size:190px; }
+#k4 .w { margin:0 22px; }
+#k2 .w { margin:0 26px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="18.7" data-width="1920" data-height="1080">
+  <video id="base" class="clip" src="assets/v/base.mp4" data-start="0" data-duration="18.7" data-track-index="0" muted playsinline></video>
+  <div id="fx" class="clip" data-start="0" data-duration="18.7" data-track-index="1" data-layout-allow-overflow data-layout-allow-overlap>
+    <div id="vig" class="ov"></div>
+    <div id="L1" class="leak"></div><div id="L2" class="leak"></div>
+    <div id="flare"></div>
+    <div id="k1e3" class="kt outl">قرمشة</div><div id="k1e2" class="kt outl">قرمشة</div><div id="k1e1" class="kt outl">قرمشة</div>
+    <div id="k1" class="kt fill">قرمشة</div>
+    <div id="k1b" class="kt gold">مش طبيعية</div>
+    <div id="k2" class="kt"><span class="w fill" id="k2a">سر</span><span class="w gold" id="k2b">التتبيلة</span></div>
+    <div id="k3" class="kt gold">دهبي</div>
+    <div id="k3b" class="kt fill">ومقرمش</div>
+    <div id="k4" class="kt"><span class="w fill" id="k4a">وطري</span><span class="w fill" id="k4b">من</span><span class="w gold" id="k4c">جوّه</span></div>
+    <img id="bug" src="assets/img/logo.png" alt="">
+    <div id="strobe" class="ov"></div>
+  </div>
+</div>
+<script>
+gsap.set([".kt", ".kt .w"], { opacity: 0 });
+gsap.set(".leak", { opacity: 0 });
+gsap.set("#flare", { opacity: 0, scaleX: 0 });
+gsap.set("#bug", { opacity: 0 });
+const tl = gsap.timeline({ paused: true });
+const ni = { immediateRender: false };
+
+// cut moments from the footage timeline
+const HARD = [1.0, 1.5, 4.07, 5.36, 6.56, 11.83];      // strobe on hard cuts
+const SOFT = [4.36, 7.31, 9.45, 10.83, 13.93, 15.18, 16.7]; // leak sweeps on xfades
+HARD.forEach((t) => tl.fromTo("#strobe", { opacity: 0.85 }, { opacity: 0, duration: 0.1, ease: "none", ...ni }, t));
+SOFT.forEach((t, i) => {
+  const L = i % 2 ? "#L2" : "#L1", fromX = i % 2 ? 1700 : -1400, toX = i % 2 ? -1300 : 1600, y = [-300, 100, -500, 0][i % 4];
+  tl.fromTo(L, { x: fromX, y, opacity: 0, scale: 0.8 }, { x: (fromX + toX) / 2, opacity: 1, scale: 1.2, duration: 0.3, ease: "power2.in", ...ni }, t - 0.3)
+    .to(L, { x: toX, opacity: 0, scale: 0.9, duration: 0.45, ease: "power2.out" }, t);
+});
+[1.5, 11.83].forEach((t) => tl.fromTo("#flare", { opacity: 1, scaleX: 0.1 }, { scaleX: 1.3, opacity: 0, duration: 0.5, ease: "expo.out", ...ni }, t));
+tl.to("#bug", { opacity: 1, duration: 0.3 }, 0.2);
+
+// K1: "قرمشة" slam on the burst, echo outlines expand
+tl.fromTo("#k1", { opacity: 0, scale: 3.2, rotation: -6 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.22, ease: "power4.in", ...ni }, 1.5)
+  .to("#k1", { scale: 1.08, duration: 0.08 }, 1.72).to("#k1", { scale: 1, duration: 0.4, ease: "elastic.out(1.2,0.4)" }, 1.8);
+["#k1e1", "#k1e2", "#k1e3"].forEach((e, i) =>
+  tl.fromTo(e, { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.5 + i * 0.35, duration: 0.7, ease: "expo.out", ...ni }, 1.72 + i * 0.08));
+tl.fromTo("#k1b", { opacity: 0, y: 120, scaleY: 0.2 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.3, ease: "back.out(2.5)", ...ni }, 2.15)
+  .to("#k1", { scale: 1.12, duration: 1.7, ease: "none" }, 2.2)
+  .to(["#k1", "#k1b"], { opacity: 0, scale: 2.2, duration: 0.22, ease: "power3.in" }, 3.85);
+
+// K2: "سر التتبيلة" word slams on the punch cut
+tl.set("#k2", { opacity: 1 }, 5.36)
+  .fromTo("#k2a", { opacity: 0, y: -260, rotation: 10 }, { opacity: 1, y: 0, rotation: 0, duration: 0.2, ease: "power4.in", ...ni }, 5.36)
+  .fromTo("#k2b", { opacity: 0, scale: 2.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.in", ...ni }, 5.6)
+  .to("#k2b", { scale: 1.06, duration: 0.08 }, 5.82).to("#k2b", { scale: 1, duration: 0.35, ease: "elastic.out(1.2,0.4)" }, 5.9)
+  .to("#k2", { x: -2200, duration: 0.3, ease: "power3.in" }, 6.95);
+
+// K3: "دهبي / ومقرمش" on the rise
+tl.fromTo("#k3", { opacity: 0, y: -200, scaleY: 1.6 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.25, ease: "power4.in", ...ni }, 14.15)
+  .fromTo("#k3b", { opacity: 0, x: 900 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out", ...ni }, 14.6)
+  .to(["#k3", "#k3b"], { opacity: 0, y: -80, duration: 0.25, ease: "power2.in" }, 15.9);
+
+// K4: "وطري من جوّه" word stagger on the split
+tl.set("#k4", { opacity: 1 }, 16.9);
+["#k4a", "#k4b", "#k4c"].forEach((w, i) =>
+  tl.fromTo(w, { opacity: 0, y: 140, scale: 0.4 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(2.6)", ...ni }, 16.9 + i * 0.22));
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
