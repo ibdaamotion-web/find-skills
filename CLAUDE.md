@@ -10,6 +10,11 @@
 - Skills live in `.claude/skills/` (guide: `STUDIO-SKILLS-AR.md`). Start client jobs with `ibdaa-studio-workflow`; social posts with `ibdaa-social-media`.
 - **Skills on demand:** if a job would benefit from a skill that isn't installed (see `SKILLS-ON-DEMAND.md`, or any free skill found with `npx skills find`), tell the user which one, why, and ask before installing it. Never install silently.
 
+## Spacing between text and elements (always on)
+- In every deliverable (boards, posts, video text/captions, title cards, layouts), spacing must be deliberate and balanced: comfortable line-height, even gaps between text blocks, no cramped text and no large unused empty areas.
+- Fill and align columns with neighbouring elements (e.g. a text column spans the same height as the video/image beside it); distribute space evenly.
+- Check spacing on a rendered still before delivering, and send the still for approval before rendering a full video board.
+
 ## Additions while a task is running (always on)
 - When the user sends a new instruction or addition while work is in progress, read it at the very next step and **fold it into the current work immediately**: update the plan, redo only the affected parts, keep going. Don't finish the old plan first and handle the addition afterwards.
 - One line to acknowledge what changed (e.g. «تمام، ضفت X وهكمل بيه»). If it conflicts with work already done, say so in one line and follow the newest instruction.
