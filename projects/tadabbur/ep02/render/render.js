@@ -1,5 +1,5 @@
-// تدبُّر ح2 ج1 (الكهف ٣٢–٣٦) — ريندر الفريمات.
-// الاستخدام: node render-p1.js <frames_dir> [fps] [--stills | --at=t1,t2] [--final]
+// تدبُّر ح2 (صاحب الجنتين، الكهف ٣٢–٤٤) — ريندر الفريمات للأجزاء التلاتة.
+// الاستخدام: node render.js <frames_dir> [fps] --part=1|2|3 [--stills | --at=t1,t2] [--final]
 // كل حركة مربوطة ببداية كلمتها في timing.json (بعد ما اتظبط ترقيم الكلمات على كلمات المصحف).
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const R=__dirname, EP=path.join(R,'..');
@@ -7,33 +7,42 @@ const ay=JSON.parse(fs.readFileSync(path.join(R,'ayat.json'),'utf8'));
 const raw=JSON.parse(fs.readFileSync(path.join(R,'timing.json'),'utf8'));
 const src=n=>JSON.parse(fs.readFileSync(path.join(EP,'sources',n),'utf8')).data;
 const out=process.argv[2], FPS=+(process.argv[3]||30), STILLS=process.argv.includes('--stills'), FINAL=process.argv.includes('--final');
+const PART=+((process.argv.find(x=>x.startsWith('--part='))||'--part=1').slice(7));
 fs.mkdirSync(out,{recursive:true});
 
 // ---- توقيت الكلمات على ترقيم المصحف ----
-// Whisper قسم كلمتين: «خلالهما» (٣٣) و«منقلبا» (٣٦)، فبنشيل الجزء الزيادة.
-const DROP={'33':[10],'36':[12]};
+// DROP: كلمات Whisper قسمها أو اتكررت في التلاوة (الشيخ بيعيد «ويقول يا ليتني» في ٤٢، فالتظليل بيفضل على «يا ليتني» وقت الإعادة).
+// INS: كلمة Whisper دمجها مع اللي قبلها («لكنا هو» في ٣٨)، فبنحط لها بداية في النص.
+const DROP={'33':[10],'36':[12],'39':[1],'42':[15,16,17,18],'43':[11],'44':[1]};
+const INS={'38':[1]};
 const tm={};
-for(const a of ['32','33','34','35','36']){const d=DROP[a]||[];const st=raw[a].starts.filter((_,i)=>!d.includes(i));
-  const n=ay[a].split(' ').length;if(st.length!==n)throw Error(`آية ${a}: ${st.length} توقيت قصاد ${n} كلمة`);tm[a]={dur:raw[a].dur,starts:st};}
+for(let n=32;n<=44;n++){const a=String(n);const d=DROP[a]||[];let st=raw[a].starts.filter((_,i)=>!d.includes(i));
+  for(const k of INS[a]||[])st.splice(k,0,+((st[k-1]+st[k])/2).toFixed(2));
+  const c=ay[a].split(' ').length;if(st.length!==c)throw Error(`آية ${a}: ${st.length} توقيت قصاد ${c} كلمة`);tm[a]={dur:raw[a].dur,starts:st};}
 tm.i={dur:7.192,starts:[]};
 const W=(a,i)=>tm[a].starts[i];
 
-// ---- معاني الكلمات: من السراج بالحرف، كل معنى يظهر عند كلمته ----
+// ---- المعنى على الشاشة: السراج بالحرف عند كلمته، والآيات اللي مالهاش مدخل في السراج (٣٧، ٣٩) أول جملة كاملة من الميسر بالحرف ----
 const PENDING=FINAL?'':' · قيد المراجعة';
-const gloss=a=>src(`siraaj-ghareeb-18-${a}.json`).split('\n').map(l=>{const m=l.match(/^﴿([^﴾]*)﴾:\s*(.*)$/);if(!m)throw Error('siraaj format '+a);return {word:m[1],text:m[2].trim()};});
-const GL={'32':[6,9],'33':[2,5,9],'34':[2,11],'35':[6,9],'36':[9]};
-const MEAN={};for(const a in GL){const g=gloss(a);if(g.length!==GL[a].length)throw Error('gloss count '+a);MEAN[a]=g.map((x,i)=>({...x,at:W(a,GL[a][i])-.15}));}
+const gloss=a=>src(`siraaj-ghareeb-18-${a}.json`).split('\n').map(l=>{const m=l.match(/^﴿([^﴾]*)﴾:\s*(.*)$/);if(!m)throw Error('siraaj format '+a);return {word:m[1],text:m[2].trim(),src:'السراج في بيان غريب القرآن'};});
+const firstSentence=(a,end)=>{const x=src(`muyassar-18-${a}.json`);const i=x.indexOf(end);if(i<0)throw Error('muyassar '+a);return [{word:'',text:x.slice(0,i+1).trim(),src:'التفسير الميسر'}];};
+const GL={'32':[6,9],'33':[2,5,9],'34':[2,11],'35':[6,9],'36':[9],'37':[5],'38':[0],'39':[5],'40':[9,13],'41':[3],'42':[0,3,10],'43':[3],'44':[8]};
+const MEAN={};for(const a in GL){const g=a==='37'?firstSentence(a,'؟'):a==='39'?firstSentence(a,'.'):gloss(a);if(g.length!==GL[a].length)throw Error('gloss count '+a);MEAN[a]=g.map((x,i)=>({...x,at:W(a,GL[a][i])-.15}));}
 const meanAt=(a,lt)=>{const L=MEAN[a];if(!L)return null;let m=null;for(const x of L)if(lt>=x.at)m=x;return m;};
 const ISTI='أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ';
-const MARK={'i':'','32':'۝٣٢','33':'۝٣٣','34':'۝٣٤','35':'۝٣٥','36':'۝٣٦'};
-const CTA='تابِعنا للجزء الثاني | وشارِكها.. لعلّها تكون صدقةً جاريةً لك';
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const MARK={'i':''};for(let n=32;n<=44;n++)MARK[n]='۝'+AR(n);
+const PARTS={1:{ay:[32,36],name:'الجزء الأول',cta:'تابِعنا للجزء الثاني | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},
+             2:{ay:[37,41],name:'الجزء الثاني',cta:'تابِعنا للجزء الثالث | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},
+             3:{ay:[42,44],name:'الجزء الثالث',cta:'تابِعنا | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'}};
+const P_=PARTS[PART];const CTA=P_.cta;const HDR=`${P_.name}: الآيات ${AR(P_.ay[0])} – ${AR(P_.ay[1])}`;
 
 // ---- التايملاين ----
 const INTRO=0.8, GAP=0.5, OUTRO=4.5, XF=0.7;
-const ORDER=['i','32','33','34','35','36'];const LAST=ORDER.length-1;
-let t0=INTRO;const seg=[];for(const a of ORDER){seg.push({a,start:t0,dur:tm[a].dur});t0+=tm[a].dur+(a==='36'?0:GAP);}
+const ORDER=['i'];for(let n=P_.ay[0];n<=P_.ay[1];n++)ORDER.push(String(n));const LAST=ORDER.length-1;
+let t0=INTRO;const seg=[];for(const a of ORDER){seg.push({a,start:t0,dur:tm[a].dur});t0+=tm[a].dur+(a===ORDER[LAST]?0:GAP);}
 const TOTAL=t0+OUTRO;
-fs.writeFileSync(path.join(out,'..','timeline-p1.json'),JSON.stringify({seg,TOTAL}));
+fs.writeFileSync(path.join(out,'..',`timeline-p${PART}.json`),JSON.stringify({seg,TOTAL}));
 
 // ---- أدوات ----
 const C={forest:'#0B2B22',emd:'#0F4D3A',em:'#1F7A5A',leaf:'#4FA77F',mint:'#A8D5BA',paper:'#F3EEDC',gold:'#D9B45A',
@@ -51,7 +60,7 @@ const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(l
 // pose: stand|walk|proud|point|talk|humble|wave|lookup ، dir: 1 يمين / -1 شمال ، puff: نفخة الصدر
 function fig(x,y,s,o={}){const col=o.col||C.mint,op=o.op??1,p=o.pose||'stand',ph=o.ph||0,dir=o.dir||1,puff=o.puff||0;
   const a=p==='walk'?Math.sin(ph)*18:0, by=p==='walk'?-Math.abs(Math.cos(ph))*4:0;
-  const lean=(p==='proud'?-6:p==='humble'?5:0)-puff*6, hy=p==='lookup'?-4:0, hx=p==='lookup'?-4:0;
+  const lean=(p==='proud'?-6:p==='humble'?5:p==='startle'?-12:p==='kneel'?7:p==='dig'?28:0)-puff*6, hy=p==='lookup'?-4:0, hx=p==='lookup'?-4:0, ky=p==='kneel'?0:0;
   const sh=-86, nk=-100;
   const arms={stand:`M0 ${sh} L-13 -50 M0 ${sh} L13 -50`,
     walk:`M0 ${sh} L${-16-a/2} -56 M0 ${sh} L${16+a/2} -58`,
@@ -60,11 +69,17 @@ function fig(x,y,s,o={}){const col=o.col||C.mint,op=o.op??1,p=o.pose||'stand',ph
     talk:`M0 ${sh} L-12 -50 M0 ${sh} L34 -70 L48 -88`,
     humble:`M0 ${sh} L-10 -58 L6 -56 M0 ${sh} L10 -58 L-6 -56`,
     wave:`M0 ${sh} L-12 -50 M0 ${sh} L44 -84 L70 -70`,
-    lookup:`M0 ${sh} L-14 -50 M0 ${sh} L14 -50`}[p];
-  return `<g transform="translate(${x},${y+by}) scale(${s*dir*(1+puff*.12)},${s*(1+puff*.12)})" opacity="${op}">
+    lookup:`M0 ${sh} L-14 -50 M0 ${sh} L14 -50`,
+    oneup:`M0 ${sh} L-12 -50 M0 ${sh} L22 -112 L22 -150`,
+    startle:`M0 ${sh} L-34 -104 M0 ${sh} L34 -104`,
+    regret:`M0 ${sh} L-26 -66 L${-10-8*(o.flip||0)} -72 M0 ${sh} L26 -66 L${10+8*(o.flip||0)} -72`,
+    kneel:`M0 ${sh} L-10 -50 M0 ${sh} L14 -48`,
+    dig:`M0 ${sh} L30 -40 M0 ${sh} L40 -46`}[p];
+  return `<g transform="translate(${x},${y+by}) scale(${s*dir*(1+puff*.12)},${s*(1+puff*.12)}) translate(0,${ky})" opacity="${op}">
    <ellipse cx="0" cy="2" rx="30" ry="7" fill="#000" opacity=".22"/>
    <g transform="rotate(${lean} 0 -45)" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path d="M0 ${nk} L0 -45"/><path d="${arms}"/><path d="M0 -45 L${-a-6} 0 M0 -45 L${a+6} 0"/>
+    <path d="M0 ${nk} L0 -45"/><path d="${arms}"/><path d="${p==='kneel'?'M0 -45 L18 -6 L-22 -3 M0 -45 L10 -4 L-30 -2':'M0 -45 L'+(-a-6)+' 0 M0 -45 L'+(a+6)+' 0'}"/>
+    ${p==='regret'?`<ellipse cx="${-10-8*(o.flip||0)}" cy="-74" rx="5" ry="${1.5+3*Math.abs(o.flip||0)}" fill="${col}"/><ellipse cx="${10+8*(o.flip||0)}" cy="-74" rx="5" ry="${1.5+3*Math.abs(o.flip||0)}" fill="${col}"/>`:''}
     <circle cx="${hx}" cy="${-121+hy}" r="${18+puff*2}" fill="${col}" stroke="none"/>
    </g></g>`;}
 
@@ -95,6 +110,9 @@ function vineRow(x0,x1,y,s,t,k,gk,ripe,seed){if(k<=0)return '';const xe=lerp(x0,
 function stalk(x,y,h,t,i,ripe){const sw=Math.sin(t*1.8+i*.7)*5;return `<path d="M${x} ${y} Q${x+sw*.4} ${y-h*.5} ${x+sw} ${y-h}" stroke="#6FBF6A" stroke-width="2.6" fill="none"/>
  <ellipse cx="${x+sw}" cy="${y-h-6}" rx="3.2" ry="8" fill="${mix('#8FD27A',C.wheat,ripe)}" transform="rotate(${sw*2} ${x+sw} ${y-h-6})"/>`;}
 // خط النهر: نقطة المنتصف وعرضه عند كل y (منظور)
+// جنة صغيرة للمؤمن (رجاء، مش تصوير لغيب)
+function blueGarden(x,y,k,t){return `<g opacity="${k}"><ellipse cx="${x}" cy="${y}" rx="${120*k}" ry="${40*k}" fill="url(#glow)" opacity=".7"/><ellipse cx="${x}" cy="${y}" rx="${105*k}" ry="${32*k}" fill="${C.soil}"/>
+  ${palm(x-70,y-6,.45,150,t,k,k,k,61)}${palm(x+70,y-6,.45,150,t,k,k,k,62)}${vineRow(x-60,x+60,y+12,.7,t,k,k,1,9)}</g>`;}
 const HZ=330;const rx=y=>480+34*Math.sin((y-HZ)/70);const rw=y=>6+(y-HZ)*.16;
 
 // ---- العالم: أرض الحكاية في أي لحظة ----
@@ -111,21 +129,25 @@ function world(st){const t=st.t;let g='';
      <ellipse cx="${cx}" cy="536" rx="${186*P}" ry="${74*P}" fill="#3f7d4e" opacity="${.7*cl(P*1.4-.3)}"/>`;}}
   // نخل الخلفية
   const back=[[70,420],[150,400],[235,392],[320,396],[620,396],[705,392],[790,400],[875,420]];
-  back.forEach(([x,y],i)=>{g+=palm(x,y,.62,170,t,cl(st.palms*1.5-i*.06),cl(st.palmF*1.4-i*.05),st.dates,i);});
+  const D=st.destroy||0,B=st.barren||0;const fall=(x,y,i,inner)=>D?`<g transform="rotate(${D*(70+rnd(i,4)*20)*(rnd(i,6)>.5?1:-1)} ${x} ${y})" opacity="${1-.75*B}">${inner}</g>`:inner;
+  back.forEach(([x,y],i)=>{g+=fall(x,y,i,palm(x,y,.62,170,t,cl(st.palms*1.5-i*.06),cl(st.palmF*1.4-i*.05)*(1-.6*D),st.dates*(1-D),i));});
   // زرع ونهر في النص
   if(st.crops>0){for(let i=0;i<46;i++){const yy=HZ+40+rnd(i,7)*420,side=i%2?1:-1;const xx=rx(yy)+side*(rw(yy)/2+8+rnd(i,8)*26);
-     const h=(14+(yy-HZ)*.07)*cl(st.crops*1.6-rnd(i,9)*.6);if(h>1)g+=stalk(xx,yy,h,t,i,st.ripe);}}
+     const h=(14+(yy-HZ)*.07)*cl(st.crops*1.6-rnd(i,9)*.6)*(1-D);if(h>1)g+=stalk(xx,yy,h,t,i,st.ripe);}}
   if(st.crack>0&&st.river<1){let d=`M${rx(HZ+10)} ${HZ+10}`;const ye=HZ+10+480*st.crack;for(let y=HZ+10;y<=ye;y+=16)d+=` L${rx(y)+(y/16%2?6:-6)} ${y}`;
      g+=`<path d="${d}" stroke="#2a1d10" stroke-width="${5}" fill="none" stroke-linejoin="bevel" opacity="${1-st.river}"/>`;}
-  if(st.river>0){const ye=HZ+12+(820-HZ)*st.river;let L='',Rr='';for(let y=HZ+12;y<=ye;y+=6){L+=`${rx(y)-rw(y)/2},${y} `;Rr=`${rx(y)+rw(y)/2},${y} `+Rr;}
+  const dr=1-(st.drain||0);if(st.drain){let d=`M${rx(HZ+10)} ${HZ+10}`;for(let y=HZ+10;y<=810;y+=16)d+=` L${rx(y)+(y/16%2?7:-7)} ${y}`;g+=`<path d="${d}" stroke="#2a1d10" stroke-width="${2+5*st.drain}" fill="none" stroke-linejoin="bevel"/>`;}
+  if(st.river>0&&dr>.02){const ye=HZ+12+(820-HZ)*st.river;let L='',Rr='';for(let y=HZ+12;y<=ye;y+=6){L+=`${rx(y)-rw(y)*dr/2},${y} `;Rr=`${rx(y)+rw(y)*dr/2},${y} `+Rr;}
      g+=`<polygon points="${L}${Rr}" fill="${C.river}"/>`;
      for(let i=0;i<22;i++){const y=HZ+14+((i*37+t*60)%(820-HZ));if(y>ye)continue;const w=rw(y)*.35;g+=`<line x1="${rx(y)-w/2+Math.sin(i)*w*.3}" y1="${y}" x2="${rx(y)+w/2+Math.sin(i)*w*.3}" y2="${y}" stroke="${C.riverL}" stroke-width="${1.5+(y-HZ)*.006}" opacity=".7"/>`;}}
   // عرايش العنب في الجنتين
   const rows=[[520,.8],[560,.95],[600,1.1]];
-  for(const cx of [255,705])rows.forEach(([y,s],r)=>{g+=vineRow(cx-150*s+10,cx+150*s-10,y,s,t,cl(st.grapes*1.5-r*.2),cl(st.gbunch*1.4-r*.15),st.ripe,r*3+(cx>400?7:0));});
+  for(const cx of [255,705])rows.forEach(([y,s],r)=>{const sk=D*(r%2?32:-28);g+=`<g transform="translate(0,${D*18}) translate(${cx},${y}) skewX(${sk}) scale(1,${1-.55*D}) translate(${-cx},${-y})" opacity="${1-.8*B}">`+vineRow(cx-150*s+10,cx+150*s-10,y,s,t,cl(st.grapes*1.5-r*.2),cl(st.gbunch*1.4-r*.15)*(1-D),st.ripe,r*3+(cx>400?7:0))+'</g>';});
+  if(B)for(const cx of [255,705])g+=`<ellipse cx="${cx}" cy="540" rx="205" ry="88" fill="#8d877c" opacity="${B}"/><ellipse cx="${cx-30}" cy="520" rx="120" ry="22" fill="#fff" opacity="${.22*B}"/><ellipse cx="${cx+60}" cy="560" rx="70" ry="10" fill="#fff" opacity="${.15*B}"/>`;
   // نخل حوالين (الجوانب والقدام)
   const ring=[[40,520],[30,640],[925,520],[935,640],[470,438],[120,720],[840,720]];
-  ring.forEach(([x,y],i)=>{g+=palm(x,y,.8+(y-500)/600,180,t,cl(st.palms*1.5-.3-i*.05),cl(st.palmF*1.4-.25-i*.04),st.dates,i+20);});
+  ring.forEach(([x,y],i)=>{g+=fall(x,y,i+20,palm(x,y,.8+(y-500)/600,180,t,cl(st.palms*1.5-.3-i*.05),cl(st.palmF*1.4-.25-i*.04)*(1-.6*D),st.dates*(1-D),i+20));});
+  if(st.bg)g+=blueGarden(st.bgx||800,st.bgy||700,st.bg,t);
   if(st.dark)g+=`<rect width="960" height="820" fill="#06140f" opacity="${st.dark}"/>`;
   return g;}
 
@@ -136,8 +158,9 @@ const DEFS=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop off
 <radialGradient id="spot"><stop offset="0" stop-color="${C.goldMan}" stop-opacity=".55"/><stop offset="1" stop-color="${C.goldMan}" stop-opacity="0"/></radialGradient>
 <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.paper}" stop-opacity=".8"/><stop offset="1" stop-color="${C.paper}" stop-opacity="0"/></linearGradient>
 <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter><filter id="soft"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
-const svg=(b,cam={},over='')=>{const s=Math.max(1,cam.s||1),x=cl(cam.cx??480,480/s,960-480/s),y=cl(cam.cy??410,410/s,820-410/s);
-  return `<svg viewBox="0 0 960 820">${DEFS}<g transform="translate(480,410) scale(${s}) translate(${-x},${-y})">${b}</g>${over}</svg>`;};
+const svg=(b,cam={},over='')=>{const s=Math.max(1,cam.s||1),x=cl(cam.cx??480,480/s,960-480/s),y=cl(cam.cy??410,410/s,820-410/s);const sat=cam.sat??1,sep=cam.sepia||0;
+  const f=(sat<1||sep)?`<filter id="cm"><feColorMatrix type="saturate" values="${sat}"/>${sep?`<feComponentTransfer><feFuncR type="linear" slope="${1+.25*sep}"/><feFuncB type="linear" slope="${1-.35*sep}"/></feComponentTransfer>`:''}</filter>`:'';
+  return `<svg viewBox="0 0 960 820">${DEFS}${f}<g ${f?'filter="url(#cm)"':''}><g transform="translate(480,410) scale(${s}) translate(${-x},${-y})">${b}</g></g><g transform="translate(480,410) scale(${s}) translate(${-x},${-y})">${cam.front||''}</g>${over}</svg>`;};
 const FULL={hz:1,plots:1,palms:1,palmF:1,grapes:1,gbunch:1,ripe:1,dates:1,crops:1,crack:1,river:1};
 const dust=(t,n,op=1)=>{let d='';for(let i=0;i<n;i++){const x=(rnd(i,1)*960+t*(6+rnd(i,2)*10))%960,y=(rnd(i,3)*820-t*(5+rnd(i,4)*8)%820+820)%820;
   d+=`<circle cx="${x}" cy="${y}" r="${1.4+rnd(i,5)*2.2}" fill="${C.paper}" opacity="${op*(.12+.3*(.5+.5*Math.sin(t*2+i)))}"/>`;}return d;};
@@ -215,17 +238,108 @@ const SCN={
    return svg(world(st)+body,{s:lerp(1.25,1.0,K(lt,W('36',11)-.3,2,io)),cx:lerp(380,480,K(lt,W('36',11)-.3,2,io)),cy:lerp(500,410,K(lt,W('36',11)-.3,2,io))},glass+bub);},
 };
 
+// ---- أدوات الجزء ٢ و٣ ----
+const panel=(x,y,r,inner,k,id)=>k<=0?'':`<g transform="translate(${x},${y}) scale(${k})"><circle r="${r+10}" fill="${C.gold}" opacity=".9"/><circle r="${r}" fill="#123a2d"/>
+  <clipPath id="${id}"><circle r="${r}"/></clipPath><g clip-path="url(#${id})">${inner}</g></g>`;
+const frameDash=k=>`<rect x="16" y="16" width="928" height="788" rx="34" fill="none" stroke="${C.paper}" stroke-width="5" stroke-dasharray="22 16" opacity="${.65*k}"/>`;
+function clouds(cx,k,t){if(k<=0)return '';let c='';for(let i=0;i<9;i++){const x=cx-260+i*65+Math.sin(t*.6+i)*10,y=120+rnd(i,2)*70-(1-k)*120;
+  c+=`<ellipse cx="${x}" cy="${y}" rx="${80+rnd(i,3)*40}" ry="${40+rnd(i,4)*18}" fill="${i%2?'#1c2422':'#262f2c'}" opacity="${.92*k}"/>`;}
+  return `<rect width="960" height="820" fill="#050a08" opacity="${.35*k}"/>${c}`;}
+function bolts(cx,t,on){if(!on)return '';let b='';for(let i=0;i<3;i++){const ph=(t*1.7+i*.37)%1;if(ph>.18)continue;const x0=cx-180+i*170+rnd(Math.floor(t*1.7),i)*60;
+  let d=`M${x0} 170`;let x=x0;for(let y=170;y<520;y+=45){x+=(rnd(i,y)-.5)*60;d+=` L${x} ${y}`;}
+  b+=`<path d="${d}" stroke="#fff6c8" stroke-width="7" fill="none" filter="url(#soft)"/><path d="${d}" stroke="#fffbe6" stroke-width="3" fill="none"/>`;}
+  const fl=((t*1.7)%1)<.12?.25:0;return b+`<rect width="960" height="820" fill="#fff" opacity="${fl}"/>`;}
+const rain=(t,k,x0=0,w=960)=>{if(k<=0)return '';let r='';for(let i=0;i<70;i++){const x=x0+rnd(i,1)*w,y=((rnd(i,2)*820+t*700)%900)-60;r+=`<line x1="${x}" y1="${y}" x2="${x-8}" y2="${y+26}" stroke="#cfe3dc" stroke-width="2" opacity="${.45*k}"/>`;}return r;};
+const kids=(x,y,k)=>[0,1,2].map(i=>fig(x+i*46,y,.55,{col:C.goldMan,op:k*.95,pose:'stand'})).join('');
+const RUIN={...FULL,destroy:1,barren:.55};
+
+Object.assign(SCN,{
+ // ٣٧: المؤمن بيرد، «أكفرت» الدهبي بيتخض، و«خلقك من تراب ثم من نطفة ثم سواك رجلا» في دايرة: تراب بيتجمع، نقطة، وبعدين إنسان كامل
+ '37':(lt,t)=>{const tk=lt>=W('37',0)-.1&&lt<W('37',5),ak=lt>=W('37',5)-.1,stl=ak&&lt<W('37',5)+1.6;
+   const pk=K(lt,W('37',6),1.2,back),dust_=K(lt,W('37',8)-.4,1.8),drop=K(lt,W('37',12)-.2,1),man=K(lt,W('37',14)-.1,1.2,io),full=K(lt,W('37',15)-.1,.8);
+   let inner=`<rect x="-200" y="-200" width="400" height="400" fill="#123a2d"/><circle cx="0" cy="-120" r="160" fill="url(#glow)" opacity=".35"/>`;
+   for(let i=0;i<60;i++){const fx=(rnd(i,1)-.5)*240,fy=-130+rnd(i,2)*60;const tx=(rnd(i,3)-.5)*170*(1-Math.abs(rnd(i,3)-.5)),ty=95-rnd(i,4)*38*(1-Math.abs((rnd(i,3)-.5)*2));
+     const q=cl(dust_*1.4-rnd(i,5)*.4);inner+=`<circle cx="${lerp(fx,tx,io(q))}" cy="${lerp(fy,ty,io(q))}" r="4" fill="#B08A5A" opacity="${q*(1-.6*drop)}"/>`;}
+   inner+=`<path d="M-95 100 Q0 ${100-60*dust_} 95 100Z" fill="#9C7A4E" opacity="${dust_*(1-.6*drop)}"/>`;
+   if(drop>0){const dy=lerp(-40,30,man);inner+=`<g transform="translate(0,${dy}) scale(${(1-man)*drop})"><path d="M0 -34 Q26 4 0 22 Q-26 4 0 -34Z" fill="${C.riverL}"/><circle r="40" fill="url(#glow)" opacity=".6"/></g>`;}
+   if(man>0){const L=320;inner+=`<g transform="translate(0,95) scale(.95)" stroke="${C.paper}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-man)}">
+     <path d="M0 -98 L0 -45 M0 -86 L-13 -50 M0 -86 L13 -50 M0 -45 L-8 0 M0 -45 L8 0"/></g><circle cx="0" cy="${95-121*.95}" r="${17*man}" fill="${C.paper}"/><circle cx="0" cy="40" r="${130*full}" fill="url(#glow)" opacity="${.5*full}"/>`;}
+   const gx=330,bx=640,y=740;
+   const body=`${fig(gx,y,1.25,{col:C.goldMan,pose:stl?'startle':'proud',puff:stl?0:.6})}${fig(bx,y,1.25,{col:C.blueMan,pose:ak?'point':tk?'talk':'stand',dir:-1})}`;
+   return svg(world({...FULL,t,dark:.2+.35*pk})+body,{s:1.5,cy:600},panel(480,215,175,inner,pk,'p37'));},
+ // ٣٨: «لكنا هو الله ربي» نور هادي من فوق على المؤمن / «ولا أشرك بربي أحدا» المال والأتباع والجنة بيبعدوا ويبهتوا، وهو رافع صباع واحد
+ '38':(lt,t)=>{const light=K(lt,W('38',2)-.2,1.4),away=K(lt,W('38',5)-.1,2.6,io),one=lt>=W('38',7)-.1;const x=480,y=700;
+   const items=[c=>sack(0,0,1),c=>chest(0,0,1),c=>fig(0,10,.6,{col:'#A7B3AD'}),c=>coins(0,0,6),c=>palm(0,30,.5,120,t,1,1,1,3),c=>fig(0,10,.6,{col:'#A7B3AD'})];
+   let orb='';items.forEach((f,i)=>{const a=i/items.length*Math.PI*2+t*.5,r=lerp(190,620,away);orb+=`<g transform="translate(${x+Math.cos(a)*r},${y-170+Math.sin(a)*r*.45})" opacity="${.85*(1-away)*K(lt,W('38',0),.8)}">${f()}</g>`;});
+   const beam=`<rect x="${x-120}" y="0" width="240" height="${y}" fill="url(#beam)" opacity="${.5*light}"/><circle cx="${x}" cy="0" r="${220*light}" fill="url(#glow)" opacity="${.6*light}"/>`;
+   const tip=one?`<circle cx="${x+22*1.4}" cy="${y-150*1.4}" r="${10+3*Math.sin(t*6)}" fill="${C.paper}"/><circle cx="${x+22*1.4}" cy="${y-150*1.4}" r="60" fill="url(#glow)"/>`:'';
+   return svg(world({...FULL,t,dark:.45})+beam+orb+fig(x,y,1.4,{col:C.blueMan,pose:one?'oneup':light>.3?'lookup':'humble'})+tip,{s:1.25,cy:560});},
+ // ٣٩: فلاش باك بلون قديم: لحظة دخوله جنته، واللي كان المفروض يقوله (نسخة منوّرة منه متواضعة)، وخيوط نور من كل الجنة لفوق (لا قوة إلا بالله) / بعدين الحاضر: «أقل منك مالا وولدا»
+ '39':(lt,t)=>{const cut=W('39',12)-.3;
+   const fb=()=>{const walk=cl((lt-W('39',0))/(W('39',3)-W('39',0)+.4));const x=lerp(-10,255,io(walk)),y=700;const should=K(lt,W('39',4)-.1,1.2),thr=K(lt,W('39',8)-.1,2.2,io);
+     const gate=`<g transform="translate(255,700)"><path d="M-80 0 L-80 -150 Q0 -230 80 -150 L80 0" stroke="${C.trunkD}" stroke-width="14" fill="none"/></g>`;
+     let th='';const pts=[[70,300],[150,280],[235,272],[320,276],[620,276],[705,272],[790,280],[875,300],[200,500],[300,500],[650,500],[760,500],[40,420],[925,420]];
+     pts.forEach(([px,py],i)=>{const L=py*thr;th+=`<line x1="${px}" y1="${py}" x2="${px}" y2="${py-L}" stroke="${C.paper}" stroke-width="2.5" opacity="${.75*thr}"/><circle cx="${px}" cy="${py-L}" r="3" fill="${C.paper}" opacity="${thr}"/>`;});
+     const ghost=should>0?`<g opacity="${should}"><circle cx="${x+5}" cy="${y-80}" r="120" fill="url(#glow)" opacity=".55"/>${fig(x,y,1.3,{col:'#FFF1C4',pose:'lookup'})}</g>`:'';
+     return svg(world({...FULL,t})+gate+th+fig(x,y,1.3,{col:C.goldMan,pose:walk<1?'walk':'proud',ph:t*7,puff:.5,op:1-.65*should})+ghost,
+       {s:1.3,cx:lerp(200,330,io(walk)),cy:560,sat:.45,sepia:.9},frameDash(1));};
+   const now=()=>{const q=lt-cut,ana=lt>=W('39',14)-.1,mal=K(lt,W('39',17)-.1,1.2,back),wal=K(lt,W('39',18)-.1,1.2,back);const gx=330,bx=640,y=740;
+     return svg(world({...FULL,t,dark:.2})+`${coins(gx+80,y-4,Math.round(16*mal))}${coins(bx-80,y-4,Math.round(3*mal))}${kids(gx-170,y,wal)}
+       ${fig(gx,y,1.25,{col:C.goldMan,pose:'proud',puff:.6})}${fig(bx,y,1.25,{col:C.blueMan,pose:ana?'humble':'talk',dir:-1})}`,{s:1.45,cy:610});};
+   if(lt<cut)return fb();const k=io(cl((lt-cut)/.7));return k>=1?now():[{svg:fb(),o:1},{svg:now(),o:k}];},
+ // ٤٠ (تحذير لسه ماحصلش، فالكادر بإطار متقطع): «يؤتين خيرا من جنتك» جنة صغيرة منوّرة للمؤمن / «ويرسل عليها حسبانا من السماء» سحاب وصواعق على جنة الدهبي / «صعيدا زلقا» أرض ملسا جرداء بتلمع
+ '40':(lt,t)=>{const bg=K(lt,W('40',3)-.2,2,back),pan=K(lt,W('40',7)-.3,1.6,io),cl_=K(lt,W('40',7),1.6),storm=lt>=W('40',9)-.1&&lt<W('40',12)+.3,dest=K(lt,W('40',9),3,io),bar=K(lt,W('40',12)-.1,1.6,io),
+   shine=cl((lt-W('40',14)+.1)/1.6);
+   const st={...FULL,t,bg,bgx:800,bgy:705,destroy:dest,barren:bar,dark:.1};
+   const sh=shine>0&&shine<1?`<rect x="${lerp(40,560,shine)}" y="440" width="60" height="200" fill="#fff" opacity=".35" transform="skewX(-25)"/>`:'';
+   const blue=fig(860,745,1.1,{col:C.blueMan,pose:bg>.4?'lookup':'stand',dir:-1,op:1-pan});
+   return svg(world(st)+clouds(300,cl_,t)+rain(t,cl_*(storm?1:.4),20,600)+bolts(300,t,storm)+sh,
+     {s:lerp(1.45,1.25,pan),cx:lerp(760,290,pan),cy:lerp(600,470,pan),sat:lerp(1,.55,dest),front:blue},frameDash(1));},
+ // ٤١ (لسه تحذير): «أو يصبح ماؤها غورا» النهر بينشف ويغور، وفي القطاع المية نازلة لتحت / «فلن تستطيع له طلبا» بيحفر ومش طايلها
+ '41':(lt,t)=>{const dr=K(lt,W('41',3)-.2,2.2,io),dig=cl((lt-W('41',4))/(W('41',7)-W('41',4)+.6)),give=lt>=W('41',7)+.4;
+   const sx=640,sy=430;let inner=`<rect x="-200" y="-200" width="400" height="400" fill="#123a2d"/>`;
+   ['#6e5536','#5c4529','#4a361f','#3a2a17','#2b1f10'].forEach((c,i)=>{inner+=`<rect x="-200" y="${-120+i*64}" width="400" height="64" fill="${c}"/>`;});
+   inner+=`<rect x="-200" y="-200" width="400" height="80" fill="#2F7A55"/>`;
+   const wy=lerp(-112,170,dr),hy=lerp(-120,-120+150*dig,1);
+   inner+=`<rect x="-16" y="-120" width="32" height="${150*dig}" fill="#1b130a"/>`;
+   inner+=`<path d="M-70 ${wy} Q0 ${wy-18} 70 ${wy} Q60 ${wy+26} 0 ${wy+30} Q-60 ${wy+26} -70 ${wy}Z" fill="${C.river}"/><path d="M0 ${wy+40} L0 ${wy+80} M-12 ${wy+66} L0 ${wy+80} L12 ${wy+66}" stroke="${C.riverL}" stroke-width="5" fill="none" opacity="${dr>0&&dr<1?.9:0}"/>`;
+   inner+=fig(-45,-120,.95,{col:C.goldMan,pose:give?'startle':dig>0?'dig':'stand',dir:1});
+   const st={...FULL,t,drain:dr,dark:.1};
+   return svg(world(st),{s:1.35,cx:420,cy:560,sat:lerp(1,.7,dr)},frameDash(1)+panel(sx,sy,215,inner,K(lt,W('41',2)-.3,1,back),'p41'));},
+ // ٤٢ (وقع فعلًا): «وأحيط بثمره» العاصفة والجنة بتتهد / «يقلب كفيه» ندم وحسرة / «خاوية على عروشها» العرايش واقعة على بعضها / «يا ليتني» راكع ندمان
+ '42':(lt,t)=>{const hit=K(lt,W('42',0)-.2,3.2,io),storm=lt<W('42',2)+.8,close=lt>=W('42',3)-.2&&lt<W('42',9)-.2,ruin=lt>=W('42',9)-.2&&lt<W('42',13)-.2,kneel=lt>=W('42',13)-.2;
+   const sat=lerp(1,.35,hit);const st={...FULL,t,destroy:hit,barren:.55*hit,dark:.15};
+   if(!close&&!ruin&&!kneel)return svg(world(st)+clouds(480,1-cl((lt-W('42',2))/1.2),t)+rain(t,storm?1:0)+bolts(480,t,storm),{s:1.1,cy:470,sat,front:fig(480,730,1.1,{col:C.goldMan,pose:'startle'})});
+   if(close){const sp=K(lt,W('42',7)-.1,2.4);let lost='';for(let i=0;i<6;i++){const k=cl(sp*1.4-i*.12);lost+=`<g opacity="${1-k}" transform="translate(${300+i*70+k*(i%2?60:-60)},${730+k*60})">${i%2?sack(0,0,.8):coins(0,0,5,.8)}</g>`;}
+     return svg(world({...RUIN,t,dark:.3})+lost,{s:1.6,cy:600,sat:.35,front:fig(480,740,1.5,{col:C.goldMan,pose:'regret',flip:Math.sin(t*5)})});}
+   if(ruin){const q=cl((lt-W('42',9))/(W('42',13)-W('42',9)));return svg(world({...RUIN,t})+dust(t,40,.5),{s:1.35,cx:lerp(250,710,io(q)),cy:530,sat:.3});}
+   const up=K(lt,W('42',15)-.1,1.6);return svg(world({...RUIN,t,dark:.35})+`<rect x="400" y="0" width="160" height="700" fill="url(#beam)" opacity="${.2*up}"/>`+dust(t,30,.4),{s:1.5,cy:600,sat:.3,front:fig(480,740,1.5,{col:C.goldMan,pose:up>.3?'lookup':'kneel'})});},
+ // ٤٣: «ولم تكن له فئة ينصرونه» الأتباع بيدّوله ضهرهم ويمشوا / «وما كان منتصرا» بيحاول يقوم ويقع، والكاميرا تبعد فيبان لوحده في الخراب
+ '43':(lt,t)=>{const app=K(lt,W('43',3)-.3,.8),go=cl((lt-W('43',4))/3.4),tryk=lt>=W('43',8)-.1&&lt<W('43',10)+.4,wide=K(lt,W('43',9),2.6,io);
+   let fol='';for(let i=0;i<6;i++){const side=i%2?1:-1,bx=480+side*(110+Math.floor(i/2)*70),x=bx+side*go*420;
+     fol+=fig(x,705-Math.floor(i/2)*12,.85,{col:'#A7B3AD',op:app*(1-go*.9),pose:go>0?'walk':'stand',dir:side,ph:t*7+i});}
+   return svg(world({...RUIN,t,dark:.3})+fol+dust(t,30,.4),{s:lerp(1.5,1.0,wide),cy:lerp(590,410,wide),sat:.3,front:fig(480,730,1.2,{col:C.goldMan,pose:tryk?'startle':'kneel'})});},
+ // ٤٤: «هنالك الولاية لله الحق» نور فجر على الخراب (رمز) / «خير ثوابا» جنة المؤمن منوّرة / «وخير عقبا» طريق نور والمؤمن ماشي فيه
+ '44':(lt,t)=>{const dawn=K(lt,W('44',0),3.2,io),th=K(lt,W('44',4)-.2,1.6,back),road=K(lt,W('44',7)-.2,1.6,io),walk=cl((lt-W('44',7))/3.4);
+   const sky=`<circle cx="480" cy="${330}" r="${200+380*dawn}" fill="url(#sun)" opacity="${.9*dawn}"/>${(()=>{let r='';for(let i=0;i<14;i++){const a=Math.PI+i*Math.PI/13;r+=`<path d="M480 330 L${480+Math.cos(a-.04)*900*dawn} ${330+Math.sin(a-.04)*900*dawn} L${480+Math.cos(a+.04)*900*dawn} ${330+Math.sin(a+.04)*900*dawn}Z" fill="${C.paper}" opacity="${.12*dawn}"/>`;}return r;})()}`;
+   const path_=`<path d="M455 335 L505 335 L${480+170*road} 820 L${480-170*road} 820Z" fill="${C.paper}" opacity="${.35*road}"/>`;
+   const bx=lerp(560,490,io(walk)),by=lerp(780,520,io(walk)),bs=lerp(1.2,.55,io(walk));
+   return svg(world({...RUIN,t,barren:.55})+sky+path_,
+     {s:lerp(1.25,1.0,dawn),cy:lerp(480,410,dawn),sat:lerp(.35,1,dawn),front:blueGarden(780,690,th,t)+fig(road>0?bx:780,road>0?by:740,road>0?bs:1.1,{col:C.blueMan,pose:road>0?'walk':'lookup',ph:t*6,op:th})});},
+});
+
+const LY=(r,o)=>Array.isArray(r)?r.map(x=>({svg:x.svg,o:x.o*o})):[{svg:r,o}];
 function sceneAt(t){
-  if(t<INTRO)return [{svg:SCN.i(t-INTRO,t),o:out3(cl(t/INTRO))}];
+  if(t<INTRO)return LY(SCN.i(t-INTRO,t),out3(cl(t/INTRO)));
   for(let i=0;i<=LAST;i++){const s=seg[i],lt=t-s.start,end=s.start+s.dur;
     if(i<LAST&&t>=end&&t<seg[i+1].start+XF){const k=io(cl((t-end)/(seg[i+1].start+XF-end)));
-      return [{svg:SCN[s.a](lt,t),o:1},{svg:SCN[seg[i+1].a](t-seg[i+1].start,t),o:k}];}
-    if(t>=s.start&&(i===LAST||t<end))return [{svg:SCN[s.a](lt,t),o:1}];}
-  return [{svg:SCN['36'](t-seg[LAST].start,t),o:1}];}
+      return [...LY(SCN[s.a](lt,t),1),...LY(SCN[seg[i+1].a](t-seg[i+1].start,t),k)];}
+    if(t>=s.start&&(i===LAST||t<end))return LY(SCN[s.a](lt,t),1);}
+  return LY(SCN[ORDER[LAST]](t-seg[LAST].start,t),1);}
 
 (async()=>{
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
- await pg.goto('file://'+path.join(R,'part1.html'));await pg.evaluate(()=>document.fonts.ready);
+ await pg.goto('file://'+path.join(R,'page.html'));await pg.evaluate(h=>{document.querySelector('#hdr .a').textContent=h;},HDR);await pg.evaluate(()=>document.fonts.ready);
  if(FINAL)await pg.evaluate(()=>document.getElementById('draft').remove());
  const N=Math.round(TOTAL*FPS);const verified={};let fail=null;
  const pick=process.argv.find(x=>x.startsWith('--at='));
@@ -240,7 +354,7 @@ function sceneAt(t){
     for(let i=0;i<sts.length;i++)if(lt>=sts[i])act=i;if(!plain&&lt>=s.dur-0.15)act=sts.length;if(plain)act=999;
     const m=plain?null:meanAt(s.a,lt);
     st={ayahText:txt,ayahMark:MARK[s.a],active:act,plain,ayahOpacity:cl(lt/0.35)*cl((s.dur+GAP-lt)/0.3+0.0001),
-        meanWord:m?m.word:'',meanText:m?m.text:'',meanSrc:m?'السراج في بيان غريب القرآن'+PENDING:'',layers:sceneAt(t),outro:false};
+        meanWord:m?m.word:'',meanText:m?m.text:'',meanSrc:m?m.src+PENDING:'',layers:sceneAt(t),outro:false};
     if(!plain){await pg.evaluate(x=>setState(x),st);const rb=await pg.evaluate(()=>readBack());
      if(!verified[s.a]){if(rb.ayah!==ay[s.a])fail=`آية ${s.a}: النص المعروض مختلف عن ayat.json`;verified[s.a]=true;}
      if(m&&!verified[s.a+m.word]){if(rb.mean!==m.text)fail=`آية ${s.a}: معنى «${m.word}» مختلف عن المصدر`;verified[s.a+m.word]=true;}

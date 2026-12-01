@@ -9,5 +9,5 @@
 
 **قرارات المستخدم:** ٣ أجزاء، والبداية بالاستعاذة (صوت المنشاوي 001000).
 **اتعمل:** توقيت كلمات ٣٢–٤٤ في `render/timing.json` (الشيخ بيعيد «ويقول يا ليتني» في ٤٢)، وستوريبورد ج1 في `PART1-STORYBOARD.md`.
-**ج1:** مسودة `export/tadabbur-ep02-p1-DRAFT.mp4` (97ث). الريندر: `node render/render-p1.js <dir> 30` ثم `python3 render/mix_audio.py <dir>/../timeline-p1.json out.wav` ثم ffmpeg. النهائي بـ`--final` بعد المراجعة.
+**ج1:** مسودة `export/tadabbur-ep02-p1-DRAFT.mp4` (97ث). الريندر: `node render/render.js <dir> 30 --part=N [--final]` ثم `python3 render/mix_audio.py <dir>/../timeline-pN.json out.wav` ثم ffmpeg. النهائي بـ`--final` بعد المراجعة.
 **الخطوة الجاية:** ملاحظات المستخدم على مسودة ج1 ← المراجعة الشرعية ← ستوريبورد ج2 (٣٧–٤١).
