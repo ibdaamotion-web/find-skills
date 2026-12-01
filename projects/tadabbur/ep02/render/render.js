@@ -20,6 +20,9 @@ for(let n=32;n<=44;n++){const a=String(n);const d=DROP[a]||[];let st=raw[a].star
   for(const k of INS[a]||[])st.splice(k,0,+((st[k-1]+st[k])/2).toFixed(2));
   const c=ay[a].split(' ').length;if(st.length!==c)throw Error(`آية ${a}: ${st.length} توقيت قصاد ${c} كلمة`);tm[a]={dur:raw[a].dur,starts:st};}
 tm.i={dur:7.192,starts:[]};
+// السكوت اللي في أول وآخر كل ملف بيتشال (render/trim.json من trim_silence.py) عشان مايبقاش فيه سكتة طويلة بين الآيات. الكلام نفسه ماحدش بيلمسه.
+const TRIM=JSON.parse(fs.readFileSync(path.join(R,'trim.json'),'utf8'));
+for(const a in tm){const T=TRIM[a];if(!T)continue;tm[a].off=T.off;tm[a].dur=+(T.end-T.off).toFixed(3);tm[a].starts=tm[a].starts.map(x=>+(x-T.off).toFixed(2));}
 const W=(a,i)=>tm[a].starts[i];
 
 // ---- المعنى على الشاشة: السراج بالحرف عند كلمته، والآيات اللي مالهاش مدخل في السراج (٣٧، ٣٩) أول جملة كاملة من الميسر بالحرف ----
@@ -38,9 +41,9 @@ const PARTS={0:{ay:[32,44],name:'قصة صاحب الجنتين',cta:'تابِع
 const P_=PARTS[PART];const CTA=P_.cta;const HDR=`${P_.name}: الآيات ${AR(P_.ay[0])} – ${AR(P_.ay[1])}`;
 
 // ---- التايملاين ----
-const INTRO=0.8, GAP=0.5, OUTRO=4.5, XF=0.7;
+const INTRO=0.8, GAP=0.25, OUTRO=4.5, XF=0.6;
 const ORDER=['i'];for(let n=P_.ay[0];n<=P_.ay[1];n++)ORDER.push(String(n));const LAST=ORDER.length-1;
-let t0=INTRO;const seg=[];for(const a of ORDER){seg.push({a,start:t0,dur:tm[a].dur});t0+=tm[a].dur+(a===ORDER[LAST]?0:GAP);}
+let t0=INTRO;const seg=[];for(const a of ORDER){seg.push({a,start:t0,dur:tm[a].dur,off:tm[a].off||0});t0+=tm[a].dur+(a===ORDER[LAST]?0:GAP);}
 const TOTAL=t0+OUTRO;
 fs.writeFileSync(path.join(out,'..',`timeline-p${PART}.json`),JSON.stringify({seg,TOTAL}));
 
@@ -237,7 +240,7 @@ const coins=(x,y,n,s=1)=>{let c='';for(let i=0;i<n;i++)c+=`<ellipse cx="${x}" cy
 // ---- المشاهد ----
 const SCN={
  // الاستعاذة: ضلمة، ونقطة نور بتكبر بهدوء وتفتح على المشهد الجاي
- 'i':(lt,t)=>{const k=io(cl(lt/7));return svg(`<rect width="960" height="820" fill="#06140f"/>${dust(t,26,.35+.4*k)}
+ 'i':(lt,t)=>{const k=io(cl(lt/tm.i.dur));return svg(`<rect width="960" height="820" fill="#06140f"/>${dust(t,26,.35+.4*k)}
    <circle cx="480" cy="410" r="${30+330*k}" fill="url(#glow)" opacity="${.35+.5*k}"/><circle cx="480" cy="410" r="${6+6*k}" fill="${C.paper}"/>`);},
  // ٣٢: الأفق بيترسم، الراجلين، النور على صاحب الجنتين، والجنتين بتطلع وحواليها النخل وبينهم الزرع
  '32':(lt,t)=>{const hz=K(lt,W('32',0),1.8,io),men=K(lt,W('32',3)-.2,.9),spot=K(lt,W('32',5)-.1,.8),
