@@ -13,10 +13,10 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--forest)}
 #hdr .a{font-family:Kufi;font-size:38px;color:var(--mint);margin-top:6px}
 #hdr .rule{width:220px;height:2px;margin:18px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 #logo{position:absolute;top:70px;right:60px;width:96px;opacity:.9}
-#scene{position:absolute;top:330px;left:60px;width:960px;height:860px;border-radius:44px;overflow:hidden;
+#scene{position:absolute;top:310px;left:60px;width:960px;height:900px;border-radius:44px;overflow:hidden;
   box-shadow:0 0 0 2px rgba(168,213,186,.18),0 30px 80px rgba(0,0,0,.35)}
 #scene svg{width:100%;height:100%;display:block}
-#mean{position:absolute;top:1240px;left:90px;right:90px;text-align:center;color:var(--mint);font-family:Kufi;font-size:44px;line-height:1.5}
+#mean{position:absolute;top:1250px;left:90px;right:90px;text-align:center;color:var(--mint);font-family:Kufi;font-size:44px;line-height:1.5}
 #mean .w{font-family:Hafs;font-size:52px}
 #ayah{position:absolute;top:1370px;left:70px;right:70px;text-align:center;font-family:Hafs;font-size:76px;line-height:1.75;color:var(--gold)}
 #ayah span{transition:none;opacity:.62}
@@ -35,8 +35,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--forest)}
 window.setState=function(st){
   // st: {ayahText, ayahMark, active, meanWord, meanText, sceneSVG}
   const words=st.ayahText.split(' ');
-  document.getElementById('ayah').innerHTML=words.map((w,i)=>
-    `<span class="${i<st.active?'done':i===st.active?'on':''}">${w}</span>`).join(' ')+` <span class="num">${st.ayahMark}</span>`;
+  const sp=words.map((w,i)=>`<span class="${i<st.active?'done':i===st.active?'on':''}">${w}</span>`);
+  const last=sp.pop();
+  document.getElementById('ayah').innerHTML=sp.join(' ')+` <nobr>${last} <span class="num">${st.ayahMark}</span></nobr>`;
   document.getElementById('mean').innerHTML=`<span class="w">${st.meanWord}</span> : ${st.meanText}`;
   document.getElementById('scene').innerHTML=st.sceneSVG;
 };
