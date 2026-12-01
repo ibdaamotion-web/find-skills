@@ -11,3 +11,5 @@
 **اتعمل:** توقيت كلمات ٣٢–٤٤ في `render/timing.json` (الشيخ بيعيد «ويقول يا ليتني» في ٤٢)، وستوريبورد ج1 في `PART1-STORYBOARD.md`.
 **ج1:** مسودة `export/tadabbur-ep02-p1-DRAFT.mp4` (97ث). الريندر: `node render/render.js <dir> 30 --part=N [--final]` ثم `python3 render/mix_audio.py <dir>/../timeline-pN.json out.wav` ثم ffmpeg. النهائي بـ`--final` بعد المراجعة.
 **الخطوة الجاية:** ملاحظات المستخدم على مسودة ج1 ← المراجعة الشرعية ← ستوريبورد ج2 (٣٧–٤١).
+
+**الريلز المدموج (طلب المستخدم):** `export/tadabbur-ep02-sahib-aljannatayn-REEL.mp4` (٤:١٣، ٣٢–٤٤، استعاذة واحدة وختام واحد) ← `node render/render.js <dir> 30 --part=0 --final`. رسم الهلاك (٤٠–٤٤) اتعمل من جديد في `ruinWorld`.
