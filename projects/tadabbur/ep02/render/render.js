@@ -1,5 +1,5 @@
 // تدبُّر ح2 (صاحب الجنتين، الكهف ٣٢–٤٤) — ريندر الفريمات للأجزاء التلاتة.
-// الاستخدام: node render.js <frames_dir> [fps] --part=1|2|3 [--stills | --at=t1,t2] [--final]
+// الاستخدام: node render.js <frames_dir> [fps] --part=0|1|2|3  (0 = الريلز المدموج ٣٢–٤٤) [--stills | --at=t1,t2] [--final]
 // كل حركة مربوطة ببداية كلمتها في timing.json (بعد ما اتظبط ترقيم الكلمات على كلمات المصحف).
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const R=__dirname, EP=path.join(R,'..');
@@ -32,7 +32,7 @@ const meanAt=(a,lt)=>{const L=MEAN[a];if(!L)return null;let m=null;for(const x o
 const ISTI='أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ';
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const MARK={'i':''};for(let n=32;n<=44;n++)MARK[n]='۝'+AR(n);
-const PARTS={1:{ay:[32,36],name:'الجزء الأول',cta:'تابِعنا للجزء الثاني | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},
+const PARTS={0:{ay:[32,44],name:'قصة صاحب الجنتين',cta:'تابِعنا | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},1:{ay:[32,36],name:'الجزء الأول',cta:'تابِعنا للجزء الثاني | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},
              2:{ay:[37,41],name:'الجزء الثاني',cta:'تابِعنا للجزء الثالث | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'},
              3:{ay:[42,44],name:'الجزء الثالث',cta:'تابِعنا | وشارِكها.. لعلّها تكون صدقةً جاريةً لك'}};
 const P_=PARTS[PART];const CTA=P_.cta;const HDR=`${P_.name}: الآيات ${AR(P_.ay[0])} – ${AR(P_.ay[1])}`;
@@ -96,9 +96,9 @@ function palm(x,y,s,h,t,k,f,dates=0,i=0){if(k<=0)return '';const H=h*k,bend=18*M
   return `<g transform="translate(${x},${y}) scale(${s}) translate(${-x},${-y})">
    <path d="M${x-9} ${y} Q${x+bend*k*.4-6} ${y-H*.5} ${tx-5} ${ty} L${tx+5} ${ty} Q${x+bend*k*.4+6} ${y-H*.5} ${x+9} ${y}Z" fill="${C.trunk}"/>${rings}${dt}${fr}</g>`;}
 // عنقود عنب
-function bunch(x,y,s,ripe,k){if(k<=0)return '';const c=mix(C.grapeG,C.grapeP,ripe);let g='';const rows=[4,3,3,2,1];let yy=0;
+function bunch(x,y,s,ripe,k,col,rot=0){if(k<=0)return '';const c=col||mix(C.grapeG,C.grapeP,ripe);let g='';const rows=[4,3,3,2,1];let yy=0;
   rows.forEach((n,r)=>{for(let j=0;j<n;j++){const gx=(j-(n-1)/2)*7.5;g+=`<circle cx="${gx}" cy="${yy}" r="4.4" fill="${c}"/><circle cx="${gx-1.4}" cy="${yy-1.4}" r="1.3" fill="#fff" opacity="${.35+.2*ripe}"/>`;}yy+=6.5;});
-  return `<g transform="translate(${x},${y-(1-k)*18}) scale(${s*k})" opacity="${k}"><path d="M0 -8 L0 0" stroke="${C.trunkD}" stroke-width="2"/>${g}</g>`;}
+  return `<g transform="translate(${x},${y-(1-k)*18}) rotate(${rot}) scale(${s*k})" opacity="${k}"><path d="M0 -8 L0 0" stroke="${C.trunkD}" stroke-width="2"/>${g}</g>`;}
 // صف عريش عنب: k نمو الكرمة، gk العناقيد، ripe الاستواء
 function vineRow(x0,x1,y,s,t,k,gk,ripe,seed){if(k<=0)return '';const xe=lerp(x0,x1,k);let posts='',lv='',bn='';
   const hgt=46*s;for(let x=x0;x<=x1+1;x+=(x1-x0)/4)if(x<=xe+1)posts+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-hgt}" stroke="${C.trunkD}" stroke-width="${4*s}"/>`;
@@ -117,7 +117,53 @@ const HZ=330;const rx=y=>480+34*Math.sin((y-HZ)/70);const rw=y=>6+(y-HZ)*.16;
 
 // ---- العالم: أرض الحكاية في أي لحظة ----
 // st: hz, plots, palms, palmF, grapes, gbunch, ripe, crops, crack, river, dark, t
-function world(st){const t=st.t;let g='';
+// ---- الهلاك (٤٠ تحذير، ٤٢–٤٤ وقع): k من 0 (الجنة سليمة) لـ1 (خراب) ----
+// النخلة بتنكسر من جذعها وتقع، والسعف ينشف / العريش أعمدته تميل وتتكسر والعارضة تقع على الأرض (خاوية على عروشها)
+const BROWN='#8A6A3E', DRY='#9C7B47', ROT='#3b2a3e';
+function fallingPalm(x,y,s,h,t,k,i){const dir=rnd(i,6)>.5?1:-1,ang=dir*(78+rnd(i,4)*14)*io(cl(k*1.25-rnd(i,7)*.25)),sh=22*s,bx=x,by=y-sh;
+  const live=palm(x,y,s,h,t,1,1-.35*k,1-k,i);
+  return `<g transform="rotate(${ang} ${bx} ${by})"><g opacity="${1-k}">${live}</g><g opacity="${k}" filter="url(#wither)">${live}</g></g>
+   <path d="M${x-9*s} ${y} L${x-8*s} ${by} L${x-3*s} ${by-6*s} L${x+1*s} ${by+2*s} L${x+5*s} ${by-5*s} L${x+9*s} ${y}Z" fill="${C.trunkD}" opacity="${cl(k*3)}"/>`;}
+function ruinTrellis(x0,x1,y,s,t,k,seed){const hgt=46*s;let g='';const n=5;
+  // العارضة بتقع: من فوق الأعمدة للأرض، ومايلة
+  const ya=lerp(y-hgt,y-4*s,io(k)),yb=lerp(y-hgt,y+3*s,io(cl(k*1.2))),xa=x0+8*k,xb=x1-6*k;
+  for(let j=0;j<n;j++){const px=lerp(x0,x1,j/(n-1)),brk=rnd(j,seed)>.45,a=(rnd(j,seed+2)-.5)*80*k,ph=brk?lerp(hgt,14*s,k):hgt;
+    g+=`<g transform="rotate(${a} ${px} ${y})"><line x1="${px}" y1="${y}" x2="${px}" y2="${y-ph}" stroke="${C.trunkD}" stroke-width="${4*s}"/>${brk&&k>.3?`<path d="M${px-3*s} ${y-ph} l${3*s} ${-6*s} l${3*s} ${6*s}" fill="${C.trunkD}"/>`:''}</g>`;}
+  const sag=(u)=>Math.sin(u*Math.PI)*10*s*k;let d=`M${xa} ${ya}`;for(let u=0;u<=1.001;u+=.1)d+=` L${lerp(xa,xb,u)} ${lerp(ya,yb,u)+sag(u)}`;
+  g+=`<path d="${d}" stroke="${mix('#4d6b2f',BROWN,k)}" stroke-width="${3*s}" fill="none"/>`;
+  for(let u=.04,j=0;u<1;u+=.07,j++){if(rnd(j,seed+5)<k*.5)continue;const lx=lerp(xa,xb,u),ly=lerp(ya,yb,u)+sag(u)-4*s*(1-k);
+    g+=`<ellipse cx="${lx}" cy="${ly}" rx="${(10-3*k)*s}" ry="${(7-3*k)*s}" fill="${mix(j%3?C.leaf:'#3b8c62',j%2?DRY:BROWN,k)}" transform="rotate(${rnd(j,seed)*60-30+k*40} ${lx} ${ly})"/>`;}
+  for(let u=.12,j=0;u<.95;u+=.16,j++){if(k>.5&&j%2)continue;const bx=lerp(xa,xb,u)+rnd(j,seed+1)*8+k*(rnd(j,seed+8)-.5)*30,top=lerp(y-hgt+8*s,y+8*s,io(cl(k*1.4-j*.06)));
+    g+=bunch(bx,top,s*lerp(.95,.7,k),1,1,mix('#6a3c82',ROT,k),k*(rnd(j,seed+9)>.5?75:-75));}
+  return g;}
+function ruinWorld(st){const t=st.t,k=st.destroy;let g='';
+  g+=`<rect width="960" height="820" fill="url(#sky)"/><rect width="960" height="${HZ}" fill="#3a2414" opacity="${.45*k}"/>`;
+  g+=`<circle cx="760" cy="140" r="120" fill="url(#sun)" opacity="${.85*(1-.6*k)}"/>`;
+  g+=`<path d="M0 ${HZ} Q200 ${HZ-38} 380 ${HZ-10} Q560 ${HZ-46} 760 ${HZ-16} Q880 ${HZ-30} 960 ${HZ-8} L960 ${HZ} Z" fill="${mix('#164536','#3d3122',k)}"/>`;
+  g+=`<rect x="0" y="${HZ}" width="960" height="${820-HZ}" fill="url(#ground)"/><rect x="0" y="${HZ}" width="960" height="${820-HZ}" fill="#5a4329" opacity="${.65*k}"/>`;
+  for(const cx of [255,705]){g+=`<ellipse cx="${cx}" cy="545" rx="210" ry="92" fill="${mix(C.soilD,'#2e2218',k)}"/><ellipse cx="${cx}" cy="540" rx="200" ry="84" fill="${mix(C.soil,'#3e2e20',k)}"/>
+    <ellipse cx="${cx}" cy="536" rx="186" ry="74" fill="#3f7d4e" opacity="${.7*(1-k)}"/>`;
+    for(let j=0;j<7;j++){const x=cx-150+rnd(j,cx)*300,y=490+rnd(j,cx+1)*100;g+=`<path d="M${x} ${y} l14 6 l9 -8 l16 5 l8 -6" stroke="#20160d" stroke-width="2.5" fill="none" opacity="${k}"/>`;}
+    for(let j=0;j<5;j++){g+=`<ellipse cx="${cx-120+rnd(j,cx+3)*240}" cy="${500+rnd(j,cx+4)*80}" rx="${26+rnd(j,cx+5)*20}" ry="9" fill="#6d6860" opacity="${.5*k}"/>`;}}
+  const back=[[70,420],[150,400],[235,392],[320,396],[620,396],[705,392],[790,400],[875,420]];
+  back.forEach(([x,y],i)=>{g+=fallingPalm(x,y,.62,170,t,k,i);});
+  for(let i=0;i<46;i++){const yy=HZ+40+rnd(i,7)*420,side=i%2?1:-1;const xx=rx(yy)+side*(rw(yy)/2+8+rnd(i,8)*26);const h=(14+(yy-HZ)*.07);
+    g+=k<.5?stalk(xx,yy,h*(1-k*1.6),t,i,1):`<path d="M${xx} ${yy} l${side*h*.6} ${-h*.25}" stroke="${DRY}" stroke-width="2.4" opacity="${k}"/>`;}
+  const dr=1-(st.drain||0);
+  if(dr>.02){const ye=820;let L='',Rr='';for(let y=HZ+12;y<=ye;y+=6){L+=`${rx(y)-rw(y)*dr/2},${y} `;Rr=`${rx(y)+rw(y)*dr/2},${y} `+Rr;}
+    g+=`<polygon points="${L}${Rr}" fill="${mix(C.river,'#4f6f72',k)}"/>`;}
+  const rows=[[520,.8],[560,.95],[600,1.1]];
+  for(const cx of [255,705])rows.forEach(([y,s],r)=>{g+=ruinTrellis(cx-150*s+10,cx+150*s-10,y,s,t,cl(k*1.3-r*.12),r*3+(cx>400?7:0));});
+  const ring=[[40,520],[30,640],[925,520],[935,640],[470,438],[120,720],[840,720]];
+  ring.forEach(([x,y],i)=>{g+=fallingPalm(x,y,.8+(y-500)/600,180,t,k,i+20);});
+  if(k>.5)[[200,520],[330,560],[640,510],[760,570],[480,470]].forEach(([x,y],i)=>{for(let j=0;j<4;j++){const q=((t*.25+j/4+i*.13)%1);
+    g+=`<ellipse cx="${x+Math.sin(t+j+i)*14+q*30}" cy="${y-q*220}" rx="${18+q*40}" ry="${12+q*26}" fill="#7a7468" opacity="${(k-.5)*1.2*(1-q)*.55}" filter="url(#soft)"/>`;}});
+  const B=st.barren||0;if(B)for(const cx of [255,705])g+=`<ellipse cx="${cx}" cy="540" rx="205" ry="88" fill="#8d877c" opacity="${B}"/><ellipse cx="${cx-30}" cy="520" rx="120" ry="22" fill="#fff" opacity="${.22*B}"/><ellipse cx="${cx+60}" cy="560" rx="70" ry="10" fill="#fff" opacity="${.15*B}"/>`;
+  if(st.bg)g+=blueGarden(st.bgx||800,st.bgy||700,st.bg,t);
+  if(st.dark)g+=`<rect width="960" height="820" fill="#06140f" opacity="${st.dark}"/>`;
+  return g;}
+
+function world(st){if(st.destroy>0)return ruinWorld(st);const t=st.t;let g='';
   // سما وأفق
   g+=`<rect width="960" height="820" fill="url(#sky)"/>`;
   g+=`<circle cx="760" cy="140" r="${120}" fill="url(#sun)" opacity="${.85*st.hz}"/>`;
@@ -157,7 +203,7 @@ const DEFS=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop off
 <radialGradient id="glow"><stop offset="0" stop-color="${C.paper}" stop-opacity=".95"/><stop offset=".35" stop-color="${C.gold}" stop-opacity=".45"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/></radialGradient>
 <radialGradient id="spot"><stop offset="0" stop-color="${C.goldMan}" stop-opacity=".55"/><stop offset="1" stop-color="${C.goldMan}" stop-opacity="0"/></radialGradient>
 <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.paper}" stop-opacity=".8"/><stop offset="1" stop-color="${C.paper}" stop-opacity="0"/></linearGradient>
-<filter id="blur"><feGaussianBlur stdDeviation="18"/></filter><filter id="soft"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+<filter id="wither"><feColorMatrix type="matrix" values=".55 .35 .1 0 .06  .38 .4 .08 0 .03  .2 .2 .1 0 0  0 0 0 1 0"/></filter><filter id="blur"><feGaussianBlur stdDeviation="18"/></filter><filter id="soft"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
 const svg=(b,cam={},over='')=>{const s=Math.max(1,cam.s||1),x=cl(cam.cx??480,480/s,960-480/s),y=cl(cam.cy??410,410/s,820-410/s);const sat=cam.sat??1,sep=cam.sepia||0;
   const f=(sat<1||sep)?`<filter id="cm"><feColorMatrix type="saturate" values="${sat}"/>${sep?`<feComponentTransfer><feFuncR type="linear" slope="${1+.25*sep}"/><feFuncB type="linear" slope="${1-.35*sep}"/></feComponentTransfer>`:''}</filter>`:'';
   return `<svg viewBox="0 0 960 820">${DEFS}${f}<g ${f?'filter="url(#cm)"':''}><g transform="translate(480,410) scale(${s}) translate(${-x},${-y})">${b}</g></g><g transform="translate(480,410) scale(${s}) translate(${-x},${-y})">${cam.front||''}</g>${over}</svg>`;};
@@ -251,7 +297,7 @@ function bolts(cx,t,on){if(!on)return '';let b='';for(let i=0;i<3;i++){const ph=
   const fl=((t*1.7)%1)<.12?.25:0;return b+`<rect width="960" height="820" fill="#fff" opacity="${fl}"/>`;}
 const rain=(t,k,x0=0,w=960)=>{if(k<=0)return '';let r='';for(let i=0;i<70;i++){const x=x0+rnd(i,1)*w,y=((rnd(i,2)*820+t*700)%900)-60;r+=`<line x1="${x}" y1="${y}" x2="${x-8}" y2="${y+26}" stroke="#cfe3dc" stroke-width="2" opacity="${.45*k}"/>`;}return r;};
 const kids=(x,y,k)=>[0,1,2].map(i=>fig(x+i*46,y,.55,{col:C.goldMan,op:k*.95,pose:'stand'})).join('');
-const RUIN={...FULL,destroy:1,barren:.55};
+const RUIN={...FULL,destroy:1,barren:0};
 
 Object.assign(SCN,{
  // ٣٧: المؤمن بيرد، «أكفرت» الدهبي بيتخض، و«خلقك من تراب ثم من نطفة ثم سواك رجلا» في دايرة: تراب بيتجمع، نقطة، وبعدين إنسان كامل
@@ -294,7 +340,7 @@ Object.assign(SCN,{
    const sh=shine>0&&shine<1?`<rect x="${lerp(40,560,shine)}" y="440" width="60" height="200" fill="#fff" opacity=".35" transform="skewX(-25)"/>`:'';
    const blue=fig(860,745,1.1,{col:C.blueMan,pose:bg>.4?'lookup':'stand',dir:-1,op:1-pan});
    return svg(world(st)+clouds(300,cl_,t)+rain(t,cl_*(storm?1:.4),20,600)+bolts(300,t,storm)+sh,
-     {s:lerp(1.45,1.25,pan),cx:lerp(760,290,pan),cy:lerp(600,470,pan),sat:lerp(1,.55,dest),front:blue},frameDash(1));},
+     {s:lerp(1.45,1.25,pan),cx:lerp(760,290,pan),cy:lerp(600,470,pan),sat:lerp(1,.85,dest),front:blue},frameDash(1));},
  // ٤١ (لسه تحذير): «أو يصبح ماؤها غورا» النهر بينشف ويغور، وفي القطاع المية نازلة لتحت / «فلن تستطيع له طلبا» بيحفر ومش طايلها
  '41':(lt,t)=>{const dr=K(lt,W('41',3)-.2,2.2,io),dig=cl((lt-W('41',4))/(W('41',7)-W('41',4)+.6)),give=lt>=W('41',7)+.4;
    const sx=640,sy=430;let inner=`<rect x="-200" y="-200" width="400" height="400" fill="#123a2d"/>`;
@@ -308,24 +354,24 @@ Object.assign(SCN,{
    return svg(world(st),{s:1.35,cx:420,cy:560,sat:lerp(1,.7,dr)},frameDash(1)+panel(sx,sy,215,inner,K(lt,W('41',2)-.3,1,back),'p41'));},
  // ٤٢ (وقع فعلًا): «وأحيط بثمره» العاصفة والجنة بتتهد / «يقلب كفيه» ندم وحسرة / «خاوية على عروشها» العرايش واقعة على بعضها / «يا ليتني» راكع ندمان
  '42':(lt,t)=>{const hit=K(lt,W('42',0)-.2,3.2,io),storm=lt<W('42',2)+.8,close=lt>=W('42',3)-.2&&lt<W('42',9)-.2,ruin=lt>=W('42',9)-.2&&lt<W('42',13)-.2,kneel=lt>=W('42',13)-.2;
-   const sat=lerp(1,.35,hit);const st={...FULL,t,destroy:hit,barren:.55*hit,dark:.15};
+   const sat=lerp(1,.8,hit);const st={...FULL,t,destroy:hit,dark:.15};
    if(!close&&!ruin&&!kneel)return svg(world(st)+clouds(480,1-cl((lt-W('42',2))/1.2),t)+rain(t,storm?1:0)+bolts(480,t,storm),{s:1.1,cy:470,sat,front:fig(480,730,1.1,{col:C.goldMan,pose:'startle'})});
    if(close){const sp=K(lt,W('42',7)-.1,2.4);let lost='';for(let i=0;i<6;i++){const k=cl(sp*1.4-i*.12);lost+=`<g opacity="${1-k}" transform="translate(${300+i*70+k*(i%2?60:-60)},${730+k*60})">${i%2?sack(0,0,.8):coins(0,0,5,.8)}</g>`;}
-     return svg(world({...RUIN,t,dark:.3})+lost,{s:1.6,cy:600,sat:.35,front:fig(480,740,1.5,{col:C.goldMan,pose:'regret',flip:Math.sin(t*5)})});}
-   if(ruin){const q=cl((lt-W('42',9))/(W('42',13)-W('42',9)));return svg(world({...RUIN,t})+dust(t,40,.5),{s:1.35,cx:lerp(250,710,io(q)),cy:530,sat:.3});}
-   const up=K(lt,W('42',15)-.1,1.6);return svg(world({...RUIN,t,dark:.35})+`<rect x="400" y="0" width="160" height="700" fill="url(#beam)" opacity="${.2*up}"/>`+dust(t,30,.4),{s:1.5,cy:600,sat:.3,front:fig(480,740,1.5,{col:C.goldMan,pose:up>.3?'lookup':'kneel'})});},
+     return svg(world({...RUIN,t,dark:.3})+lost,{s:1.6,cy:600,sat:.8,front:fig(480,740,1.5,{col:C.goldMan,pose:'regret',flip:Math.sin(t*5)})});}
+   if(ruin){const q=cl((lt-W('42',9))/(W('42',13)-W('42',9)));return svg(world({...RUIN,t})+dust(t,40,.5),{s:1.35,cx:lerp(250,710,io(q)),cy:530,sat:.8});}
+   const up=K(lt,W('42',15)-.1,1.6);return svg(world({...RUIN,t,dark:.35})+`<rect x="400" y="0" width="160" height="700" fill="url(#beam)" opacity="${.2*up}"/>`+dust(t,30,.4),{s:1.5,cy:600,sat:.8,front:fig(480,740,1.5,{col:C.goldMan,pose:up>.3?'lookup':'kneel'})});},
  // ٤٣: «ولم تكن له فئة ينصرونه» الأتباع بيدّوله ضهرهم ويمشوا / «وما كان منتصرا» بيحاول يقوم ويقع، والكاميرا تبعد فيبان لوحده في الخراب
  '43':(lt,t)=>{const app=K(lt,W('43',3)-.3,.8),go=cl((lt-W('43',4))/3.4),tryk=lt>=W('43',8)-.1&&lt<W('43',10)+.4,wide=K(lt,W('43',9),2.6,io);
    let fol='';for(let i=0;i<6;i++){const side=i%2?1:-1,bx=480+side*(110+Math.floor(i/2)*70),x=bx+side*go*420;
      fol+=fig(x,705-Math.floor(i/2)*12,.85,{col:'#A7B3AD',op:app*(1-go*.9),pose:go>0?'walk':'stand',dir:side,ph:t*7+i});}
-   return svg(world({...RUIN,t,dark:.3})+fol+dust(t,30,.4),{s:lerp(1.5,1.0,wide),cy:lerp(590,410,wide),sat:.3,front:fig(480,730,1.2,{col:C.goldMan,pose:tryk?'startle':'kneel'})});},
+   return svg(world({...RUIN,t,dark:.3})+fol+dust(t,30,.4),{s:lerp(1.5,1.0,wide),cy:lerp(590,410,wide),sat:.8,front:fig(480,730,1.2,{col:C.goldMan,pose:tryk?'startle':'kneel'})});},
  // ٤٤: «هنالك الولاية لله الحق» نور فجر على الخراب (رمز) / «خير ثوابا» جنة المؤمن منوّرة / «وخير عقبا» طريق نور والمؤمن ماشي فيه
  '44':(lt,t)=>{const dawn=K(lt,W('44',0),3.2,io),th=K(lt,W('44',4)-.2,1.6,back),road=K(lt,W('44',7)-.2,1.6,io),walk=cl((lt-W('44',7))/3.4);
    const sky=`<circle cx="480" cy="${330}" r="${200+380*dawn}" fill="url(#sun)" opacity="${.9*dawn}"/>${(()=>{let r='';for(let i=0;i<14;i++){const a=Math.PI+i*Math.PI/13;r+=`<path d="M480 330 L${480+Math.cos(a-.04)*900*dawn} ${330+Math.sin(a-.04)*900*dawn} L${480+Math.cos(a+.04)*900*dawn} ${330+Math.sin(a+.04)*900*dawn}Z" fill="${C.paper}" opacity="${.12*dawn}"/>`;}return r;})()}`;
    const path_=`<path d="M455 335 L505 335 L${480+170*road} 820 L${480-170*road} 820Z" fill="${C.paper}" opacity="${.35*road}"/>`;
    const bx=lerp(560,490,io(walk)),by=lerp(780,520,io(walk)),bs=lerp(1.2,.55,io(walk));
-   return svg(world({...RUIN,t,barren:.55})+sky+path_,
-     {s:lerp(1.25,1.0,dawn),cy:lerp(480,410,dawn),sat:lerp(.35,1,dawn),front:blueGarden(780,690,th,t)+fig(road>0?bx:780,road>0?by:740,road>0?bs:1.1,{col:C.blueMan,pose:road>0?'walk':'lookup',ph:t*6,op:th})});},
+   return svg(world({...RUIN,t})+sky+path_,
+     {s:lerp(1.25,1.0,dawn),cy:lerp(480,410,dawn),sat:lerp(.8,1,dawn),front:blueGarden(780,690,th,t)+fig(road>0?bx:780,road>0?by:740,road>0?bs:1.1,{col:C.blueMan,pose:road>0?'walk':'lookup',ph:t*6,op:th})});},
 });
 
 const LY=(r,o)=>Array.isArray(r)?r.map(x=>({svg:x.svg,o:x.o*o})):[{svg:r,o}];
