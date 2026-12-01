@@ -357,7 +357,7 @@ function sceneAt(t){
         meanWord:m?m.word:'',meanText:m?m.text:'',meanSrc:m?m.src+PENDING:'',layers:sceneAt(t),outro:false};
     if(!plain){await pg.evaluate(x=>setState(x),st);const rb=await pg.evaluate(()=>readBack());
      if(!verified[s.a]){if(rb.ayah!==ay[s.a])fail=`آية ${s.a}: النص المعروض مختلف عن ayat.json`;verified[s.a]=true;}
-     if(m&&!verified[s.a+m.word]){if(rb.mean!==m.text)fail=`آية ${s.a}: معنى «${m.word}» مختلف عن المصدر`;verified[s.a+m.word]=true;}
+     if(m&&!verified[s.a+'|'+m.word]){if(rb.mean!==m.text)fail=`آية ${s.a}: معنى «${m.word}» مختلف عن المصدر`;verified[s.a+'|'+m.word]=true;}
      if(fail)break;}}}
   await pg.evaluate(x=>setState(x),st);
   const still=STILLS||pick;
