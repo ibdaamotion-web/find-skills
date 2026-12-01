@@ -117,6 +117,21 @@ const HZ=330;const rx=y=>480+34*Math.sin((y-HZ)/70);const rw=y=>6+(y-HZ)*.16;
 
 // ---- العالم: أرض الحكاية في أي لحظة ----
 // st: hz, plots, palms, palmF, grapes, gbunch, ripe, crops, crack, river, dark, t
+
+// ---- سور صاحب الجنتين: سور واحد دهبي حوالين الجنتين الاتنين (ملكه هو بس)، والمؤمن دايمًا برّه ----
+// الحافة القدامية بتعدّي قدام مكان الدهبي (y≈790) وورا مكان الأزرق (y≈640)
+const fenceFront=x=>x<470?790:x>590?640:lerp(790,640,io((x-470)/120));
+const fenceBack=x=>545-118*Math.sqrt(cl(1-((x-480)/470)**2));
+function fencePts(front){const p=[];for(let x=14;x<=946;x+=26)p.push([x,front?fenceFront(x):fenceBack(x)]);return p;}
+function fence(k,ruin,t,front){if(k<=0)return '';const P=fencePts(front);let g='';
+  const H=y=>(12+(y-330)*.075),col=mix('#D2A447','#7a6038',ruin),cap=mix(C.gold,'#6d5a3a',ruin);
+  for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1];const br=rnd(i,front?71:72)<.55*ruin;if(br)continue;
+    const dr=ruin*(rnd(i,73)-.5)*16;
+    g+=`<path d="M${x1} ${y1-H(y1)*.75} L${x2} ${y2-H(y2)*.75+dr}" stroke="${col}" stroke-width="${2+H(y1)*.12}" opacity="${k}"/><path d="M${x1} ${y1-H(y1)*.35} L${x2} ${y2-H(y2)*.35+dr*.5}" stroke="${col}" stroke-width="${2+H(y1)*.1}" opacity="${k}"/>`;}
+  P.forEach(([x,y],i)=>{const a=ruin*(rnd(i,front?74:75)-.5)*70,h=H(y)*(1-.5*ruin*(rnd(i,76)>.6?1:0));
+    g+=`<g transform="rotate(${a} ${x} ${y})" opacity="${k}"><rect x="${-2.2-H(y)*.08+x}" y="${y-h}" width="${4.4+H(y)*.16}" height="${h}" fill="${col}"/><circle cx="${x}" cy="${y-h}" r="${2+H(y)*.1}" fill="${cap}"/></g>`;});
+  return g;}
+
 // ---- الهلاك (٤٠ تحذير، ٤٢–٤٤ وقع): k من 0 (الجنة سليمة) لـ1 (خراب) ----
 // النخلة بتنكسر من جذعها وتقع، والسعف ينشف / العريش أعمدته تميل وتتكسر والعارضة تقع على الأرض (خاوية على عروشها)
 const BROWN='#8A6A3E', DRY='#9C7B47', ROT='#3b2a3e';
@@ -145,6 +160,7 @@ function ruinWorld(st){const t=st.t,k=st.destroy;let g='';
     <ellipse cx="${cx}" cy="536" rx="186" ry="74" fill="#3f7d4e" opacity="${.7*(1-k)}"/>`;
     for(let j=0;j<7;j++){const x=cx-150+rnd(j,cx)*300,y=490+rnd(j,cx+1)*100;g+=`<path d="M${x} ${y} l14 6 l9 -8 l16 5 l8 -6" stroke="#20160d" stroke-width="2.5" fill="none" opacity="${k}"/>`;}
     for(let j=0;j<5;j++){g+=`<ellipse cx="${cx-120+rnd(j,cx+3)*240}" cy="${500+rnd(j,cx+4)*80}" rx="${26+rnd(j,cx+5)*20}" ry="9" fill="#6d6860" opacity="${.5*k}"/>`;}}
+  g+=fence(1,k,t,false);
   const back=[[70,420],[150,400],[235,392],[320,396],[620,396],[705,392],[790,400],[875,420]];
   back.forEach(([x,y],i)=>{g+=fallingPalm(x,y,.62,170,t,k,i);});
   for(let i=0;i<46;i++){const yy=HZ+40+rnd(i,7)*420,side=i%2?1:-1;const xx=rx(yy)+side*(rw(yy)/2+8+rnd(i,8)*26);const h=(14+(yy-HZ)*.07);
@@ -156,6 +172,7 @@ function ruinWorld(st){const t=st.t,k=st.destroy;let g='';
   for(const cx of [255,705])rows.forEach(([y,s],r)=>{g+=ruinTrellis(cx-150*s+10,cx+150*s-10,y,s,t,cl(k*1.3-r*.12),r*3+(cx>400?7:0));});
   const ring=[[40,520],[30,640],[925,520],[935,640],[470,438],[120,720],[840,720]];
   ring.forEach(([x,y],i)=>{g+=fallingPalm(x,y,.8+(y-500)/600,180,t,k,i+20);});
+  g+=fence(1,k,t,true);
   if(k>.5)[[200,520],[330,560],[640,510],[760,570],[480,470]].forEach(([x,y],i)=>{for(let j=0;j<4;j++){const q=((t*.25+j/4+i*.13)%1);
     g+=`<ellipse cx="${x+Math.sin(t+j+i)*14+q*30}" cy="${y-q*220}" rx="${18+q*40}" ry="${12+q*26}" fill="#7a7468" opacity="${(k-.5)*1.2*(1-q)*.55}" filter="url(#soft)"/>`;}});
   const B=st.barren||0;if(B)for(const cx of [255,705])g+=`<ellipse cx="${cx}" cy="540" rx="205" ry="88" fill="#8d877c" opacity="${B}"/><ellipse cx="${cx-30}" cy="520" rx="120" ry="22" fill="#fff" opacity="${.22*B}"/><ellipse cx="${cx+60}" cy="560" rx="70" ry="10" fill="#fff" opacity="${.15*B}"/>`;
@@ -173,6 +190,7 @@ function world(st){if(st.destroy>0)return ruinWorld(st);const t=st.t;let g='';
   // قطعتين الأرض (الجنتين)
   const P=st.plots;if(P>0){for(const cx of [255,705]){g+=`<ellipse cx="${cx}" cy="545" rx="${210*P}" ry="${92*P}" fill="${C.soilD}"/><ellipse cx="${cx}" cy="540" rx="${200*P}" ry="${84*P}" fill="${C.soil}"/>
      <ellipse cx="${cx}" cy="536" rx="${186*P}" ry="${74*P}" fill="#3f7d4e" opacity="${.7*cl(P*1.4-.3)}"/>`;}}
+  g+=fence(cl(st.plots*1.4-.3),0,t,false);
   // نخل الخلفية
   const back=[[70,420],[150,400],[235,392],[320,396],[620,396],[705,392],[790,400],[875,420]];
   const D=st.destroy||0,B=st.barren||0;const fall=(x,y,i,inner)=>D?`<g transform="rotate(${D*(70+rnd(i,4)*20)*(rnd(i,6)>.5?1:-1)} ${x} ${y})" opacity="${1-.75*B}">${inner}</g>`:inner;
@@ -193,6 +211,7 @@ function world(st){if(st.destroy>0)return ruinWorld(st);const t=st.t;let g='';
   // نخل حوالين (الجوانب والقدام)
   const ring=[[40,520],[30,640],[925,520],[935,640],[470,438],[120,720],[840,720]];
   ring.forEach(([x,y],i)=>{g+=fall(x,y,i+20,palm(x,y,.8+(y-500)/600,180,t,cl(st.palms*1.5-.3-i*.05),cl(st.palmF*1.4-.25-i*.04)*(1-.6*D),st.dates*(1-D),i+20));});
+  g+=fence(cl(st.plots*1.4-.3),0,t,true);
   if(st.bg)g+=blueGarden(st.bgx||800,st.bgy||700,st.bg,t);
   if(st.dark)g+=`<rect width="960" height="820" fill="#06140f" opacity="${st.dark}"/>`;
   return g;}
@@ -314,7 +333,7 @@ Object.assign(SCN,{
    const body=`${fig(gx,y,1.25,{col:C.goldMan,pose:stl?'startle':'proud',puff:stl?0:.6})}${fig(bx,y,1.25,{col:C.blueMan,pose:ak?'point':tk?'talk':'stand',dir:-1})}`;
    return svg(world({...FULL,t,dark:.2+.35*pk})+body,{s:1.5,cy:600},panel(480,215,175,inner,pk,'p37'));},
  // ٣٨: «لكنا هو الله ربي» نور هادي من فوق على المؤمن / «ولا أشرك بربي أحدا» المال والأتباع والجنة بيبعدوا ويبهتوا، وهو رافع صباع واحد
- '38':(lt,t)=>{const light=K(lt,W('38',2)-.2,1.4),away=K(lt,W('38',5)-.1,2.6,io),one=lt>=W('38',7)-.1;const x=480,y=700;
+ '38':(lt,t)=>{const light=K(lt,W('38',2)-.2,1.4),away=K(lt,W('38',5)-.1,2.6,io),one=lt>=W('38',7)-.1;const x=650,y=730;
    const items=[c=>sack(0,0,1),c=>chest(0,0,1),c=>fig(0,10,.6,{col:'#A7B3AD'}),c=>coins(0,0,6),c=>palm(0,30,.5,120,t,1,1,1,3),c=>fig(0,10,.6,{col:'#A7B3AD'})];
    let orb='';items.forEach((f,i)=>{const a=i/items.length*Math.PI*2+t*.5,r=lerp(190,620,away);orb+=`<g transform="translate(${x+Math.cos(a)*r},${y-170+Math.sin(a)*r*.45})" opacity="${.85*(1-away)*K(lt,W('38',0),.8)}">${f()}</g>`;});
    const beam=`<rect x="${x-120}" y="0" width="240" height="${y}" fill="url(#beam)" opacity="${.5*light}"/><circle cx="${x}" cy="0" r="${220*light}" fill="url(#glow)" opacity="${.6*light}"/>`;
