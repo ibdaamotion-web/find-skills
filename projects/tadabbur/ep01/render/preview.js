@@ -20,7 +20,7 @@ ${[[260,780,.95,0],[380,760,.85,1.4],[640,770,.9,2.6],[740,790,1,0.7]].map(f=>fi
 </svg>`;
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
 await p.goto('file://'+path.join(__dirname,'template.html'));
-const words=ay['2'].split(' ');
-await p.evaluate(s=>setState(s),{ayahText:ay['2'],ayahMark:'۝٢',active:3,meanWord:words[3],meanText:'الشك',sceneSVG:scene2});
+const mn=JSON.parse(fs.readFileSync(path.join(__dirname,'meanings.json'),'utf8'))['2'];
+await p.evaluate(s=>setState(s),{ayahText:ay['2'],ayahMark:'۝٢',active:mn.wordIndex,meanWord:mn.word,meanText:mn.text,sceneSVG:scene2});
 await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
 await p.screenshot({path:path.join(__dirname,'preview-template.png')});await b.close();})();

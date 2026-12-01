@@ -16,9 +16,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--forest)}
 #scene{position:absolute;top:310px;left:60px;width:960px;height:900px;border-radius:44px;overflow:hidden;
   box-shadow:0 0 0 2px rgba(168,213,186,.18),0 30px 80px rgba(0,0,0,.35)}
 #scene svg{width:100%;height:100%;display:block}
-#mean{position:absolute;top:1250px;left:90px;right:90px;text-align:center;color:var(--mint);font-family:Kufi;font-size:44px;line-height:1.5}
-#mean .w{font-family:Hafs;font-size:52px}
-#ayah{position:absolute;top:1370px;left:70px;right:70px;text-align:center;font-family:Hafs;font-size:76px;line-height:1.75;color:var(--gold)}
+#txt{position:absolute;top:1250px;bottom:70px;left:70px;right:70px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:34px}
+#mean{max-width:900px;text-align:center;color:var(--mint);font-family:Kufi;font-size:36px;line-height:1.6;
+  padding:18px 34px;border-radius:26px;background:rgba(168,213,186,.07);box-shadow:inset 0 0 0 1.5px rgba(168,213,186,.16)}
+#mean .w{display:block;font-family:Hafs;font-size:46px;line-height:1.5;color:var(--paper)}
+#ayah{width:100%;text-align:center;font-family:Hafs;font-size:76px;line-height:1.75;color:var(--gold)}
 #ayah span{transition:none;opacity:.62}
 #ayah span.on{opacity:1;color:#F6DC8E;text-shadow:0 0 18px rgba(217,180,90,.85),0 0 42px rgba(217,180,90,.45)}
 #ayah span.done{opacity:1}
@@ -28,8 +30,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--forest)}
   <img id="logo" src="../../brand/icon-on-dark.svg">
   <div id="hdr"><div class="s">سُورَةُ البَقَرَة</div><div class="a">الآيات ١ – ٥</div><div class="rule"></div></div>
   <div id="scene"></div>
-  <div id="mean"></div>
-  <div id="ayah"></div>
+  <div id="txt"><div id="mean"></div><div id="ayah"></div></div>
 </div>
 <script>
 window.setState=function(st){
@@ -38,8 +39,11 @@ window.setState=function(st){
   const sp=words.map((w,i)=>`<span class="${i<st.active?'done':i===st.active?'on':''}">${w}</span>`);
   const last=sp.pop();
   document.getElementById('ayah').innerHTML=sp.join(' ')+` <nobr>${last} <span class="num">${st.ayahMark}</span></nobr>`;
-  document.getElementById('mean').innerHTML=`<span class="w">${st.meanWord}</span> : ${st.meanText}`;
+  document.getElementById('mean').innerHTML=`<span class="w">${st.meanWord}</span>${st.meanText}`;
   document.getElementById('scene').innerHTML=st.sceneSVG;
+  // لو النص أطول من المساحة، الآية بتصغر شوية شوية (حد أدنى 58px)
+  const t=document.getElementById('txt'),a=document.getElementById('ayah');let fs=76;a.style.fontSize=fs+'px';
+  while(t.scrollHeight>t.clientHeight&&fs>58){fs-=2;a.style.fontSize=fs+'px';}
 };
 </script>
 </body></html>
