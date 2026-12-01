@@ -405,7 +405,35 @@ function sceneAt(t){
     if(t>=s.start&&(i===LAST||t<end))return LY(SCN[s.a](lt,t),1);}
   return LY(SCN[ORDER[LAST]](t-seg[LAST].start,t),1);}
 
-(async()=>{
+// ---- الكفر: node render.js <dir> 30 --cover → export/...-COVER.png (1080×1920) ----
+if(process.argv.includes('--cover')){(async()=>{
+  const t=3.2;const lush=world({...FULL,t}),ruin=ruinWorld({...FULL,t,destroy:1});
+  const split=`<clipPath id="cl"><polygon points="0,0 700,0 300,820 0,820"/></clipPath><clipPath id="cr"><polygon points="700,0 960,0 960,820 300,820"/></clipPath>`;
+  const art=`<svg viewBox="0 0 960 820">${DEFS}${split}<g transform="translate(480,410) scale(1.32) translate(-480,-508)"><g clip-path="url(#cl)">${lush}</g><g clip-path="url(#cr)">${ruin}</g></g>
+    <path d="M700 0 L300 820" stroke="${C.paper}" stroke-width="16" opacity=".35" filter="url(#soft)"/><path d="M700 0 L300 820" stroke="${C.gold}" stroke-width="4"/>
+    <ellipse cx="480" cy="760" rx="150" ry="36" fill="url(#spot)"/><circle cx="480" cy="640" r="190" fill="url(#spot)" opacity=".55"/>${fig(480,760,1.5,{col:C.goldMan,pose:'proud',puff:.8})}</svg>`;
+  const html=`<!doctype html><html dir="rtl"><meta charset="utf-8"><link rel="stylesheet" href="../../brand/base.css"><style>
+  @font-face{font-family:Ruqaa;src:url(../../brand/ArefRuqaa-700.woff2)}@font-face{font-family:Kufi;src:url(../../brand/ReemKufi-500.woff2)}
+  body{margin:0;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(120% 70% at 50% 35%,#164a39 0%,#0B2B22 70%)}
+  .top{position:absolute;top:150px;left:0;right:0;text-align:center}
+  .k{font-family:Kufi;font-size:52px;color:#D9B45A;letter-spacing:2px}
+  .t{font-family:Ruqaa;font-size:150px;line-height:1.25;color:#F3EEDC;margin-top:10px;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+  .h{font-family:Kufi;font-size:50px;color:#A8D5BA;margin-top:22px;word-spacing:10px}
+  .h b{color:#D9B45A;font-weight:500}
+  .art{position:absolute;top:640px;left:50px;width:980px;height:837px;border-radius:48px;overflow:hidden;box-shadow:0 0 0 3px rgba(217,180,90,.55),0 30px 90px rgba(0,0,0,.5)}
+  .art svg{width:100%;height:100%;display:block}
+  .bot{position:absolute;top:1545px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:22px}
+  .s{font-family:Kufi;font-size:46px;color:#F3EEDC;word-spacing:8px}
+  .lg{display:flex;align-items:center;gap:18px}.lg img{width:84px}.lg span{font-family:Ruqaa;font-size:68px;color:#F3EEDC}
+  </style><body><div class="top"><div class="k">قصةٌ من القرآن</div><div class="t">صاحبُ الجنتين</div><div class="h">نعمة.. <b>وغرور</b>.. ونهاية</div></div>
+  <div class="art">${art}</div>
+  <div class="bot"><div class="s">سورة الكهف · الآيات ٣٢ – ٤٤</div><div class="lg"><img src="../../brand/icon-on-dark.svg"><span>تدبُّر</span></div></div></body></html>`;
+  fs.writeFileSync(path.join(R,'cover.html'),html);
+  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+  await pg.goto('file://'+path.join(R,'cover.html'));await pg.evaluate(()=>document.fonts.ready);await pg.waitForTimeout(300);
+  fs.mkdirSync(path.join(EP,'export'),{recursive:true});
+  await pg.screenshot({path:path.join(EP,'export','tadabbur-ep02-sahib-aljannatayn-COVER.png')});await b.close();console.log('COVER OK');})();}
+else (async()=>{
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
  await pg.goto('file://'+path.join(R,'page.html'));await pg.evaluate(h=>{document.querySelector('#hdr .a').textContent=h;},HDR);await pg.evaluate(()=>document.fonts.ready);
  if(FINAL)await pg.evaluate(()=>document.getElementById('draft').remove());
