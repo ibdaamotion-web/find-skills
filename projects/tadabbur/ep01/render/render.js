@@ -14,16 +14,19 @@ const PENDING=FINAL?'':' · قيد المراجعة';
 const MEAN={
  '1':{word:ay['1'].split(' ')[0], text:afterGloss(src('siraaj-ghareeb-2-1.json')), src:'السراج في بيان غريب القرآن'+PENDING},
  '2':{word:ay['2'].split(' ').slice(-1)[0], text:afterGloss(src('siraaj-ghareeb-2-2.json')), src:'السراج في بيان غريب القرآن'+PENDING},
- '3':null,'4':null,
+ 'b':null,'3':null,'4':null,
  '5':{word:'', text:src('muyassar-2-5.json').trim(), src:'التفسير الميسر'+PENDING},
 };
-const MARK={'1':'۝١','2':'۝٢','3':'۝٣','4':'۝٤','5':'۝٥'};
+// في النهائي: سطور التفسير بتتشال لحد ما تتوقّع من المراجع (أو --with-mean بعد التوقيع)
+if(FINAL&&!process.argv.includes('--with-mean'))for(const k in MEAN)MEAN[k]=null;
+const MARK={'b':'','1':'۝١','2':'۝٢','3':'۝٣','4':'۝٤','5':'۝٥'};
 const CTA='تابِعنا وشارِكها.. لعلّها تكون صدقةً جاريةً لك';
 
 // ---- التايملاين ----
 const INTRO=3, GAP=0.5, OUTRO=4.5, XF=0.6;
 let t0=INTRO;const seg=[];
-for(const a of '12345'){seg.push({a,start:t0,dur:tm[a].dur});t0+=tm[a].dur+(a==='5'?0:GAP);}
+const ORDER=['b','1','2','3','4','5'];const TXT=a=>a==='b'?ay.basmala:ay[a];const LAST=ORDER.length-1;
+for(const a of ORDER){seg.push({a,start:t0,dur:tm[a].dur});t0+=tm[a].dur+(a==='5'?0:GAP);}
 const TOTAL=t0+OUTRO;
 fs.writeFileSync(path.join(out,'..','timeline.json'),JSON.stringify({seg,TOTAL,INTRO,OUTRO,GAP}));
 
@@ -65,6 +68,8 @@ const svg=(b,cam={})=>{const s=cam.s||1,x=cam.x||0,y=cam.y||0;return `<svg viewB
 <g transform="translate(${480+x},${410+y}) scale(${s}) translate(-480,-410)">${b}</g></svg>`;};
 
 const SCN={
+ // البسملة: النقط لسه متبعترة وهادية، وبتستنى «الٓمٓ» عشان تتجمع
+ 'b':(lt,t)=>SCN['1'](lt-tm.b.dur-GAP,t),
  // ١ «الٓمٓ»: نقط نور متبعترة بتتجمع صف ورا صف في سطور صفحة، والصفحة تنوّر (رمز إن القرآن من نفس الحروف)
  '1':(lt,t)=>{const s0=W('1',0);let d='';
    for(let i=0;i<108;i++){const row=i%9,col=Math.floor(i/9);const k=io(cl((lt-s0-.4-row*.32)/1.6));
@@ -135,11 +140,11 @@ const SCN={
 
 function sceneAt(t){ // ترجع طبقات المشهد مع كروس فيد بين الآيات
   if(t<INTRO){const k=out3(cl(t/1.2));return [{svg:SCN['1'](-INTRO+t,t),o:k}];}
-  for(let i=0;i<5;i++){const s=seg[i],lt=t-s.start,end=s.start+s.dur;
-    if(i<4&&t>=end&&t<seg[i+1].start+XF){const k=io(cl((t-end)/(seg[i+1].start+XF-end)));
+  for(let i=0;i<=LAST;i++){const s=seg[i],lt=t-s.start,end=s.start+s.dur;
+    if(i<LAST&&t>=end&&t<seg[i+1].start+XF){const k=io(cl((t-end)/(seg[i+1].start+XF-end)));
       return [{svg:SCN[s.a](lt,t),o:1},{svg:SCN[seg[i+1].a](t-seg[i+1].start,t),o:k}];}
-    if(t>=s.start&&(i===4||t<end))return [{svg:SCN[s.a](lt,t),o:1}];}
-  return [{svg:SCN['5'](t-seg[4].start,t),o:1}];}
+    if(t>=s.start&&(i===LAST||t<end))return [{svg:SCN[s.a](lt,t),o:1}];}
+  return [{svg:SCN['5'](t-seg[LAST].start,t),o:1}];}
 
 (async()=>{
  const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
@@ -152,14 +157,14 @@ function sceneAt(t){ // ترجع طبقات المشهد مع كروس فيد ب
   if(t>=TOTAL-OUTRO){const lo=t-(TOTAL-OUTRO);const words=CTA.split(' ');
    st={ayahText:'',ayahOpacity:0,layers:sceneAt(t),outro:true,outroOpacity:out3(cl(lo/.7)),logoScale:lerp(.6,1,back(cl((lo-.3)/.8))),logoOp:cl((lo-.3)/.4),
        cta:CTA,ctaK:words.map((w,i)=>out3(cl((lo-1.1-i*.18)/.5)))};}
-  else{let s=seg.find((s,i)=>t>=s.start&&(i===4||t<seg[i+1].start));
+  else{let s=seg.find((s,i)=>t>=s.start&&(i===LAST||t<seg[i+1].start));
    if(!s){st={ayahText:'',ayahOpacity:0,layers:sceneAt(t),outro:false};}
    else{const lt=t-s.start;const sts=tm[s.a].starts;let act=-1;for(let i=0;i<sts.length;i++)if(lt>=sts[i])act=i;
    if(lt>=s.dur-0.15)act=sts.length;const m=MEAN[s.a];
-   st={ayahText:ay[s.a],ayahMark:MARK[s.a],active:act,ayahOpacity:cl(lt/0.35)*cl((s.dur+GAP-lt)/0.3+0.0001),
+   st={ayahText:TXT(s.a),ayahMark:MARK[s.a],active:act,ayahOpacity:cl(lt/0.35)*cl((s.dur+GAP-lt)/0.3+0.0001),
        meanWord:m?m.word:'',meanText:m?m.text:'',meanSrc:m?m.src:'',layers:sceneAt(t),outro:false};
    if(!verified[s.a]){await pg.evaluate(x=>setState(x),st);const rb=await pg.evaluate(()=>readBack());
-     if(rb.ayah!==ay[s.a])fail=`آية ${s.a}: النص المعروض مختلف عن ayat.json`;
+     if(rb.ayah!==TXT(s.a))fail=`آية ${s.a}: النص المعروض مختلف عن ayat.json`;
      if(m&&rb.mean!==m.text)fail=`آية ${s.a}: المعنى المعروض مختلف عن المصدر`;
      if(fail)break;verified[s.a]=true;}}}
   await pg.evaluate(x=>setState(x),st);
