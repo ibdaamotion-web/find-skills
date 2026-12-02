@@ -74,7 +74,7 @@ for f in range(N):
     over(name, 0, CY + 250, min(1, t / 1.2))
     for c, (dim, lit, rects) in zip(caps, capimg):  # caption: faint words fade in 0.4 s early, each word lights up when recited
         if c["s"] - 0.4 <= t < c["e"]:
-            al = max(0, min(1, (t - c["s"] + 0.4) / 0.5, (c["e"] - t) / 0.35 if c is not caps[-1] else 1))
+            al = max(0, min(1, (t - c["s"] + 0.4) / 0.5, (c["e"] - t) / 0.35 if c["e"] < total - 0.5 else 1))
             m = np.zeros(dim[1].shape, np.float32)
             for (x0, y0, x1, y1), ws in zip(rects, c["wt"]):
                 k = min(1, max(0, (t - ws) / 0.35))
