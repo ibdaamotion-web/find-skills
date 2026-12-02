@@ -1,12 +1,12 @@
 """Render the recitation video: graded still + breathing bloom + twinkling lights + soft falling
-light particles + faint top light rays + slow push-in + gold frame (name plaque) + timed Uthmani captions.
+light particles + faint top light rays + slow push-in + word-by-word glowing captions + name line + timed Uthmani captions.
 Usage: python3 render_video.py --look lookdir --caps caps.json --capdir capsdir --audio final.wav --out out.mp4
-       [--frame-y 380] [--fps 30] [--start 0 --dur 0 (0=full)] [--zoom 0.05]"""
+       [--cap-y 440] [--fps 30] [--start 0 --dur 0 (0=full)] [--zoom 0.05]"""
 import argparse, json, subprocess
 import cv2, numpy as np
 ap = argparse.ArgumentParser()
 for k in ["look", "caps", "capdir", "audio", "out"]: ap.add_argument("--" + k, required=True)
-ap.add_argument("--frame-y", type=int, default=380, help="top of frame.png; frame box spans y+30..y+370")
+ap.add_argument("--cap-y", type=int, default=440, help="top of the 940x240 caption box; name line sits 250 px below")
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--start", type=float, default=0)
 ap.add_argument("--dur", type=float, default=0); ap.add_argument("--zoom", type=float, default=0.05)
 ap.add_argument("--particles", type=int, default=110)
@@ -20,10 +20,12 @@ total = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format
 dur = a.dur or (total - a.start); N = int(dur * a.fps)
 def rgba(p):
     c = cv2.imread(p, cv2.IMREAD_UNCHANGED).astype(np.float32); return c[..., :3] / 255, c[..., 3:] / 255
-frame = rgba(f"{a.capdir}/frame.png"); FY = a.frame_y
-glass = np.zeros((340, 960), np.float32); cv2.rectangle(glass, (0, 0), (959, 339), 1, -1); glass = cv2.GaussianBlur(glass, (0, 0), 3)[..., None]; capimg = [rgba(f"{a.capdir}/c{i:02d}.png") for i in range(len(caps))]
+name = rgba(f"{a.capdir}/name.png"); CY = a.cap_y
+capimg = [(rgba(f"{a.capdir}/c{i:02d}_dim.png"), rgba(f"{a.capdir}/c{i:02d}_lit.png"), json.load(open(f"{a.capdir}/c{i:02d}.json"))["rects"]) for i in range(len(caps))]
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 vign = np.clip(1 - 0.35 * (((xx - 540) / 700) ** 2 + ((yy - 1000) / 1150) ** 2), 0.55, 1)[..., None]
+# soft darkening behind the text area (no box) for readability
+vign = vign * (1 - 0.28 * np.exp(-(((xx - 540) / 520) ** 2 + ((yy - (a.cap_y + 165)) / 230) ** 2)))[..., None]
 # faint light rays from the top (light falling from the sky)
 rays = np.zeros((H, W), np.float32); rng = np.random.default_rng(3)
 for _ in range(9):
@@ -67,13 +69,17 @@ for f in range(N):
     def over(rgb_a, x, y, alpha):
         rgb, al = rgb_a; h, w = rgb.shape[:2]; al = al * alpha
         img[y:y + h, x:x + w] = img[y:y + h, x:x + w] * (1 - al) + rgb * al
-    fa = min(1, t / 1.2)
-    reg = img[FY + 30:FY + 370, 60:1020]; img[FY + 30:FY + 370, 60:1020] = reg * (1 - glass * fa) + cv2.GaussianBlur(reg, (0, 0), 14) * glass * fa
-    over(frame, 0, FY, fa)
-    for c, ci in zip(caps, capimg):  # caption fades: in 0.6 s (starts 0.4 s early), out 0.35 s
-        if c["s"] - 0.4 <= t < c["e"] + 0.0:
-            al = min(1, (t - c["s"] + 0.4) / 0.6, (c["e"] - t) / 0.35 if c is not caps[-1] else 1)
-            over(ci, 110, FY + 60, max(0, al))
+    over(name, 0, CY + 250, min(1, t / 1.2))
+    for c, (dim, lit, rects) in zip(caps, capimg):  # caption: faint words fade in 0.4 s early, each word lights up when recited
+        if c["s"] - 0.4 <= t < c["e"]:
+            al = max(0, min(1, (t - c["s"] + 0.4) / 0.5, (c["e"] - t) / 0.35 if c is not caps[-1] else 1))
+            m = np.zeros(dim[1].shape, np.float32)
+            for (x0, y0, x1, y1), ws in zip(rects, c["wt"]):
+                k = min(1, max(0, (t - ws) / 0.35))
+                if k > 0: m[max(0, int(y0) - 12):int(y1) + 12, max(0, int(x0) - 8):int(x1) + 8] = np.maximum(m[max(0, int(y0) - 12):int(y1) + 12, max(0, int(x0) - 8):int(x1) + 8], k)
+            m = cv2.GaussianBlur(m, (0, 0), 5)[..., None] if m.any() else m
+            over((dim[0], dim[1] * (1 - m)), 70, CY, al)
+            over((lit[0], lit[1] * m), 70, CY, al)
     ff.stdin.write((img * 255).astype(np.uint8).tobytes())
     if f % 300 == 0: print(f"{t:.0f}s", flush=True)
 ff.stdin.close(); ff.wait()

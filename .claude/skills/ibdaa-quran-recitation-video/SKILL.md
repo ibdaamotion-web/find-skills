@@ -1,6 +1,6 @@
 ---
 name: ibdaa-quran-recitation-video
-description: The studio's fixed pattern for Quran recitation videos - a reciter's audio clip over one still background image that we light and animate, with Haram-style audio polish (no auto-tune ever), Uthmani-script (رسم عثماني / خط مصحف المدينة) captions timed to the reciter's pauses inside an elegant gold frame, the reciter's name on a plaque, glowing lights and soft falling light, rendered 1080x1920. Also writes image prompts (ChatGPT) for a background that matches the verses' meaning. Use for "مقطع قرآن", "تلاوة", "صوت الحرم", "القارئ", "آيات على خلفية", "فيديو قرآن", "رسم عثماني".
+description: The studio's fixed pattern for Quran recitation videos - a reciter's audio clip over one still background image that we light and animate, with Haram-style audio polish (no auto-tune ever), Uthmani-script (رسم عثماني / خط مصحف المدينة) captions timed to the reciter's pauses, glowing word by word as each word is recited (no frame/box), the reciter's name as a small gold line, glowing lights and soft falling light, rendered 1080x1920. Also writes image prompts (ChatGPT) for a background that matches the verses' meaning. Use for "مقطع قرآن", "تلاوة", "صوت الحرم", "القارئ", "آيات على خلفية", "فيديو قرآن", "رسم عثماني".
 ---
 
 # Quran recitation video (تلاوة + خلفية + مونتاج)
@@ -11,8 +11,8 @@ The agreed look and workflow (approved by the user 2026-12-02). Follow it every 
 - **Format:** 1080x1920, 30 fps, H.264 CRF 17 + AAC 256k, audio -14 LUFS / -1 dBTP.
 - **Background:** one still image (user-supplied, or one we generate from a prompt). Graded: cool night shadows, warm lights, bloom on the light sources; vignette.
 - **Life in the image (subtle, never busy):** bloom "breathing" (9 s cycle), slowly twinkling lights, golden light motes falling softly (the "إنارة بتتساقط في ضوء خافت"), faint light rays from the top, a slow push-in (5% over the whole clip).
-- **Captions:** Uthmani text from KFGQPC Hafs data, rendered in the KFGQPC Hafs (Madinah Mushaf) font, with the ayah-number ornament at each ayah's end. One caption per reciter pause (not per ayah), max 2 lines, auto-fit size. They sit **inside a gold ornamental frame** (double gold border, star corners, small arch on top, dark glass with background blur), placed **in the middle of the frame where the eye sees it**, over an empty part of the image (sky), never covering the main subject.
-- **Reciter name:** just the name (e.g. «محمود فتحي»), **no «القارئ» / «الشيخ»**, in Aref Ruqaa gold, on a pill plaque centered on the frame's bottom edge.
+- **Captions:** Uthmani text from KFGQPC Hafs data, rendered in the KFGQPC Hafs (Madinah Mushaf) font, with the ayah-number ornament at each ayah's end. One caption per reciter pause (not per ayah), max 2 lines, auto-fit size. **Text only, no frame or box** (the user rejected a gold frame: it covered the image). The whole caption appears faint, then **each word lights up with a warm gold glow exactly when the reciter says it** and stays lit. Placed in the middle of the frame where the eye sees it, over an empty part of the image (sky), never covering the main subject; a very soft darkening behind the text (no hard shape) keeps it readable.
+- **Reciter name:** just the name (e.g. «محمود فتحي»), **no «القارئ» / «الشيخ»**, small Aref Ruqaa gold between two thin gold lines, 250 px under the caption box, as part of the same text block.
 - **Audio:** "صوت الحرم": transparent cleanup + EQ + gentle compression + de-ess + a large stone-hall reverb (synthetic IR) + 2-pass loudness. **Never auto-tune or change pitch** on Quran.
 
 ## Steps
@@ -28,11 +28,11 @@ pip install -q opencv-python-headless   # if cv2 is missing
 2. **Build `caps.json`** by hand from `hafs.json` (`sora`, `aya_no`, `aya_text`; the ayah number follows a `\xa0`). Split each ayah at the reciter's pauses (Whisper segments). Keep repeated phrases as the reciter reads them (e.g. a caption may repeat the last word of the previous one). Each item `{s, e, a, t}`; `e` = next caption's `s`. Append `'\xa0'+number` only on the fragment that ends the ayah. Check gaps Whisper missed with an RMS envelope (the recitation is often continuous; short dips ~-45 dB are breaths).
 3. **Audio:** `python3 scripts/make_ir.py ir.wav && bash scripts/haram_audio.sh in.mp3 ir.wav final.wav 0.35 -14`.
 4. **Background look:** `python3 scripts/grade_background.py bg.png look --thresh 0.7 --gain 0.45` (AI images that already glow: thresh 0.7 / gain 0.45; dark photos with small lights: thresh 0.45 / gain 1.0). `--shift N` adds mirrored sky on top if there's no room for the frame. View `look/graded.png`.
-5. **Frame + captions:** `node scripts/render_captions.js caps.json "محمود فتحي" capsdir fonts`. Fonts are embedded as base64 (file:// fonts silently fall back in setContent pages; always verify the Mushaf glyphs and the ayah ornament at 100%).
-6. **Preview a still first** (composite frame + one long caption at the chosen `--frame-y`), run the text-collision/edge check, view at 100%, and send it to the user.
+5. **Word timings + captions:** `python3 scripts/word_times.py caps.json tr.json` (adds `wt` per word), then `node scripts/render_captions.js caps.json "محمود فتحي" capsdir fonts` (dim + lit PNG and word rects per caption). Fonts are embedded as base64 (file:// fonts silently fall back in setContent pages; always verify the Mushaf glyphs and the ayah ornament at 100%).
+6. **Preview a still first** (render 3-6 s at a long caption and grab two frames to see the word lighting), run the text-collision/edge check, view at 100%, and send it to the user.
 7. **Render:** test 3 s (`--start 64 --dur 3`), then full in the background:
-   `python3 scripts/render_video.py --look look --caps caps.json --capdir capsdir --audio final.wav --out out.mp4 --frame-y 380`
-   (~6x realtime on 4 CPUs: a 4:40 clip ≈ 28 min). Frame box spans `frame-y+30 .. frame-y+370`; choose `frame-y` so it sits in empty sky above the subject.
+   `python3 scripts/render_video.py --look look --caps caps.json --capdir capsdir --audio final.wav --out out.mp4 --cap-y 440`
+   (~6x realtime on 4 CPUs: a 4:40 clip ≈ 28 min). Caption box is 940x240 at (70, cap-y), name line at cap-y+250; choose `cap-y` so the block sits in empty sky above the subject.
 8. Deliver the MP4 in the working dir (send with SendUserFile), then the portfolio board if asked.
 
 ## Background image prompts (when the user wants us to create the image)
@@ -44,6 +44,7 @@ Proven ideas (Surat Al-Mu'minun 97-118, regret / shortness of life / return to A
 Write the full English prompt (scene, lighting, composition, style, avoid) ready to paste into ChatGPT.
 
 ## Checks before sending
-- Every caption PNG within its box (no edge hits), no overlap between caption and name plaque, all diacritics visible.
+- Every caption PNG within its box (no edge hits), no overlap between caption and name line, all diacritics visible.
+- Words light up on time (spot-check 2-3 frames against the audio).
 - Caption timing matches the pauses (spot-check 3-4 points).
 - Audio: -14 LUFS, peak ≤ -1 dBTP, no pitch processing.
