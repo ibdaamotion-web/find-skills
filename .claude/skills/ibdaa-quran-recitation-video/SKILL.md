@@ -37,6 +37,11 @@ pip install -q opencv-python-headless   # if cv2 is missing
 8. **Intro + outro (4 s each, ~10 min total):** intro = `caps_intro.json` `[{"s":0.4,"e":4,"a":0,"t":"سُورَةُ ٱلۡمُؤۡمِنُونَ","wt":[0.7,1.4]}]` (surah name lights word by word + name line), outro = `[]` (image + name, continues the motion with `--t0 <main length>`). Render both with a silent wav, `--dur 4 --zoom-total <main length>`, then join with ffmpeg: intro `fade=in:d=1.2`, `xfade` 0.6 s into main and into outro, outro `fade=out:st=1.8:d=2.2`, main audio `adelay` by intro-0.6 s.
 9. Deliver the MP4 in the working dir (send with SendUserFile), then the portfolio board if asked.
 
+## Style variants (vary every job; never repeat the last look)
+- **Gold glow (Al-Mu'minun job):** `render_captions.js ... gold`, `--cap-style glow`, `--particle-mode fall`.
+- **Silver moonlight (Al-Furqan job):** `render_captions.js caps.json "name" out fonts silver "سُورَةُ ٱلۡفُرۡقَانِ"` (adds `label.png` above the caption), `render_video.py --cap-style rise --particle-mode dust --rays 0 --beam x1,y1,...` (volumetric light beam from a window onto the subject; dust shines inside it). Portrait images taller than 9:16: `grade_background.py --fit-width` (extends the top with a blurred dark continuation, no cropping).
+- Never crop out or remove another creator's watermark; ask the user for an own/licensed image or generate one from a prompt.
+
 ## Background image prompts (when the user wants us to create the image)
 Read the verses' meaning and express it **without depicting the unseen** (no barzakh, scales, hell, paradise, angels, resurrection) and **no faces** (people only from behind / silhouette). Always: 9:16, photorealistic, cinematic night/dawn lighting with warm gold light against deep blue, floating glowing dust, and **the top 30% clean dark sky for the text**. End with an "Avoid:" line (faces, text, letters, watermarks, crowds, supernatural, oversaturation, cartoon).
 Proven ideas (Surat Al-Mu'minun 97-118, regret / shortness of life / return to Allah / mercy):

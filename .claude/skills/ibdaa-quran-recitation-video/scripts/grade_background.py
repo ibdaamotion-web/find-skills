@@ -7,12 +7,19 @@ import cv2, numpy as np
 ap = argparse.ArgumentParser(); ap.add_argument("bg"); ap.add_argument("out")
 ap.add_argument("--thresh", type=float, default=0.45, help="bloom threshold (raise for bright sand/sky)")
 ap.add_argument("--gain", type=float, default=1.0, help="bloom strength (0.4-0.6 for already-glowing AI images)")
+ap.add_argument("--fit-width", action="store_true", help="scale to 1080 wide and extend the top with a blurred, darkened continuation (portrait images taller than 9:16)")
 ap.add_argument("--shift", type=int, default=0, help="px of mirrored sky added on top (bottom is cropped)")
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 W, H = 1080, 1920
 im = cv2.imread(a.bg); h, w = im.shape[:2]
-sc = max(W / w, H / h); im = cv2.resize(im, (round(w * sc), round(h * sc)), interpolation=cv2.INTER_LANCZOS4)
-y0 = (im.shape[0] - H) // 2; x0 = (im.shape[1] - W) // 2; im = im[y0:y0 + H, x0:x0 + W]
+if a.fit_width and h * W / w < H:
+    ih = round(h * W / w); im = cv2.resize(im, (W, ih), interpolation=cv2.INTER_LANCZOS4); N = H - ih
+    top = cv2.GaussianBlur(cv2.resize(im[:max(8, ih // 25)], (W, N + 40)), (0, 0), 30)[:N].astype(np.float32)
+    top *= np.linspace(0.45, 1, N)[:, None, None]; seam = np.linspace(0, 1, 40)[:, None, None]
+    im = np.vstack([top.astype(np.uint8), im]); im[N:N + 40] = (top[-1:] * (1 - seam) + im[N:N + 40] * seam).astype(np.uint8)
+else:
+    sc = max(W / w, H / h); im = cv2.resize(im, (round(w * sc), round(h * sc)), interpolation=cv2.INTER_LANCZOS4)
+    y0 = (im.shape[0] - H) // 2; x0 = (im.shape[1] - W) // 2; im = im[y0:y0 + H, x0:x0 + W]
 bl = cv2.GaussianBlur(im, (0, 0), 1.2); im = cv2.addWeighted(im, 1.5, bl, -0.5, 0)
 if a.shift: im = np.vstack([im[0:a.shift][::-1], im[:H - a.shift]])
 im = im.astype(np.float32) / 255
