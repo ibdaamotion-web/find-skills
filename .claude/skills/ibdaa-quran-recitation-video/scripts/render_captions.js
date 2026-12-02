@@ -5,7 +5,7 @@
 //          name.png (1080x80: small gold name between thin gold lines)
 // Caption box is 940x240 -> place at x=70. Fonts are embedded as base64 (file:// fonts silently fall back).
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const [capsPath,name,outDir,fontDir,theme='gold',label='']=process.argv.slice(2);
+const [capsPath,name,outDir,fontDir,theme='gold',label='',capW='920']=process.argv.slice(2);  // capW: text width (narrower keeps words off bright edges)
 const T=theme==='silver'?{lit:'#f5f7fb',g1:'rgba(185,205,255,.75)',g2:'rgba(220,230,255,.55)',g3:'rgba(245,248,255,.8)',name:'#d6dce8',ng:'rgba(170,195,255,.55)',line:'#c9d2e3'}:{lit:'#fff6e0',g1:'rgba(255,190,95,.85)',g2:'rgba(255,214,150,.6)',g3:'rgba(255,240,210,.8)',name:'#f0cf86',ng:'rgba(255,190,90,.6)',line:'#e3c06e'};
 const caps=JSON.parse(fs.readFileSync(capsPath));const fd=path.resolve(fontDir);fs.mkdirSync(outDir,{recursive:true});
 const b64=f=>fs.readFileSync(path.join(fd,f)).toString('base64');
@@ -15,7 +15,7 @@ await p.setContent(`<html><head><style>
 @font-face{font-family:R;src:url(data:font/ttf;base64,${b64('ArefRuqaa-Bold.ttf')})}
 html,body{margin:0;background:transparent}
 #box{width:940px;height:240px;display:flex;align-items:center;justify-content:center}
-#t{font-family:H;direction:rtl;text-align:center;width:920px;line-height:1.6}
+#t{font-family:H;direction:rtl;text-align:center;width:${capW}px;line-height:1.6}
 .dim #t{color:rgba(255,248,234,.30);text-shadow:0 2px 6px rgba(0,0,0,.55)}
 .lit #t{color:${T.lit};text-shadow:0 0 26px ${T.g1},0 0 10px ${T.g2},0 0 3px ${T.g3},0 3px 8px rgba(0,0,0,.7)}
 #nb{width:1080px;height:80px;display:flex;align-items:center;justify-content:center;gap:20px}
