@@ -10,6 +10,8 @@ ap.add_argument("--cap-y", type=int, default=440, help="top of the 940x240 capti
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--start", type=float, default=0)
 ap.add_argument("--dur", type=float, default=0); ap.add_argument("--zoom", type=float, default=0.05)
 ap.add_argument("--particles", type=int, default=110)
+ap.add_argument("--t0", type=float, default=0, help="animation time offset (outro: continue the main clip's motion)")
+ap.add_argument("--zoom-total", type=float, default=0, help="seconds the push-in spans (default: audio length)")
 a = ap.parse_args()
 W, H = 1080, 1920
 base = np.load(f"{a.look}/base.npy").astype(np.float32) / 255
@@ -50,14 +52,14 @@ ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fm
                        "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", a.out], stdin=subprocess.PIPE)
 nA = nB = None; kidx = -1
 for f in range(N):
-    t = a.start + f / a.fps
+    t = a.t0 + a.start + f / a.fps
     i = int(t // KEY)
     if i != kidx: nA, nB, kidx = noise(i), noise(i + 1), i
     u = (t / KEY) - i; u = u * u * (3 - 2 * u); tw = (nA * (1 - u) + nB * u)[..., None]
     k = (0.85 + 0.15 * np.sin(2 * np.pi * t / 9)) * (0.7 + 0.6 * tw)
     img = 1 - (1 - base) * (1 - np.clip(bloom * k, 0, 1))
     img = img + rays * (0.75 + 0.25 * np.sin(2 * np.pi * t / 13))
-    z = 1 + a.zoom * t / total
+    z = 1 + a.zoom * min(t, a.zoom_total or total) / (a.zoom_total or total)
     M = cv2.getRotationMatrix2D((540, 1150), 0, z); img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     yp = (py + vy * t) % (2 * H) - H * 0.1; xp = px + sw * np.sin(t * 0.4 + ph)
     for j in range(P):

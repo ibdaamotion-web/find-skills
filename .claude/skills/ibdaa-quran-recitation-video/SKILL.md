@@ -33,7 +33,8 @@ pip install -q opencv-python-headless   # if cv2 is missing
 7. **Render:** test 3 s (`--start 64 --dur 3`), then full in the background:
    `python3 scripts/render_video.py --look look --caps caps.json --capdir capsdir --audio final.wav --out out.mp4 --cap-y 440`
    (~6x realtime on 4 CPUs: a 4:40 clip ≈ 28 min). Caption box is 940x240 at (70, cap-y), name line at cap-y+250; choose `cap-y` so the block sits in empty sky above the subject.
-8. Deliver the MP4 in the working dir (send with SendUserFile), then the portfolio board if asked.
+8. **Intro + outro (4 s each, ~10 min total):** intro = `caps_intro.json` `[{"s":0.4,"e":4,"a":0,"t":"سُورَةُ ٱلۡمُؤۡمِنُونَ","wt":[0.7,1.4]}]` (surah name lights word by word + name line), outro = `[]` (image + name, continues the motion with `--t0 <main length>`). Render both with a silent wav, `--dur 4 --zoom-total <main length>`, then join with ffmpeg: intro `fade=in:d=1.2`, `xfade` 0.6 s into main and into outro, outro `fade=out:st=1.8:d=2.2`, main audio `adelay` by intro-0.6 s.
+9. Deliver the MP4 in the working dir (send with SendUserFile), then the portfolio board if asked.
 
 ## Background image prompts (when the user wants us to create the image)
 Read the verses' meaning and express it **without depicting the unseen** (no barzakh, scales, hell, paradise, angels, resurrection) and **no faces** (people only from behind / silhouette). Always: 9:16, photorealistic, cinematic night/dawn lighting with warm gold light against deep blue, floating glowing dust, and **the top 30% clean dark sky for the text**. End with an "Avoid:" line (faces, text, letters, watermarks, crowds, supernatural, oversaturation, cartoon).
