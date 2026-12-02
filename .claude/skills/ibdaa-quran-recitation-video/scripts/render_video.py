@@ -10,7 +10,7 @@ ap.add_argument("--cap-y", type=int, default=440, help="top of the 940x240 capti
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--start", type=float, default=0)
 ap.add_argument("--dur", type=float, default=0); ap.add_argument("--zoom", type=float, default=0.05)
 ap.add_argument("--particles", type=int, default=110)
-ap.add_argument("--particle-mode", default="fall", choices=["fall", "dust"], help="dust = slow floating motes that shine inside the beam")
+ap.add_argument("--particle-mode", default="fall", choices=["fall", "dust", "beamfall"], help="dust = slow floating motes that shine inside the beam; beamfall = soft lights falling slowly, brightest inside the beam")
 ap.add_argument("--beam", default="", help="light-beam polygon x1,y1,x2,y2,... (e.g. window -> subject)")
 ap.add_argument("--beam-strength", type=float, default=0.2)
 ap.add_argument("--beam-color", default="1.0,0.94,0.86", help="BGR multipliers (default cool silver)")
@@ -56,7 +56,8 @@ label = rgba(f"{a.capdir}/label.png") if os.path.exists(f"{a.capdir}/label.png")
 P = a.particles; pr = np.random.default_rng(11)
 px, py = pr.uniform(0, W, P), pr.uniform(-H, H, P); vy = pr.uniform(18, 60, P); sw = pr.uniform(8, 30, P)
 if a.particle_mode == "dust": vy = pr.uniform(-5, 9, P); sw = pr.uniform(10, 28, P)
-ph = pr.uniform(0, 6.28, P); size = pr.choice([3, 5, 7, 11, 17], P, p=[.35, .3, .2, .1, .05]) if a.particle_mode == "fall" else pr.choice([3, 5, 7], P, p=[.5, .35, .15]); br = pr.uniform(.25, .9, P)
+if a.particle_mode == "beamfall": vy = pr.uniform(12, 34, P); sw = pr.uniform(6, 20, P)
+ph = pr.uniform(0, 6.28, P); size = pr.choice([3, 5, 7, 11, 17], P, p=[.35, .3, .2, .1, .05]) if a.particle_mode == "fall" else pr.choice([3, 5, 7, 11], P, p=[.4, .3, .2, .1]); br = pr.uniform(.25, .9, P)
 sprites = {}
 for s in set(size.tolist()):
     k = s * 4 + 1; g = cv2.getGaussianKernel(k, s * 0.6); spr = (g @ g.T); spr /= spr.max()
@@ -83,6 +84,7 @@ for f in range(N):
         if cy - r < 0 or cy + r >= H or cx - r < 0 or cx + r >= W: continue
         fl = br[j] * (0.6 + 0.4 * np.sin(t * 1.3 + ph[j])) * min(1, cy / 300)
         if a.particle_mode == "dust": fl *= 0.12 + (3.5 * float(beam[cy, cx].mean()) if beam is not None else 0.6)
+        if a.particle_mode == "beamfall": fl *= 0.5 + (4.5 * float(beam[cy, cx].mean()) if beam is not None else 0.4)
         img[cy - r:cy + r + 1, cx - r:cx + r + 1] += sp * fl * 0.5
     img = np.clip(img, 0, 1) * vign
     def over(rgb_a, x, y, alpha):

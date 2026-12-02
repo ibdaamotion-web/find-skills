@@ -39,7 +39,7 @@ pip install -q opencv-python-headless   # if cv2 is missing
 
 ## Style variants (vary every job; never repeat the last look)
 - **Gold glow (Al-Mu'minun job):** `render_captions.js ... gold`, `--cap-style glow`, `--particle-mode fall`.
-- **Silver moonlight (Al-Furqan job):** `render_captions.js caps.json "name" out fonts silver "سُورَةُ ٱلۡفُرۡقَانِ"` (adds `label.png` above the caption), `render_video.py --cap-style rise --particle-mode dust --rays 0 --beam x1,y1,...` (volumetric light beam from a window onto the subject; dust shines inside it). Portrait images taller than 9:16: `grade_background.py --fit-width` (extends the top with a blurred dark continuation, no cropping).
+- **Silver moonlight (Al-Furqan job):** `render_captions.js caps.json "name" out fonts silver "سُورَةُ ٱلۡفُرۡقَانِ"` (adds `label.png` above the caption), `render_video.py --cap-style rise --particle-mode beamfall --particles 240 --rays 0 --beam x1,y1,...` (volumetric light beam from a window onto the subject; dust shines inside it). Portrait images taller than 9:16: `grade_background.py --fit-width` (extends the top with a blurred dark continuation, no cropping).
 - Never crop out or remove another creator's watermark; ask the user for an own/licensed image or generate one from a prompt.
 
 ## Background image prompts (when the user wants us to create the image)
