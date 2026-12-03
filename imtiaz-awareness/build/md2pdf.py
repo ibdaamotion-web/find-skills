@@ -1,5 +1,6 @@
-import sys, pathlib, markdown, re
-F=pathlib.Path("/tmp/claude-0/-home-user-find-skills/8c293b01-c149-5814-b13c-7fc7e8778b32/scratchpad/fonts/node_modules/@fontsource")
+import sys, os, pathlib, markdown, re
+# FONTS env = folder holding node_modules/@fontsource (npm i @fontsource/cairo)
+F=pathlib.Path(os.environ.get("FONTS","/tmp/claude-0/-home-user-find-skills/8c293b01-c149-5814-b13c-7fc7e8778b32/scratchpad/fonts"))/"node_modules/@fontsource"
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 def ff(w): return f"@font-face{{font-family:Cairo;font-weight:{w};src:url({(F/f'cairo/files/cairo-arabic-{w}-normal.woff2').as_uri()})}}@font-face{{font-family:Cairo;font-weight:{w};src:url({(F/f'cairo/files/cairo-latin-{w}-normal.woff2').as_uri()})}}"
 CSS="".join(ff(w) for w in (600,700,900))+"""
@@ -9,7 +10,7 @@ body{font-family:Cairo,sans-serif;direction:rtl;color:#262A5C;font-size:11.5pt;l
 .head img{width:70px;height:70px;border-radius:50%;object-fit:cover}
 h1{font-size:20pt;font-weight:900;line-height:1.4;margin:0}
 h2{font-size:15pt;font-weight:900;background:#262A5C;color:#fff;padding:6px 16px;border-radius:8px;margin:26px 0 12px;border-right:8px solid #DD352A;page-break-after:avoid}
-h3{font-size:12.5pt;font-weight:900;color:#DD352A;margin:16px 0 6px}
+h3{font-size:12.5pt;font-weight:900;color:#DD352A;margin:16px 0 6px;page-break-after:avoid;break-after:avoid}
 p,li{margin:5px 0} strong{font-weight:900}
 blockquote{margin:10px 0;padding:8px 14px;background:#F3EFE8;border-right:5px solid #DD352A;border-radius:6px}
 pre{direction:ltr;text-align:left;white-space:pre-wrap;word-wrap:break-word;background:#F4F5FA;border:1.5px solid #C9CDE3;border-left:6px solid #262A5C;border-radius:8px;padding:10px 14px;font-family:'DejaVu Sans Mono',monospace;font-size:9pt;line-height:1.55;color:#1b1e45;page-break-inside:avoid;margin:6px 0 12px}
