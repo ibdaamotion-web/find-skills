@@ -15,7 +15,7 @@ class Spec:
             if t >= c1: sh += c1 - c0
             elif t > c0: return round(c0 - sh, 3)
         return round(t - sh, 3)
-    def T(self, t): return round((t if t < 0 else self.M(t)) + self.OFF, 3)
+    def T(self, t): return round((t if t < 0 else self.M(t) * self.MAP.get("scale", 1)) + self.OFF, 3)
     def words(self, edits):
         """edits: {index: new | [new,...] (split, spread over the word) | None (drop, merged into previous)}"""
         W = []

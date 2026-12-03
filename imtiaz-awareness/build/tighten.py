@@ -3,7 +3,9 @@ Every pause longer than MAXP is shortened to KEEP seconds (12 ms crossfade). The
 spec times written against the original VO be moved onto the tightened one."""
 import sys, json, wave, subprocess, re, pathlib, numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MAXP, KEEP, XF = 0.30, 0.24, 0.012
+import os
+MAXP, KEEP, XF = 0.30, float(os.environ.get('KEEP', 0.24)), 0.012
+TEMPO = float(os.environ.get('TEMPO', 1.0))
 v = sys.argv[1]; src = ROOT / f"vo/{v}.wav"
 log = subprocess.run(["ffmpeg", "-i", str(src), "-af", "silencedetect=noise=-35dB:d=0.22", "-f", "null", "-"],
                      capture_output=True, text=True).stderr
@@ -32,5 +34,8 @@ y = np.concatenate(out)
 with wave.open(str(ROOT / f"vo/{v}.tight.wav"), "wb") as w:
     w.setnchannels(ch); w.setsampwidth(sw); w.setframerate(sr)
     w.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes())
-json.dump({"cuts": cuts, "dur": len(y) / sr}, open(ROOT / f"vo/{v}.map.json", "w"))
+if TEMPO != 1.0:
+    tw = ROOT / f"vo/{v}.tight.wav"; tmp = ROOT / f"vo/{v}.tmp.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tw), "-af", f"atempo={TEMPO}", str(tmp)], check=True); tmp.replace(tw)
+json.dump({"cuts": cuts, "dur": len(y) / sr / TEMPO, "scale": 1 / TEMPO}, open(ROOT / f"vo/{v}.map.json", "w"))
 print(f"{v}: {dur:.2f}s -> {len(y)/sr:.2f}s, {len(cuts)} pauses shortened")
