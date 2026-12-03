@@ -176,22 +176,24 @@ function header(t){
   x.restore();
 }
 function reciter(t){
-  const a=smooth(.3,1.5,t);const y0=1600,pw=860,ph=170,px=(W-pw)/2,R=66,cx=px+pw-ph/2,cy=y0+ph/2;
+  const a=smooth(.3,1.5,t);const y0=1624,pw=760,ph=170,px=(W-pw)/2,R=112,cx=W/2,cy=1478;
   x.save();x.direction='rtl';x.textAlign='center';
-  x.fillStyle=`rgba(8,10,24,${.6*a})`;roundRect(px,y0,pw,ph,85);x.fill();
-  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,78);x.stroke();
-  // portrait medallion (real photo, untouched)
+  x.fillStyle=`rgba(8,10,24,${.62*a})`;roundRect(px,y0,pw,ph,40);x.fill();
+  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,34);x.stroke();
+  // halo behind portrait
+  const hg=x.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.9);hg.addColorStop(0,`rgba(255,205,130,${.45*a})`);hg.addColorStop(1,'rgba(255,205,130,0)');
+  x.fillStyle=hg;x.fillRect(cx-R*2,cy-R*2,R*4,R*4);
+  x.fillStyle=`rgba(8,10,24,${.8*a})`;x.beginPath();x.arc(cx,cy,R+16,0,7);x.fill();
+  // portrait (real photo, untouched features)
   x.save();x.globalAlpha=a;x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(FACE,cx-R,cy-R,2*R,2*R);x.restore();
-  x.strokeStyle=`rgba(236,200,130,${a})`;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R+3,0,7);x.stroke();
-  x.strokeStyle=`rgba(236,200,130,${.45*a})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R+11,0,7);x.stroke();
-  box('portrait',cx-R-11,cy-R-11,cx+R+11,cy+R+11);
-  const tx=(px+28+cx-R-24)/2, maxW=cx-R-24-(px+28);
-  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',tx,y0+58);
-  const m0=x.measureText('بصوت القارئ');box('label',tx-m0.width/2,y0+58-m0.actualBoundingBoxAscent,tx+m0.width/2,y0+58+m0.actualBoundingBoxDescent);
-  let fs=54;x.font=fs+'px AmiriB';while(x.measureText('الشيخ يوسف بن محمد توفيق').width>maxW&&fs>36){fs-=2;x.font=fs+'px AmiriB';}
-  x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
-  x.fillText('الشيخ يوسف بن محمد توفيق',tx,y0+128);
-  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',tx-m.width/2,y0+128-m.actualBoundingBoxAscent,tx+m.width/2,y0+128+m.actualBoundingBoxDescent);
+  x.strokeStyle=`rgba(240,206,138,${a})`;x.lineWidth=5;x.beginPath();x.arc(cx,cy,R+4,0,7);x.stroke();
+  x.strokeStyle=`rgba(240,206,138,${.55*a})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R+15,0,7);x.stroke();
+  box('portrait',cx-R-16,cy-R-16,cx+R+16,cy+R+16);
+  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',cx,y0+72);
+  const m0=x.measureText('بصوت القارئ');box('label',cx-m0.width/2,y0+72-m0.actualBoundingBoxAscent,cx+m0.width/2,y0+72+m0.actualBoundingBoxDescent);
+  x.font='56px AmiriB';x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
+  x.fillText('الشيخ يوسف بن محمد توفيق',cx,y0+138);
+  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',cx-m.width/2,y0+138-m.actualBoundingBoxAscent,cx+m.width/2,y0+138+m.actualBoundingBoxDescent);
   x.restore();
 }
 function wrap(txt,maxW){const w=txt.split(' ');const lines=[];let cur='';
