@@ -39,7 +39,7 @@ const PALMS=[{x:760,y:1385,h:150,s:1},{x:905,y:1395,h:120,s:-1},{x:150,y:1470,h:
 function dawn(t){return clamp(0.12+0.18*smooth(79,104,t)-0.12*smooth(110,125,t)+0.85*smooth(160,182,t));}
 
 // ===== Image background =====
-const BG=new Image();BG.src='bg.png';const FACE=new Image();FACE.src='face.png';
+const BG=new Image();BG.src='bg.png';const PORT=new Image();PORT.src='portrait.jpg';const FACE=new Image();FACE.src='face.png';
 const SUN=[838,1418],LAMP=[259,1527];
 function imageScene(t){
   const k=1+0.07*smooth(0,186,t);                 // slow push-in toward the horizon
@@ -175,26 +175,43 @@ function header(t){
   const m2=x.measureText('الآيات ٨٠ – ٨٧');box('ayat',W/2-m2.width/2,top+180-m2.actualBoundingBoxAscent,W/2+m2.width/2,top+180+m2.actualBoundingBoxDescent);
   x.restore();
 }
-function reciter(t){
-  const a=smooth(.3,1.5,t);const y0=1624,pw=760,ph=170,px=(W-pw)/2,R=112,cx=W/2,cy=1478;
+const MED={cx:0,cy:0,R:66};
+function reciter(t,medA){
+  const a=smooth(.2,1.2,t);const y0=1600,pw=860,ph=170,px=(W-pw)/2,R=66,cx=px+pw-ph/2,cy=y0+ph/2;MED.cx=cx;MED.cy=cy;
   x.save();x.direction='rtl';x.textAlign='center';
-  x.fillStyle=`rgba(8,10,24,${.62*a})`;roundRect(px,y0,pw,ph,40);x.fill();
-  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,34);x.stroke();
-  // halo behind portrait
-  const hg=x.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.9);hg.addColorStop(0,`rgba(255,205,130,${.45*a})`);hg.addColorStop(1,'rgba(255,205,130,0)');
-  x.fillStyle=hg;x.fillRect(cx-R*2,cy-R*2,R*4,R*4);
-  x.fillStyle=`rgba(8,10,24,${.8*a})`;x.beginPath();x.arc(cx,cy,R+16,0,7);x.fill();
-  // portrait (real photo, untouched features)
-  x.save();x.globalAlpha=a;x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(FACE,cx-R,cy-R,2*R,2*R);x.restore();
-  x.strokeStyle=`rgba(240,206,138,${a})`;x.lineWidth=5;x.beginPath();x.arc(cx,cy,R+4,0,7);x.stroke();
-  x.strokeStyle=`rgba(240,206,138,${.55*a})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R+15,0,7);x.stroke();
-  box('portrait',cx-R-16,cy-R-16,cx+R+16,cy+R+16);
-  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',cx,y0+72);
-  const m0=x.measureText('بصوت القارئ');box('label',cx-m0.width/2,y0+72-m0.actualBoundingBoxAscent,cx+m0.width/2,y0+72+m0.actualBoundingBoxDescent);
-  x.font='56px AmiriB';x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
-  x.fillText('الشيخ يوسف بن محمد توفيق',cx,y0+138);
-  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',cx-m.width/2,y0+138-m.actualBoundingBoxAscent,cx+m.width/2,y0+138+m.actualBoundingBoxDescent);
+  x.fillStyle=`rgba(8,10,24,${.6*a})`;roundRect(px,y0,pw,ph,85);x.fill();
+  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,78);x.stroke();
+  x.save();x.globalAlpha=a*medA;x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(FACE,cx-R,cy-R,2*R,2*R);x.restore();
+  x.strokeStyle=`rgba(236,200,130,${a*medA})`;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R+3,0,7);x.stroke();
+  x.strokeStyle=`rgba(236,200,130,${.45*a*medA})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R+11,0,7);x.stroke();
+  box('portrait',cx-R-11,cy-R-11,cx+R+11,cy+R+11);
+  const tx=(px+28+cx-R-24)/2, maxW=cx-R-24-(px+28);
+  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',tx,y0+58);
+  const m0=x.measureText('بصوت القارئ');box('label',tx-m0.width/2,y0+58-m0.actualBoundingBoxAscent,tx+m0.width/2,y0+58+m0.actualBoundingBoxDescent);
+  let fs=54;x.font=fs+'px AmiriB';while(x.measureText('الشيخ يوسف بن محمد توفيق').width>maxW&&fs>36){fs-=2;x.font=fs+'px AmiriB';}
+  x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
+  x.fillText('الشيخ يوسف بن محمد توفيق',tx,y0+128);
+  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',tx-m.width/2,y0+128-m.actualBoundingBoxAscent,tx+m.width/2,y0+128+m.actualBoundingBoxDescent);
   x.restore();
+}
+// Big portrait card in a mihrab arch: intro (before recitation) and outro (reverb tail)
+const CARD={w:520,h:676,cx:540,cy:830};
+function archPath(cx,top,w,h){const l=cx-w/2,r=cx+w/2,b=top+h,sh=w*.62;
+  x.beginPath();x.moveTo(l,b);x.lineTo(l,top+sh);x.quadraticCurveTo(l,top+sh*.22,cx,top);x.quadraticCurveTo(r,top+sh*.22,r,top+sh);x.lineTo(r,b);x.closePath();}
+function bigPortrait(p,fly){ // p: visibility 0..1, fly: 0..1 shrink into medallion
+  if(p<=0.001)return;
+  const k=lerp(1,(MED.R*2)/CARD.w,fly), cx=lerp(CARD.cx,MED.cx,fly), cy=lerp(CARD.cy,MED.cy,fly);
+  const w=CARD.w*k,h=CARD.h*k,top=cy-h/2,al=p*(1-smooth(.75,1,fly));
+  x.save();x.globalAlpha=al;
+  const hg=x.createRadialGradient(cx,cy,w*.3,cx,cy,w*1.1);hg.addColorStop(0,'rgba(255,205,130,.35)');hg.addColorStop(1,'rgba(255,205,130,0)');
+  x.fillStyle=hg;x.fillRect(cx-w*1.2,cy-h,w*2.4,h*2);
+  archPath(cx,top-14*k,w+28*k,h+28*k);x.fillStyle='rgba(8,10,24,.85)';x.fill();
+  x.save();archPath(cx,top,w,h);x.clip();
+  const ih=w*PORT.naturalHeight/PORT.naturalWidth;x.drawImage(PORT,cx-w/2,top+(h-ih)*0.5,w,ih);x.restore();
+  archPath(cx,top,w,h);x.strokeStyle='rgba(240,206,138,1)';x.lineWidth=5*k+1;x.stroke();
+  archPath(cx,top-14*k,w+28*k,h+28*k);x.strokeStyle='rgba(240,206,138,.55)';x.lineWidth=1.5;x.stroke();
+  x.restore();
+  if(fly<.05&&p>.5)box('card',cx-w/2-14,top-14,cx+w/2+14,top+h+14);
 }
 function wrap(txt,maxW){const w=txt.split(' ');const lines=[];let cur='';
   for(const word of w){const tst=cur?cur+' '+word:word;if(x.measureText(tst).width>maxW&&cur){lines.push(cur);cur=word;}else cur=tst;}
@@ -217,12 +234,22 @@ function caption(t){
 }
 function roundRect(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
 function grain(){const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*9;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}x.putImageData(id,0,0);}
+const OFF=4, OUT=OFF+185.8;   // recitation starts at 4s; outro after the last verse
 window.renderAt=function(t,withGrain=true){
-  BOXES.length=0;if(window.USE_IMG)imageScene(t);else{sky(t);ground(t);}atmosphere(t);header(t);caption(t);reciter(t);if(withGrain)grain();
+  BOXES.length=0;const r=t-OFF;
+  if(window.USE_IMG)imageScene(r);else{sky(r);ground(r);}
+  // dim the scene while the big portrait is shown
+  const intro=smooth(0,.8,t)*(1-smooth(3.1,4.0,t)), outro=smooth(OUT,OUT+1,t);
+  const dim=Math.max(intro*(1-smooth(3,3.6,t)),outro)*.35; if(dim>0){x.fillStyle=`rgba(4,6,18,${dim})`;x.fillRect(0,0,W,H);}
+  atmosphere(r);header(r);caption(r);
+  const fly=smooth(3.0,4.0,t);
+  reciter(t, t<OUT? smooth(3.5,4.1,t) : 1-outro);
+  if(t<4.05)bigPortrait(smooth(.1,.9,t),fly); else bigPortrait(outro,0);
+  if(withGrain)grain();
   return BOXES.map(b=>({...b}));
 };
 window.setAyat=a=>{AYAT=a;buildChunks();return CHUNKS.length;};
 window.USE_IMG=true;
-window.ready=Promise.all([BG.decode(),FACE.decode()]).then(()=>Promise.all([...document.fonts].map(f=>f.load())).then(()=>document.fonts.ready));
+window.ready=Promise.all([BG.decode(),FACE.decode(),PORT.decode()]).then(()=>Promise.all([...document.fonts].map(f=>f.load())).then(()=>document.fonts.ready));
 ['48px QuranF','48px AmiriB','48px Ruqaa'].forEach(f=>document.fonts.load(f,'بسم'));
 </script></body></html>
