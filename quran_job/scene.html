@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:QuranF;src:url(fonts/amiri-quran-arabic-400-normal.woff2)}
+@font-face{font-family:AmiriB;src:url(fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Ruqaa;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2)}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ===== Data =====
+const W=1080,H=1920;
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let AYAT={}, CHUNKS=[];
+// chunk: [start,end,ayah,fromWord,toWord(incl, -1=end)]
+const PLAN=[[0.4,5.8,80,0,4],[5.8,18.3,80,5,15],[18.3,24.2,80,16,21],[24.2,36.6,80,22,-1],
+[36.6,60.5,81,0,-1],[60.5,79.7,82,0,-1],[79.7,104.5,83,0,13],[104.5,110.0,83,14,-1],
+[110.0,117.3,84,0,5],[117.3,123.3,84,6,-1],[123.3,130.9,85,0,7],[130.9,137.9,85,5,-1],
+[137.9,155.9,86,0,6],[155.9,162.0,86,7,-1],[162.0,175.4,87,0,10],[175.4,186.0,87,11,-1]];
+function buildChunks(){
+  CHUNKS=PLAN.map(([s,e,a,f,t])=>{const w=AYAT[a].split(' ');const end=t<0?w.length-1:t;
+    let txt=w.slice(f,end+1).join(' '); if(end===w.length-1) txt+=' ۝'+AR(a);
+    return {s,e,a,txt};});
+}
+// ===== Helpers =====
+const c=document.getElementById('c'),x=c.getContext('2d');
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mix=(c1,c2,t)=>c1.map((v,i)=>Math.round(lerp(v,c2[i],t)));
+const rgb=(a,al=1)=>`rgba(${a[0]},${a[1]},${a[2]},${al})`;
+const STARS=[...Array(260)].map(()=>({x:rnd()*W,y:rnd()*1100,r:rnd()*1.6+.3,p:rnd()*6.28,s:.5+rnd()*1.5}));
+const DUST=[...Array(90)].map(()=>({x:rnd()*W,y:rnd()*H,r:rnd()*2.2+.6,v:.15+rnd()*.5,p:rnd()*6.28}));
+const PALMS=[{x:760,y:1385,h:150,s:1},{x:905,y:1395,h:120,s:-1},{x:150,y:1470,h:175,s:-1}];
+// dawn/hope curve: night (grief) -> first light at "patience" -> deepest grief v84-86 -> dawn at v87 "روح الله"
+function dawn(t){return clamp(0.12+0.18*smooth(79,104,t)-0.12*smooth(110,125,t)+0.85*smooth(160,182,t));}
+
+// ===== Background =====
+function sky(t){
+  const d=dawn(t);
+  const top=mix([6,9,26],[28,40,88],d), mid=mix([18,22,58],[120,92,120],d), hor=mix([60,42,60],[246,176,96],d);
+  const g=x.createLinearGradient(0,0,0,1420);
+  g.addColorStop(0,rgb(top));g.addColorStop(.55,rgb(mid));g.addColorStop(1,rgb(hor));
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // stars fade with dawn
+  for(const s of STARS){const a=(1-d*1.1)*(.45+.55*Math.sin(t*s.s+s.p))*(1-s.y/1300);
+    if(a<=0)continue;x.fillStyle=`rgba(255,246,220,${a})`;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();}
+  // crescent
+  const mx=200,my=520,mr=46,ma=1-d*.7;
+  const mg=x.createRadialGradient(mx,my,10,mx,my,240);mg.addColorStop(0,`rgba(255,236,190,${.22*ma})`);mg.addColorStop(1,'rgba(255,236,190,0)');
+  x.fillStyle=mg;x.fillRect(mx-240,my-240,480,480);
+  x.save();x.beginPath();x.arc(mx,my,mr,0,7);x.arc(mx+20,my-12,mr*.9,0,7,true);x.fillStyle=`rgba(255,240,205,${.95*ma})`;x.fill('evenodd');x.restore();
+  // horizon glow + rays (hope)
+  const hg=x.createRadialGradient(560,1400,20,560,1400,900);
+  hg.addColorStop(0,`rgba(255,205,120,${.15+.55*d})`);hg.addColorStop(.5,`rgba(255,160,90,${.18*d})`);hg.addColorStop(1,'rgba(255,160,90,0)');
+  x.fillStyle=hg;x.fillRect(0,0,W,H);
+  const rays=smooth(162,180,t);
+  if(rays>0){x.save();x.globalCompositeOperation='lighter';
+    for(let i=0;i<11;i++){const ang=-Math.PI/2+(i-5)*0.17+Math.sin(t*.15+i)*.02,len=1500;
+      const g2=x.createLinearGradient(560,1400,560+Math.cos(ang)*len,1400+Math.sin(ang)*len);
+      g2.addColorStop(0,`rgba(255,215,150,${.16*rays})`);g2.addColorStop(1,'rgba(255,215,150,0)');
+      x.fillStyle=g2;x.beginPath();x.moveTo(560,1400);
+      x.lineTo(560+Math.cos(ang-.035)*len,1400+Math.sin(ang-.035)*len);x.lineTo(560+Math.cos(ang+.035)*len,1400+Math.sin(ang+.035)*len);x.fill();}
+    x.restore();}
+}
+function dune(y0,amp,f,ph,col,t,drift){
+  x.beginPath();x.moveTo(0,H);
+  for(let px=0;px<=W;px+=8){const y=y0+Math.sin(px*f+ph+t*drift)*amp+Math.sin(px*f*2.3+ph*1.7)*amp*.35;x.lineTo(px,y);}
+  x.lineTo(W,H);x.closePath();x.fillStyle=col;x.fill();
+}
+function palm(p,col,t){
+  x.save();x.translate(p.x,p.y);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=7;x.lineCap='round';
+  const sway=Math.sin(t*.6+p.x)*.04;
+  x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(p.s*14,-p.h*.5,p.s*6,-p.h);x.stroke();
+  x.translate(p.s*6,-p.h);
+  for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.5+sway;x.save();x.rotate(a);
+    x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(38,-18,82,10);x.quadraticCurveTo(40,-4,0,4);x.fill();x.restore();}
+  x.restore();
+}
+function house(t){
+  // humble house of the grieving father with a lone warm lamp
+  const hx=600,hy=1388,d=dawn(t),col=rgb(mix([10,10,22],[58,38,44],d));
+  x.fillStyle=col;x.fillRect(hx,hy-92,150,92);x.fillRect(hx+105,hy-130,45,40);
+  x.beginPath();x.arc(hx+40,hy-92,30,Math.PI,0);x.fill();
+  const fl=.85+.15*Math.sin(t*7.3)*Math.sin(t*3.1);
+  const lg=x.createRadialGradient(hx+92,hy-52,2,hx+92,hy-52,150);
+  lg.addColorStop(0,`rgba(255,190,90,${.55*fl})`);lg.addColorStop(1,'rgba(255,170,80,0)');
+  x.fillStyle=lg;x.fillRect(hx-60,hy-210,300,300);
+  x.fillStyle=`rgba(255,200,110,${.95*fl})`;x.beginPath();x.moveTo(hx+80,hy-36);x.lineTo(hx+80,hy-62);x.arc(hx+92,hy-62,12,Math.PI,0);x.lineTo(hx+104,hy-36);x.fill();
+}
+function road(t){
+  // empty road to the horizon: the road of the absent sons
+  const d=dawn(t);x.save();
+  x.beginPath();x.moveTo(470,H);x.bezierCurveTo(520,1750,330,1620,470,1505);x.bezierCurveTo(540,1450,520,1430,548,1412);
+  x.lineTo(556,1412);x.bezierCurveTo(540,1432,575,1455,512,1510);x.bezierCurveTo(400,1620,640,1750,700,H);x.closePath();
+  const rg=x.createLinearGradient(0,1412,0,H);rg.addColorStop(0,`rgba(255,214,150,${.25+.35*d})`);rg.addColorStop(1,`rgba(120,90,80,${.12})`);
+  x.fillStyle=rg;x.fill();x.restore();
+}
+function ground(t){
+  const d=dawn(t);
+  dune(1418,14,.004,1.2,rgb(mix([24,20,44],[120,78,70],d)),t,.006);
+  palm(PALMS[0],rgb(mix([14,12,30],[70,44,48],d)),t);palm(PALMS[1],rgb(mix([14,12,30],[70,44,48],d)),t);
+  house(t);
+  dune(1470,26,.003,2.4,rgb(mix([16,13,32],[86,54,52],d)),t,.01);
+  palm(PALMS[2],rgb(mix([8,7,18],[44,26,30],d)),t);
+  road(t);
+  dune(1640,34,.0026,4.1,rgb(mix([9,8,20],[46,28,32],d)),t,.014);
+  dune(1800,30,.0034,.6,rgb(mix([5,4,12],[26,16,20],d)),t,.018);
+}
+function atmosphere(t){
+  // mist heavier in grief (v84-86)
+  const m=.25+.35*smooth(110,125,t)-.3*smooth(160,178,t);
+  const mg=x.createLinearGradient(0,1250,0,1560);mg.addColorStop(0,'rgba(190,180,210,0)');mg.addColorStop(.5,`rgba(190,180,210,${.18*m})`);mg.addColorStop(1,'rgba(190,180,210,0)');
+  x.fillStyle=mg;x.fillRect(0,1250,W,310);
+  const d=dawn(t);
+  for(const p of DUST){const y=(p.y-t*p.v*20)%H,yy=y<0?y+H:y,xx=p.x+Math.sin(t*.4+p.p)*18;
+    x.fillStyle=`rgba(255,${200+40*d},${150+40*d},${.25+.25*Math.sin(t+p.p)})`;x.beginPath();x.arc(xx,yy,p.r,0,7);x.fill();}
+  const v=x.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.5,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.62)');
+  x.fillStyle=v;x.fillRect(0,0,W,H);
+}
+// ===== Text (flow layout, measured boxes) =====
+const BOXES=[];
+function box(name,l,tp,r,b){BOXES.push({name,l,t:tp,r,b});}
+function ornamentLine(cx,y,w,a){
+  x.save();x.strokeStyle=`rgba(226,190,120,${a})`;x.lineWidth=2;
+  x.beginPath();x.moveTo(cx-w/2,y);x.lineTo(cx-22,y);x.moveTo(cx+22,y);x.lineTo(cx+w/2,y);x.stroke();
+  x.fillStyle=`rgba(226,190,120,${a})`;x.beginPath();x.moveTo(cx,y-10);x.lineTo(cx+10,y);x.lineTo(cx,y+10);x.lineTo(cx-10,y);x.fill();
+  x.restore();
+}
+function header(t){
+  const a=smooth(0,1.2,t);const top=230;
+  x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
+  // plate
+  const pw=560,ph=200,px=(W-pw)/2;
+  x.fillStyle=`rgba(8,10,24,${.42*a})`;roundRect(px,top,pw,ph,26);x.fill();
+  x.strokeStyle=`rgba(226,190,120,${.75*a})`;x.lineWidth=2;roundRect(px+8,top+8,pw-16,ph-16,20);x.stroke();
+  x.font='96px Ruqaa';x.fillStyle=`rgba(244,214,150,${a})`;x.shadowColor='rgba(255,200,120,.55)';x.shadowBlur=24;
+  x.fillText('سورة يوسف',W/2,top+112);
+  const m1=x.measureText('سورة يوسف');box('title',W/2-m1.width/2,top+112-m1.actualBoundingBoxAscent,W/2+m1.width/2,top+112+m1.actualBoundingBoxDescent);
+  x.shadowBlur=0;ornamentLine(W/2,top+138,380,.8*a);
+  x.font='34px AmiriB';x.fillStyle=`rgba(236,224,200,${.9*a})`;x.fillText('الآيات ٨٠ – ٨٧',W/2,top+180);
+  const m2=x.measureText('الآيات ٨٠ – ٨٧');box('ayat',W/2-m2.width/2,top+180-m2.actualBoundingBoxAscent,W/2+m2.width/2,top+180+m2.actualBoundingBoxDescent);
+  x.restore();
+}
+function reciter(t){
+  const a=smooth(.3,1.5,t);const y0=1550,pw=760,ph=150,px=(W-pw)/2;
+  x.save();x.direction='rtl';x.textAlign='center';
+  x.fillStyle=`rgba(8,10,24,${.55*a})`;roundRect(px,y0,pw,ph,75);x.fill();
+  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,68);x.stroke();
+  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',W/2,y0+50);
+  const m0=x.measureText('بصوت القارئ');box('label',W/2-m0.width/2,y0+50-m0.actualBoundingBoxAscent,W/2+m0.width/2,y0+50+m0.actualBoundingBoxDescent);
+  x.font='54px AmiriB';x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
+  x.fillText('الشيخ يوسف بن محمد توفيق',W/2,y0+112);
+  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',W/2-m.width/2,y0+112-m.actualBoundingBoxAscent,W/2+m.width/2,y0+112+m.actualBoundingBoxDescent);
+  x.restore();
+}
+function wrap(txt,maxW){const w=txt.split(' ');const lines=[];let cur='';
+  for(const word of w){const tst=cur?cur+' '+word:word;if(x.measureText(tst).width>maxW&&cur){lines.push(cur);cur=word;}else cur=tst;}
+  if(cur)lines.push(cur);return lines;}
+const CAP={top:560,bottom:1250,maxW:900};   // caption zone between header (ends 430) and scene/reciter
+function caption(t){
+  const ch=CHUNKS.find(k=>t>=k.s-.35&&t<k.e+.25);if(!ch)return;
+  const fin=smooth(ch.s-.35,ch.s+.35,t),fout=1-smooth(ch.e-.25,ch.e+.25,t),a=Math.min(fin,fout);
+  x.save();x.direction='rtl';x.textAlign='center';
+  let size=78,lines,lh;
+  for(;size>=46;size-=2){x.font=`${size}px QuranF`;lines=wrap(ch.txt,CAP.maxW);lh=size*1.95;if(lines.length*lh<=CAP.bottom-CAP.top-40)break;}
+  const blockH=lines.length*lh,cy=(CAP.top+CAP.bottom)/2,y0=cy-blockH/2+(1-fin)*14;
+  // soft backing for legibility
+  const bg=x.createRadialGradient(W/2,cy,40,W/2,cy,560);bg.addColorStop(0,`rgba(4,6,18,${.5*a})`);bg.addColorStop(1,'rgba(4,6,18,0)');
+  x.fillStyle=bg;x.fillRect(0,CAP.top-80,W,CAP.bottom-CAP.top+160);
+  lines.forEach((ln,i)=>{const by=y0+lh*i+lh*.68;
+    x.shadowColor=`rgba(255,205,130,${.45*a})`;x.shadowBlur=18;x.fillStyle=`rgba(252,244,222,${a})`;x.fillText(ln,W/2,by);
+    const m=x.measureText(ln);box('cap'+i,W/2-m.width/2,by-m.actualBoundingBoxAscent,W/2+m.width/2,by+m.actualBoundingBoxDescent);});
+  x.restore();
+}
+function roundRect(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+function grain(){const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*9;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}x.putImageData(id,0,0);}
+window.renderAt=function(t,withGrain=true){
+  BOXES.length=0;sky(t);ground(t);atmosphere(t);header(t);caption(t);reciter(t);if(withGrain)grain();
+  return BOXES.map(b=>({...b}));
+};
+window.setAyat=a=>{AYAT=a;buildChunks();return CHUNKS.length;};
+window.ready=Promise.all([...document.fonts].map(f=>f.load())).then(()=>document.fonts.ready);
+['48px QuranF','48px AmiriB','48px Ruqaa'].forEach(f=>document.fonts.load(f,'بسم'));
+</script></body></html>
