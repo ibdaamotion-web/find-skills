@@ -26,7 +26,7 @@ def reverb(x, wet=0.25, size=1.1):
     if IR is None:
         L = int(SR * size); t = np.arange(L) / SR
         IR = biquad(n(size), 5000, kind="lp") * np.exp(-t / (size / 5)); IR /= np.abs(IR).sum() ** 0.5 * 8
-    y = np.fft.irfft(np.fft.rfft(x, len(x) + len(IR)) * np.fft.rfft(IR, len(x) + len(IR)))
+    N = len(x) + len(IR); y = np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(IR, N), N)
     out = np.pad(x, (0, len(IR))) * (1 - wet) + y * wet * 6
     return out
 def stereo(x, pan=0.0):  # pan -1..1 constant or array
@@ -198,6 +198,53 @@ def dive(gain=0.5):
     d = 0.7; L = int(SR * d); t = np.linspace(0, 1, L)
     x = biquad(n(d), 1500 * (0.08 ** t), q=1.2) * np.sin(np.pi * t) ** 1.2 + 0.5 * np.sin(2 * np.pi * np.cumsum(90 - 50 * t) / SR) * t
     return gain * stereo(norm(reverb(x, 0.3, 0.9))[:L + int(SR * 0.3)], 0)
+def drain(gain=0.35, d=0.6):
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 900 * (0.25 ** t), q=4) * np.sin(np.pi * t) ** 0.7 + 0.5 * np.sin(2 * np.pi * np.cumsum(300 * (0.4 ** t)) / SR) * np.sin(np.pi * t)
+    return gain * stereo(norm(reverb(x, 0.2, 0.6))[:L], -0.6)
+def drip(gain=0.2, pan=-0.6):
+    d = 0.2; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * np.cumsum(800 + 1400 * t / d) / SR) * env(L, 0.002, 0.04)
+    return gain * stereo(norm(x), pan)
+def ping(gain=0.25):
+    d = 0.6; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * 1318.5 * t) * env(L, 0.003, 0.12) + np.concatenate([np.zeros(int(SR * 0.09)), (np.sin(2 * np.pi * 1760 * t) * env(L, 0.003, 0.15))[:L - int(SR * 0.09)]])
+    return gain * stereo(norm(reverb(x, 0.2, 0.5))[:L], 0)
+def slosh(gain=0.4):
+    d = 0.55; L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 500 + 900 * np.sin(np.pi * t * 3) ** 2, q=2) * np.sin(np.pi * t) ** 1.2
+    return gain * stereo(norm(reverb(x, 0.3, 0.7))[:L], np.linspace(-0.5, 0.5, L))
+def flipsw(gain=0.35):
+    d = 0.3; L = int(SR * d); t = np.linspace(0, 1, L)
+    return gain * stereo(norm(biquad(n(d), 1200 + 3000 * t, q=1.5) * np.sin(np.pi * t) ** 2), 0)
+def whistle(gain=0.3, d=0.42):  # referee pea whistle: ~2.9 kHz tone with fast trill
+    L = int(SR * d); t = np.arange(L) / SR
+    f = 2900 + 120 * np.sin(2 * np.pi * 38 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.75 + 0.25 * np.sin(2 * np.pi * 38 * t)) + 0.15 * biquad(n(d), 2900, q=4)
+    return gain * stereo(norm(reverb(x * env(L, 0.01, 0.12), 0.25, 0.8))[:L + int(SR * 0.2)], 0)
+def scanhum(d=1.3, gain=0.12):  # scanner carriage: rising electronic whirr + steady hum
+    L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * np.cumsum(180 + 260 * t / d) / SR) + 0.3 * np.sin(2 * np.pi * np.cumsum(540 + 780 * t / d) / SR) + 0.25 * biquad(n(d), 4000 + 2000 * t / d, q=3)
+    return gain * stereo(norm(x) * np.minimum(1, np.minimum(t, d - t) / 0.08), np.linspace(-0.7, 0.7, L))
+def clank(gain=0.45, pan=0.0):  # metal sign landing
+    d = 0.6; L = int(SR * d); t = np.arange(L) / SR
+    x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((523, 1, 9), (1187, .6, 12), (1994, .4, 16), (3120, .25, 22)))
+    x = x + 0.8 * biquad(n(d), 2500, q=1) * env(L, 0.0005, 0.01)
+    return gain * stereo(norm(reverb(x, 0.2, 0.6))[:L], pan)
+def clink(gain=0.25, pan=0.3):  # ice cube in a glass
+    d = 0.5; L = int(SR * d); t = np.arange(L) / SR; x = np.zeros(L)
+    for off, f in ((0, 3520), (0.07, 4186), (0.16, 3950)):
+        i = int(off * SR); x[i:] += np.sin(2 * np.pi * f * t[:L - i]) * np.exp(-t[:L - i] * 28)
+    return gain * stereo(norm(reverb(x, 0.25, 0.5))[:L], pan)
+def crack(gain=0.6):  # bone snap: sharp broadband click + dry splinter
+    d = 0.25; L = int(SR * d)
+    x = biquad(n(d), 1800, q=0.8) * env(L, 0.0003, 0.012) + 0.5 * biquad(n(d), 4500, q=2) * env(L, 0.02, 0.03)
+    return gain * stereo(norm(x), 0)
+def shutter(gain=0.4):  # mechanical X-ray shutter clack
+    d = 0.22; L = int(SR * d)
+    x = biquad(n(d), 900, q=2) * env(L, 0.0005, 0.02)
+    x[int(SR * 0.09):] += 0.7 * biquad(n(d), 1600, q=2)[:L - int(SR * 0.09)] * env(L - int(SR * 0.09), 0.0005, 0.015)
+    return gain * stereo(norm(x), 0)
 DT = {"1": (697, 1209), "2": (697, 1336), "3": (697, 1477)}
 vid = sys.argv[1]
 spec = json.load(open(ROOT / f"html/{vid}.json"))
@@ -215,6 +262,8 @@ for e in spec["layers"]:
         if tr == "whip": put(whoosh_pan(0.42, 350, 3200, e.get("dir", 1), 0.55), t - 0.2)
         elif tr == "zoom": put(whoosh_pan(0.5, 200, 1800, 0, 0.45), t - 0.3)
         elif tr == "wipe": put(whoosh_pan(0.38, 600, 5000, -1, 0.4), t - 0.15)
+        elif tr == "liquid": put(slosh(0.45), t - 0.1)
+        elif tr == "flip": put(flipsw(0.4), t - 0.1)
         elif tr == "dive": put(dive(0.5), t - 0.2)
         elif tr == "shift": put(whoosh_pan(0.3, 500, 3500, -1, 0.4), t - 0.12)
         elif tr == "vpush": put(whoosh_pan(0.4, 250, 2800, 1, 0.45), t - 0.2)
@@ -227,6 +276,8 @@ for e in spec["layers"]:
         elif tr == "page": put(pageflip(0.42), t - 0.1)
         elif tr == "iris": put(bloom(0.35), t - 0.3)
         elif tr == "stack": put(slide(0.4), t - 0.12)
+        elif tr == "scan": put(scanhum(0.36, 0.14), t)
+        elif tr == "shutter": put(shutter(0.45), t + 0.12)
         elif tr == "glitch": put(glitch(0.38), t - 0.12)
     elif ty == "sticker":
         if e.get("slam"): put(impact(0.75), t)
@@ -234,11 +285,40 @@ for e in spec["layers"]:
         if "يتشرّق" in e.get("text", ""): put(gulp(0.45), t + 0.05)
         if e.get("strike"): put(scratch(0.3, (k % 2) * 0.4 - 0.2), e["strike"])
     elif ty == "flash": pass
+    elif ty == "xfoot":
+        ta = e.get("ta", t)
+        if ta > 0.2: put(scanhum(1.3, 0.12), ta)
+        if e.get("tl", -1) > 0.3: put(zap(0.4), e["tl"])
+        if e.get("ts", -1) > 0.3: put(heartbeat(0.45), e["ts"]); put(heartbeat(0.35), e["ts"] + 0.75)
+        if e.get("tc", -1) > 0.3: put(crack(0.65), e["tc"]); put(impact(0.4), e["tc"])
+        if e.get("heal"): put(ping(0.25), ta + 1.25)
+    elif ty == "nosigns":
+        for i, it in enumerate(e["items"]): put(whoosh_pan(0.3, 400, 2400, 1, 0.2), it["t"] - 0.05); put(clank(0.42, 0.4 if i % 2 == 0 else -0.4), it["t"] + 0.33)
+    elif ty == "tiles":
+        for it in e["items"]:
+            if e["t0"] - 0.05 <= it["t"] < e["t1"]:
+                put(flipsw(0.3), it["t"]); put(alarm(0.16) if e.get("red") else click(0.2), it["t"] + 0.25)
+    elif ty == "segring":
+        c0 = e.get("c0", t); cd = e.get("cdur", 1.5)
+        put(clink(0.28, 0.3), t)
+        for q in np.linspace(c0, c0 + cd, 21)[1:]: put(softtick(0.06), q)
+        put(clink(0.3, -0.3), c0 + cd)
     elif ty == "mythfact":
         put(buzz(0.28), t); put(scratch(0.35), e["tf"] - 0.05); put(ding(0.28), e["tf"] + 0.25)
     elif ty == "sfx":
         if e["name"] == "ring": put(ring(e["d"], 0.08), t)
         if e["name"] == "water": put(water(e["d"], e.get("gain", 0.22)), t)
+    elif ty == "tank" and t > 0.3:
+        ks = e["keys"]
+        for (a0, p0), (a1, p1) in zip(ks, ks[1:]):
+            if p1 < p0 - 3: put(drain(0.35, max(0.35, a1 - a0)), a0)
+            if p1 < 30 <= p0:
+                for j in range(3): put(beep(1600, 0.07, 0.12), a1 + j * 0.16)
+            if p1 > p0 + 15: put(chime(0.22), a1)
+        for a0, a1 in e.get("drip", []):
+            for q in np.arange(a0, a1, 0.21): put(drip(0.16, -0.6), q)
+    elif ty == "notifs":
+        for it in e["items"]: put(ping(0.28), it["t"])
     elif ty == "ear":
         if e["mode"] in ("push", "drum"): put(squish(0.45, 0.9 if e["mode"] == "push" else 0.6), e["ta"])
         if e["mode"] == "drum": put(impact(0.55), e["tb"]); put(ring(0.9, 0.07), e["tb"] + 0.05)
@@ -317,6 +397,7 @@ for e in spec["layers"]:
         for q in np.arange(0, cd, 0.06): put(tick(), c0 + q)
         put(thud(0.45), c0 + cd)
     if ty == "endlogo": put(chime(0.3), t + 0.1)
+if spec.get("theme") == "xray": put(whistle(0.3), 0.02)
 if spec.get("theme") == "monitor":  # heart-monitor beeps only where the VO breathes: hook and the 5-minute section
     for e in spec["layers"]:
         if e["type"] in ("hook",) and e["t0"] >= 0:
