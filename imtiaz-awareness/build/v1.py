@@ -9,8 +9,8 @@ def M(t):
     sh = 0.0
     for c0, c1 in MAP["cuts"]:
         if t >= c1: sh += c1 - c0
-        elif t > c0: return round(c0 - sh, 3)
-    return round(t - sh, 3)
+        elif t > c0: return round((c0 - sh) * MAP.get("scale", 1), 3)
+    return round((t - sh) * MAP.get("scale", 1), 3)
 
 # ---- corrected words (spelling fixed from the script; whisper times kept)
 raw = json.load(open(ROOT / "vo/v1.words.json"))
