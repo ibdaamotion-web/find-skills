@@ -75,6 +75,82 @@ def chime(gain=0.35):
     x = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((1046.5, 1, 2.2), (1568, .55, 2.8), (2093, .3, 3.5), (523.25, .4, 1.8)))
     return gain * stereo(norm(reverb(x * env(L, 0.004, 3), 0.35, 1.6))[:L], 0)
 
+def beep(f=1000, d=0.11, gain=0.12, pan=0.0):
+    L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * f * t) * env(L, 0.003, d / 3)
+    return gain * stereo(norm(reverb(x, 0.2, 0.6))[:L + int(SR * 0.15)], pan)
+def dtmf(lo, hi, gain=0.22):
+    d = 0.16; L = int(SR * d); t = np.arange(L) / SR
+    x = (np.sin(2 * np.pi * lo * t) + np.sin(2 * np.pi * hi * t)) * np.minimum(1, np.minimum(t, d - t) / 0.006)
+    return gain * stereo(norm(x), 0)
+def glitch(gain=0.4):
+    d = 0.32; L = int(SR * d); x = np.zeros(L); i = 0
+    while i < L:
+        seg = int(SR * rng.uniform(0.012, 0.04)); f = rng.choice([180, 440, 900, 2200])
+        t = np.arange(seg) / SR; part = np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + biquad(rng.standard_normal(seg), f * 2, q=3) * 0.8
+        part = np.round(part * 6) / 6  # bitcrush
+        if rng.random() < 0.25: part *= 0
+        x[i:i + seg] = part[:L - i]; i += seg
+    x *= np.linspace(1, 0.3, L)
+    return gain * stereo(norm(x), np.sin(np.linspace(0, 9, L)) * 0.6)
+def buzz(gain=0.3):
+    d = 0.3; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sign(np.sin(2 * np.pi * 140 * t)) * 0.6 + np.sign(np.sin(2 * np.pi * 147 * t)) * 0.4
+    return gain * stereo(norm(biquad(x, 1200, kind="lp")) * env(L, 0.005, 0.12), 0)
+def ding(gain=0.25):
+    d = 0.9; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * 1318.5 * t) * np.exp(-t * 6) + 0.5 * np.sin(2 * np.pi * 1975.5 * t) * np.exp(-t * 8)
+    return gain * stereo(norm(reverb(x, 0.25, 0.8))[:L], 0)
+def scratch(gain=0.3, pan=0.0):
+    d = 0.22; L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 1500 + 3000 * t, q=2) * np.sin(np.pi * t) ** 0.7
+    return gain * stereo(norm(x), pan)
+def slide(gain=0.35, d=0.4):  # card sliding up: airy swish + paper friction + soft landing
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 400 + 2400 * t, q=0.9) * np.sin(np.pi * t) ** 1.2 + 0.5 * biquad(n(d), 3500, q=1.5) * np.sin(np.pi * t) ** 3
+    return gain * np.concatenate([stereo(norm(x), 0), thud(0.5)[:int(SR * 0.3)] * 0.6])
+def click(gain=0.25, pan=0.0, f=2600):
+    d = 0.06; L = int(SR * d)
+    x = biquad(n(d), f, q=6) * env(L, 0.0005, 0.012) + 0.6 * np.sin(2 * np.pi * f / 3 * np.arange(L) / SR) * env(L, 0.001, 0.02)
+    return gain * stereo(norm(x), pan)
+def blipdown(gain=0.12, f=900):
+    d = 0.07; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 - 2.5 * t)) / SR)) * env(L, 0.002, 0.03)
+    return gain * stereo(biquad(x, 3000, kind="lp"), 0)
+def marker(gain=0.25, d=0.45):
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 2600 + 600 * np.sin(t * 30), q=4) * (0.6 + 0.4 * np.sin(t * 60) ** 2) * np.sin(np.pi * t) ** 0.5
+    return gain * stereo(norm(x), 0.2)
+def pageflip(gain=0.4):
+    d = 0.45; L = int(SR * d); t = np.linspace(0, 1, L)
+    flut = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * (18 + 30 * t) * t * d))
+    x = biquad(n(d), 1800 + 2500 * np.sin(np.pi * t), q=0.8) * flut * np.sin(np.pi * t) ** 1.5
+    return gain * stereo(norm(reverb(x, 0.12, 0.5))[:L], np.linspace(0.6, -0.6, L))
+def bloom(gain=0.35, d=0.55):
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 200 * (10 ** t), q=1.4) * np.sin(np.pi * t) ** 2
+    x += 0.4 * np.sin(2 * np.pi * 523.25 * np.arange(L) / SR) * t ** 3 * np.exp(-(1 - t) * 0)
+    return gain * stereo(norm(reverb(x, 0.35, 1.2))[:L + int(SR * 0.4)], 0)
+def bell(gain=0.22, f=1568.0):
+    d = 1.0; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t * 5) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 9)
+    return gain * stereo(norm(reverb(x, 0.3, 1.0))[:L], 0.3)
+def alarm(gain=0.22):
+    d = 0.5; L = int(SR * d); t = np.arange(L) / SR
+    f = np.where(t < 0.25, 960, 720); x = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.minimum(1, np.minimum(t, d - t) / 0.01)
+    return gain * stereo(norm(biquad(x, 2500, kind="lp")), 0)
+def tone_glide(f0, f1, d, gain=0.1):
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * t) / SR) * np.sin(np.pi * t) ** 0.6
+    x += 0.3 * np.sin(2 * np.pi * np.cumsum(2 * (f0 + (f1 - f0) * t)) / SR) * np.sin(np.pi * t)
+    return gain * stereo(norm(x), -0.6)
+def shimmer(gain=0.25, d=0.9):
+    L = int(SR * d); t = np.arange(L) / SR; x = np.zeros(L)
+    for k in range(14):
+        i = int(rng.uniform(0, d * 0.6) * SR); f = rng.uniform(2500, 6000); m = L - i
+        x[i:] += np.sin(2 * np.pi * f * t[:m]) * np.exp(-t[:m] * 18) * rng.uniform(0.3, 1)
+    return gain * stereo(norm(reverb(x, 0.4, 0.9))[:L], 0)
+DT = {"1": (697, 1209), "2": (697, 1336), "3": (697, 1477)}
 vid = sys.argv[1]
 spec = json.load(open(ROOT / f"html/{vid}.json"))
 out = np.zeros((int(SR * (spec["dur"] + 2)), 2))
@@ -85,16 +161,68 @@ def put(s, t):
 k = 0
 for e in spec["layers"]:
     ty, t = e["type"], e.get("t0", 0)
-    if t < 0.3 and ty != "bg": continue
+    if t < 0.3 and ty not in ("bg", "heat"): continue
     if ty == "bg" and t > 0.01:
         tr = e.get("tr")
         if tr == "whip": put(whoosh_pan(0.42, 350, 3200, e.get("dir", 1), 0.55), t - 0.2)
         elif tr == "zoom": put(whoosh_pan(0.5, 200, 1800, 0, 0.45), t - 0.3)
         elif tr == "wipe": put(whoosh_pan(0.38, 600, 5000, -1, 0.4), t - 0.15)
+        elif tr == "split": put(whoosh_pan(0.4, 500, 4200, 0, 0.45), t - 0.18)
+        elif tr == "blinds":
+            for i in range(8): put(click(0.2, -0.7 + 0.2 * i, 1500 + 150 * i), t + i * 0.035)
+            put(whoosh_pan(0.35, 300, 2500, -1, 0.3), t - 0.1)
+        elif tr == "page": put(pageflip(0.42), t - 0.1)
+        elif tr == "iris": put(bloom(0.35), t - 0.3)
+        elif tr == "stack": put(slide(0.4), t - 0.12)
+        elif tr == "glitch": put(glitch(0.38), t - 0.12)
     elif ty == "sticker":
         if e.get("slam"): put(impact(0.75), t)
         else: put(pop(0.22, 0.3 if k % 2 else -0.3, 1 + 0.08 * (k % 3)), t); k += 1
+        if e.get("strike"): put(scratch(0.3, (k % 2) * 0.4 - 0.2), e["strike"])
     elif ty == "flash": pass
+    elif ty == "mythfact":
+        put(buzz(0.28), t); put(scratch(0.35), e["tf"] - 0.05); put(ding(0.28), e["tf"] + 0.25)
+    elif ty == "flags":
+        for it in e["items"]: put(alarm(0.2), it["t"]); put(thud(0.35), it["t"] + 0.25)
+    elif ty == "thermo":
+        ks = e["keys"]
+        for (a0, p0), (a1, p1) in zip(ks, ks[1:]):
+            if abs(p1 - p0) > 0.2: put(tone_glide(300 + (p0 - 36) * 120, 300 + (p1 - 36) * 120, a1 - a0, 0.09), a0)
+    elif ty == "heat":
+        for (a0, p0), (a1, p1) in zip(e["keys"], e["keys"][1:]):
+            if p1 < 0 <= p0: put(shimmer(0.3), a0)
+    elif ty == "element": put(impact(0.7), t); put(thud(0.4), t + 0.3)
+    elif ty == "months":
+        c0, cd = e.get("c0", t), e.get("cdur", 0.8); put(slide(0.22, 0.3), t)
+        for q in np.arange(0, cd, cd / (e["upto"])): put(click(0.18, 0, 1800), c0 + q)
+    elif ty == "dots":
+        for i, it in enumerate(e["items"]):
+            if it["t"] > 0.6: put(bell(0.2, [1046.5, 1174.7, 1318.5, 1568.0][i]), it["t"] + 0.05)
+    elif ty == "health":
+        ks = e["keys"]
+        for (a0, p0), (a1, p1) in zip(ks, ks[1:]):
+            for j in range(int(p0 // 10), int(p1 // 10), -1):
+                put(blipdown(0.14, 500 + 60 * j), a0 + (a1 - a0) * (p0 - j * 10) / max(p0 - p1, 1))
+        if ks[-1][1] == 0: put(impact(0.6), ks[-1][0])
+    elif ty == "boxes":
+        for i, it in enumerate(e["items"]): put(thud(0.45, -0.4 + 0.27 * i), it["t"] + 0.3)
+        if e.get("tb"):
+            for i in range(len(e["items"])): put(pop(0.25, -0.4 + 0.27 * i, 1.3), e["tb"] + i * 0.12)
+            put(buzz(0.18), e["tb"])
+    elif ty == "meter":
+        c0, cd = e.get("c0", t), e.get("cdur", 1.0); put(riser(cd, 0.25), c0); put(thud(0.5), c0 + cd)
+    elif ty == "pills":
+        for i, it in enumerate(e["items"]): put(click(0.3, -0.5 + 0.14 * i, 2200 + 120 * i), it["t"] + 0.22)
+        put(impact(0.45), e["tsum"])
+    elif ty == "label":
+        put(slide(0.25, 0.3), t)
+        if e.get("th"): put(marker(0.22), e["th"])
+    elif ty == "steps":
+        for i, it in enumerate(e["items"]): put(beep(880 * (1.12 ** i), 0.14, 0.2), it["t"])
+    elif ty == "dial":
+        for it in e["items"]: put(dtmf(*DT[it["d"]]), it["t"])
+    elif ty == "donut":
+        c0, cd = e.get("c0", t), e.get("cdur", 1.2); put(riser(cd, 0.25), c0); put(ding(0.3), c0 + cd)
     elif ty == "stamp": put(thud(0.5, (e.get("x", 540) - 540) / 700), t + 0.16)
     elif ty in ("card", "endlogo", "share"): put(pop(0.25), t)
     elif ty in ("list", "chips"):
@@ -106,8 +234,12 @@ for e in spec["layers"]:
         for q in np.arange(0, cd, 0.06): put(tick(), c0 + q)
         put(thud(0.45), c0 + cd)
     if ty == "endlogo": put(chime(0.3), t + 0.1)
-for e in spec["layers"]:
-    if e["type"] == "sticker" and e.get("slam"): pass
+if spec.get("theme") == "monitor":  # heart-monitor beeps only where the VO breathes: hook and the 5-minute section
+    for e in spec["layers"]:
+        if e["type"] in ("hook",) and e["t0"] >= 0:
+            for q in np.arange(e["t0"] + 0.1, e["t1"], 0.82): put(beep(1000, 0.09, 0.07), q)
+        if e["type"] == "timer":
+            for q in np.arange(e["t0"], e["t1"], 0.5): put(beep(1000, 0.08, 0.06), q)
 out = np.tanh(out * 1.1) * 0.9
 with wave.open(str(ROOT / f"html/{vid}-sfx.wav"), "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
