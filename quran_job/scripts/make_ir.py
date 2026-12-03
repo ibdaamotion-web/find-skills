@@ -1,6 +1,6 @@
 # Synthetic stereo impulse response of a large stone mosque hall (RT60 ~3.2s)
 import numpy as np, wave, sys
-sr=48000; rt=3.2; n=int(sr*rt*1.1); rng=np.random.default_rng(7)
+sr=48000; rt=float(sys.argv[2]) if len(sys.argv)>2 else 3.2; n=int(sr*rt*1.1); rng=np.random.default_rng(7)
 t=np.arange(n)/sr; env=np.exp(-6.91*t/rt)
 out=[]
 for ch in range(2):
