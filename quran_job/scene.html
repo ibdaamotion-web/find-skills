@@ -38,6 +38,35 @@ const PALMS=[{x:760,y:1385,h:150,s:1},{x:905,y:1395,h:120,s:-1},{x:150,y:1470,h:
 // dawn/hope curve: night (grief) -> first light at "patience" -> deepest grief v84-86 -> dawn at v87 "روح الله"
 function dawn(t){return clamp(0.12+0.18*smooth(79,104,t)-0.12*smooth(110,125,t)+0.85*smooth(160,182,t));}
 
+// ===== Image background =====
+const BG=new Image();BG.src='bg.png';const FACE=new Image();FACE.src='face.png';
+const SUN=[838,1418],LAMP=[259,1527];
+function imageScene(t){
+  const k=1+0.07*smooth(0,186,t);                 // slow push-in toward the horizon
+  x.save();x.translate(SUN[0],1300);x.scale(k,k);x.translate(-SUN[0],-1300);x.drawImage(BG,0,0,W,H);
+  // lamp flicker (the grieving father's house)
+  const fl=.75+.25*Math.sin(t*7.3)*Math.sin(t*3.1);
+  x.save();x.globalCompositeOperation='lighter';
+  const lg=x.createRadialGradient(LAMP[0],LAMP[1],2,LAMP[0],LAMP[1],120);lg.addColorStop(0,`rgba(255,170,70,${.35*fl})`);lg.addColorStop(1,'rgba(255,150,60,0)');
+  x.fillStyle=lg;x.fillRect(LAMP[0]-130,LAMP[1]-130,260,260);
+  // dawn: sun glow grows, rays at verse 87
+  const d=dawn(t);
+  const sg=x.createRadialGradient(SUN[0],SUN[1],5,SUN[0],SUN[1],700);sg.addColorStop(0,`rgba(255,190,100,${.08+.35*d})`);sg.addColorStop(1,'rgba(255,150,80,0)');
+  x.fillStyle=sg;x.fillRect(0,0,W,H);
+  const rays=smooth(162,180,t);
+  if(rays>0)for(let i=0;i<13;i++){const ang=-Math.PI/2+(i-6)*0.16+Math.sin(t*.15+i)*.02,len=1500;
+    const g2=x.createLinearGradient(SUN[0],SUN[1],SUN[0]+Math.cos(ang)*len,SUN[1]+Math.sin(ang)*len);
+    g2.addColorStop(0,`rgba(255,215,150,${.07*rays})`);g2.addColorStop(1,'rgba(255,215,150,0)');
+    x.fillStyle=g2;x.beginPath();x.moveTo(SUN[0],SUN[1]);
+    x.lineTo(SUN[0]+Math.cos(ang-.03)*len,SUN[1]+Math.sin(ang-.03)*len);x.lineTo(SUN[0]+Math.cos(ang+.03)*len,SUN[1]+Math.sin(ang+.03)*len);x.fill();}
+  x.restore();x.restore();
+  // twinkling stars overlay in the upper sky (fade with dawn)
+  for(const st of STARS){const a=(1-d)*.6*Math.max(0,Math.sin(t*st.s+st.p))*(1-st.y/1100);if(a<=0.02)continue;
+    x.fillStyle=`rgba(255,246,220,${a})`;x.beginPath();x.arc(st.x,st.y*.9,st.r*.8,0,7);x.fill();}
+  // grief: darker, cooler during v84-86
+  const g=.28*smooth(110,124,t)*(1-smooth(158,170,t))+.1*(1-smooth(0,3,t));
+  x.fillStyle=`rgba(4,6,20,${g})`;x.fillRect(0,0,W,H);
+}
 // ===== Background =====
 function sky(t){
   const d=dawn(t);
@@ -113,9 +142,10 @@ function ground(t){
 function atmosphere(t){
   // mist heavier in grief (v84-86)
   const m=.25+.35*smooth(110,125,t)-.3*smooth(160,178,t);
-  const mg=x.createLinearGradient(0,1250,0,1560);mg.addColorStop(0,'rgba(190,180,210,0)');mg.addColorStop(.5,`rgba(190,180,210,${.18*m})`);mg.addColorStop(1,'rgba(190,180,210,0)');
+  const mg=x.createLinearGradient(0,1250,0,1560);if(window.USE_IMG)return dustVig(t);mg.addColorStop(0,'rgba(190,180,210,0)');mg.addColorStop(.5,`rgba(190,180,210,${.18*m})`);mg.addColorStop(1,'rgba(190,180,210,0)');
   x.fillStyle=mg;x.fillRect(0,1250,W,310);
-  const d=dawn(t);
+  dustVig(t);}
+function dustVig(t){const d=dawn(t);
   for(const p of DUST){const y=(p.y-t*p.v*20)%H,yy=y<0?y+H:y,xx=p.x+Math.sin(t*.4+p.p)*18;
     x.fillStyle=`rgba(255,${200+40*d},${150+40*d},${.25+.25*Math.sin(t+p.p)})`;x.beginPath();x.arc(xx,yy,p.r,0,7);x.fill();}
   const v=x.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.5,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.62)');
@@ -146,21 +176,28 @@ function header(t){
   x.restore();
 }
 function reciter(t){
-  const a=smooth(.3,1.5,t);const y0=1550,pw=760,ph=150,px=(W-pw)/2;
+  const a=smooth(.3,1.5,t);const y0=1600,pw=860,ph=170,px=(W-pw)/2,R=66,cx=px+pw-ph/2,cy=y0+ph/2;
   x.save();x.direction='rtl';x.textAlign='center';
-  x.fillStyle=`rgba(8,10,24,${.55*a})`;roundRect(px,y0,pw,ph,75);x.fill();
-  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,68);x.stroke();
-  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',W/2,y0+50);
-  const m0=x.measureText('بصوت القارئ');box('label',W/2-m0.width/2,y0+50-m0.actualBoundingBoxAscent,W/2+m0.width/2,y0+50+m0.actualBoundingBoxDescent);
-  x.font='54px AmiriB';x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
-  x.fillText('الشيخ يوسف بن محمد توفيق',W/2,y0+112);
-  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',W/2-m.width/2,y0+112-m.actualBoundingBoxAscent,W/2+m.width/2,y0+112+m.actualBoundingBoxDescent);
+  x.fillStyle=`rgba(8,10,24,${.6*a})`;roundRect(px,y0,pw,ph,85);x.fill();
+  x.strokeStyle=`rgba(226,190,120,${.8*a})`;x.lineWidth=2;roundRect(px+7,y0+7,pw-14,ph-14,78);x.stroke();
+  // portrait medallion (real photo, untouched)
+  x.save();x.globalAlpha=a;x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(FACE,cx-R,cy-R,2*R,2*R);x.restore();
+  x.strokeStyle=`rgba(236,200,130,${a})`;x.lineWidth=4;x.beginPath();x.arc(cx,cy,R+3,0,7);x.stroke();
+  x.strokeStyle=`rgba(236,200,130,${.45*a})`;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R+11,0,7);x.stroke();
+  box('portrait',cx-R-11,cy-R-11,cx+R+11,cy+R+11);
+  const tx=(px+28+cx-R-24)/2, maxW=cx-R-24-(px+28);
+  x.font='30px AmiriB';x.fillStyle=`rgba(226,190,120,${a})`;x.fillText('بصوت القارئ',tx,y0+58);
+  const m0=x.measureText('بصوت القارئ');box('label',tx-m0.width/2,y0+58-m0.actualBoundingBoxAscent,tx+m0.width/2,y0+58+m0.actualBoundingBoxDescent);
+  let fs=54;x.font=fs+'px AmiriB';while(x.measureText('الشيخ يوسف بن محمد توفيق').width>maxW&&fs>36){fs-=2;x.font=fs+'px AmiriB';}
+  x.fillStyle=`rgba(250,242,225,${a})`;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
+  x.fillText('الشيخ يوسف بن محمد توفيق',tx,y0+128);
+  const m=x.measureText('الشيخ يوسف بن محمد توفيق');box('reciter',tx-m.width/2,y0+128-m.actualBoundingBoxAscent,tx+m.width/2,y0+128+m.actualBoundingBoxDescent);
   x.restore();
 }
 function wrap(txt,maxW){const w=txt.split(' ');const lines=[];let cur='';
   for(const word of w){const tst=cur?cur+' '+word:word;if(x.measureText(tst).width>maxW&&cur){lines.push(cur);cur=word;}else cur=tst;}
   if(cur)lines.push(cur);return lines;}
-const CAP={top:560,bottom:1250,maxW:900};   // caption zone between header (ends 430) and scene/reciter
+const CAP={top:500,bottom:1110,maxW:900};   // caption zone between header (ends 430) and scene/reciter
 function caption(t){
   const ch=CHUNKS.find(k=>t>=k.s-.35&&t<k.e+.25);if(!ch)return;
   const fin=smooth(ch.s-.35,ch.s+.35,t),fout=1-smooth(ch.e-.25,ch.e+.25,t),a=Math.min(fin,fout);
@@ -170,7 +207,7 @@ function caption(t){
   const blockH=lines.length*lh,cy=(CAP.top+CAP.bottom)/2,y0=cy-blockH/2+(1-fin)*14;
   // soft backing for legibility
   const bg=x.createRadialGradient(W/2,cy,40,W/2,cy,560);bg.addColorStop(0,`rgba(4,6,18,${.5*a})`);bg.addColorStop(1,'rgba(4,6,18,0)');
-  x.fillStyle=bg;x.fillRect(0,CAP.top-80,W,CAP.bottom-CAP.top+160);
+  x.fillStyle=bg;x.fillRect(0,cy-560,W,1120);
   lines.forEach((ln,i)=>{const by=y0+lh*i+lh*.68;
     x.shadowColor=`rgba(255,205,130,${.45*a})`;x.shadowBlur=18;x.fillStyle=`rgba(252,244,222,${a})`;x.fillText(ln,W/2,by);
     const m=x.measureText(ln);box('cap'+i,W/2-m.width/2,by-m.actualBoundingBoxAscent,W/2+m.width/2,by+m.actualBoundingBoxDescent);});
@@ -179,10 +216,11 @@ function caption(t){
 function roundRect(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
 function grain(){const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*9;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}x.putImageData(id,0,0);}
 window.renderAt=function(t,withGrain=true){
-  BOXES.length=0;sky(t);ground(t);atmosphere(t);header(t);caption(t);reciter(t);if(withGrain)grain();
+  BOXES.length=0;if(window.USE_IMG)imageScene(t);else{sky(t);ground(t);}atmosphere(t);header(t);caption(t);reciter(t);if(withGrain)grain();
   return BOXES.map(b=>({...b}));
 };
 window.setAyat=a=>{AYAT=a;buildChunks();return CHUNKS.length;};
-window.ready=Promise.all([...document.fonts].map(f=>f.load())).then(()=>document.fonts.ready);
+window.USE_IMG=true;
+window.ready=Promise.all([BG.decode(),FACE.decode()]).then(()=>Promise.all([...document.fonts].map(f=>f.load())).then(()=>document.fonts.ready));
 ['48px QuranF','48px AmiriB','48px Ruqaa'].forEach(f=>document.fonts.load(f,'بسم'));
 </script></body></html>
