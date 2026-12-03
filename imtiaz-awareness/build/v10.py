@@ -45,7 +45,7 @@ a(type="sticker", text="قلّل الحركة", color="n", size=72, t0=20.62, t1
 a(type="bg", src="@xray", t0=22.52, tr="scan", gx=60, zoom=[1.0, 1.08])
 a(type="sticker", text="تلج ملفوف في فوطة", color="n", size=70, t0=22.52, t1=27.75, x=540, y=360, rot=-2)
 a(type="segring", unit="دقيقة", x=540, y=900, t0=23.6, c0=23.8, cdur=1.2, t1=27.75, sub="كل ساعتين أو تلاتة")
-a(type="sticker", text="مش على الجلد!", color="r", size=74, t0=26.24, t1=27.75, x=540, y=1420, rot=2, slam=True); S.shake(26.58, 10)
+a(type="sticker", text="مش على الجلد!", color="r", size=74, t0=26.24, t1=27.75, x=540, y=1290, rot=2, slam=True); S.shake(26.58, 10)
 # compression + elevate
 a(type="bg", src="@xray", t0=27.86, tr="shutter", gx=40, zoom=[1.0, 1.06])
 a(type="tiles", x=540, y=900, t0=27.86, t1=32.4, items=[{"text": "راحة", "t": 27.0}, {"text": "تلج", "t": 27.0}, {"text": "رباط ضاغط", "t": 27.86}, {"text": "ارفع رجلك", "t": 30.4}])
@@ -61,7 +61,7 @@ a(type="source", text="NHS · nidirect", t0=35.3, t1=40.5)
 a(type="bg", src="@xray", t0=40.62, tr="shutter", gx=50, zoom=[1.0, 1.06])
 a(**FT, t0=40.62, t1=43.95, ta=40.62, tc=41.56)
 a(type="sticker", text="ممكن تكون كسر", color="r", size=84, t0=41.56, t1=43.95, x=540, y=440, rot=-2, slam=True); S.shake(41.56, 20)
-a(type="sticker", text="دكتور + أشعة", color="n", size=76, t0=42.72, t1=43.95, x=540, y=1560, rot=2)
+a(type="sticker", text="دكتور + أشعة", color="n", size=70, t0=42.72, t1=43.95, x=540, y=585, rot=2)
 # heals right
 a(type="bg", src="@xray", t0=44.04, tr="scan", gx=50, zoom=[1.0, 1.06])
 a(**FT, t0=44.04, t1=47.35, ta=44.04, heal=True)
