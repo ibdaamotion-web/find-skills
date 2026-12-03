@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;src:url(Amiri-Bold.ttf);font-weight:700}
+*{margin:0;padding:0}
+html,body{width:1080px;height:1080px}
+body{background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.solid{--bg:radial-gradient(circle at 50% 46%,#1c1912 0%,#0A0A0D 58%)}
+body.clear{--bg:transparent}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center}
+.ring{position:absolute;width:760px;height:760px;border-radius:50%;border:2px solid rgba(232,196,106,.22);top:50%;left:50%;transform:translate(-50%,-52%)}
+.ring:after{content:"";position:absolute;inset:22px;border-radius:50%;border:1px solid rgba(232,196,106,.10)}
+body.clear .ring{display:none}
+.word{position:relative;font:700 300px/1.25 Amiri;direction:rtl;white-space:nowrap}
+.word span{display:block}
+.depth{position:absolute;inset:0;color:#5a4317;
+ text-shadow:0 2px 0 #7a5c20,0 4px 0 #6d521c,0 6px 0 #604718,0 8px 0 #533d14,0 10px 0 #463310,0 12px 0 #3a2a0d,
+ 0 22px 30px rgba(0,0,0,.85),0 0 60px rgba(232,196,106,.18)}
+.face{position:relative;color:transparent;
+ background:linear-gradient(180deg,#FFF8E1 0%,#FFEFC2 22%,#E8C46A 48%,#B8892F 66%,#F2D58A 82%,#C99A3E 100%);
+ -webkit-background-clip:text;background-clip:text}
+.shine{position:absolute;inset:0;color:transparent;
+ background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);
+ -webkit-background-clip:text;background-clip:text;mix-blend-mode:screen}
+</style></head><body class="MODE"><div class="ring"></div><div class="stage"><div class="word" id="w">
+<span class="depth">افهمها</span><span class="face">افهمها</span><span class="shine">افهمها</span></div></div></body></html>
