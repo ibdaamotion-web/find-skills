@@ -8,12 +8,13 @@
 @font-face{font-family:Cairo;font-weight:700;src:url(FONTDIR/cairo-latin-700-normal.woff2);unicode-range:U+0000-00FF}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#0f1130}
-body{font-family:Cairo,sans-serif;direction:rtl;color:#fff}
+body{font-family:Cairo,sans-serif;direction:ltr;color:#fff}
+#stage{direction:rtl}
 #cam{position:absolute;inset:-40px;overflow:hidden}
 #stage{position:absolute;left:40px;top:40px;width:1080px;height:1920px}
 #hud{position:absolute;inset:0;pointer-events:none}
 .L{position:absolute;will-change:transform,opacity}
-.bg{left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#0f1130}
+.bg{left:-12px;top:-12px;width:1104px;height:1944px;overflow:hidden;background:#0f1130}
 .bg img{position:absolute;left:-20px;top:-36px;width:1120px;height:1992px;object-fit:cover;transform-origin:50% 45%}
 .bg .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,14,40,.72) 0%,rgba(12,14,40,.15) 24%,rgba(12,14,40,0) 50%,rgba(12,14,40,.35) 66%,rgba(12,14,40,.88) 100%)}
 .bg .tint{position:absolute;inset:0;background:#0f1130;opacity:0}

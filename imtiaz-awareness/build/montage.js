@@ -30,11 +30,11 @@ return bad;})()`;
    await pg.screenshot({path:`${ROOT}/frames/${vid}-${s}.png`});}
   console.log(Object.keys(rep).length?JSON.stringify(rep,null,1):'NO TEXT COLLISIONS');
  } else {
-  fs.mkdirSync(`${ROOT}/out`,{recursive:true});const fps=30,N=Math.round(spec.dur*fps);
+  fs.mkdirSync(`${ROOT}/out`,{recursive:true});const fps=30,N=Math.round(spec.dur*fps),F0=Math.round((+arg||0)*fps),OUT=arg?`${ROOT}/out/${vid}-tail.mp4`:`${ROOT}/out/${vid}-silent.mp4`;
   const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',''+fps,'-c:v','mjpeg','-i','-',
-   '-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',`${ROOT}/out/${vid}-silent.mp4`],{stdio:['pipe','inherit','inherit']});
+   '-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',OUT],{stdio:['pipe','inherit','inherit']});
   const rep={};
-  for(let f=0;f<N;f++){const t=f/fps;await pg.evaluate(t=>render(t),t);
+  for(let f=F0;f<N;f++){const t=f/fps;await pg.evaluate(t=>render(t),t);
    if(f%15===0){const bad=await pg.evaluate(CHECK);if(bad.length)rep[t.toFixed(2)]=bad;}
    const buf=await pg.screenshot({type:'jpeg',quality:92});
    if(!ff.stdin.write(buf))await new Promise(r=>ff.stdin.once('drain',r));

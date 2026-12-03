@@ -69,6 +69,6 @@ a(type="sticker", text="الفرق ممكن يكون حنفية", color="n", siz
 # end
 a(type="bg", src="7-07b", t0=53.96, tr="vpush", zoom=[1.04, 1.12], dark=0.4, blur=5)
 a(type="endlogo", t0=54.0, t1=END, x=540, y=620)
-a(type="title", html="معمل امتياز… بيهتم بيكي وبصحة بيتك", size=56, t0=55.22, t1=END, x=540, y=930)
+a(type="title", html="معمل امتياز…<br>بيهتم بيكي وبصحة بيتك", size=60, t0=55.22, t1=END, x=540, y=930)
 a(type="share", text="شاركه مع كل اللي بيطبخ", t0=57.88, t1=END, x=540, y=1110)
 S.save()
