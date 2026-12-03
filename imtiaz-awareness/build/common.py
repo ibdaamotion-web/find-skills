@@ -42,10 +42,12 @@ class Spec:
         out[-1]["end"] = self.T(self.raw[-1]["e"]) + 0.4
         self.caps = out; return out
     def add(self, **k):
-        for key in ("t0", "c0", "tf", "strike", "tb", "tsum", "th"):
+        for key in ("t0", "c0", "tf", "strike", "tb", "tsum", "th", "tr_", "tbig", "ta"):
             if k.get(key) is not None: k[key] = self.T(k[key])
         if k.get("t1") is not None and k["t1"] < self.END: k["t1"] = round(self.T(k["t1"]) - 0.18, 3)
         for it in k.get("items", []): it["t"] = self.T(it["t"])
+        if "origins" in k: k["origins"] = [[o[0], o[1], self.T(o[2])] + o[3:] for o in k["origins"]]
+        if "fast" in k: k["fast"] = [self.T(x) for x in k["fast"]]
         if "keys" in k: k["keys"] = [[self.T(a), b] for a, b in k["keys"]]
         if "words" in k: k["words"] = [w if w == "/" else [w[0], self.T(w[1])] + w[2:] for w in k["words"]]
         if "from_" in k: k["from"] = k.pop("from_")

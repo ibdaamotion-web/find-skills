@@ -150,6 +150,54 @@ def shimmer(gain=0.25, d=0.9):
         i = int(rng.uniform(0, d * 0.6) * SR); f = rng.uniform(2500, 6000); m = L - i
         x[i:] += np.sin(2 * np.pi * f * t[:m]) * np.exp(-t[:m] * 18) * rng.uniform(0.3, 1)
     return gain * stereo(norm(reverb(x, 0.4, 0.9))[:L], 0)
+def heartbeat(gain=0.6):
+    d = 0.7; L = int(SR * d); t = np.arange(L) / SR; x = np.zeros(L)
+    for off, a in ((0, 1.0), (0.2, 0.7)):
+        i = int(off * SR); tt = t[:L - i]
+        x[i:] += a * np.sin(2 * np.pi * np.cumsum(55 + 40 * np.exp(-tt * 25)) / SR) * env(L - i, 0.004, 0.09)
+    return gain * stereo(norm(biquad(x, 400, kind="lp")), 0)
+def softtick(gain=0.05):
+    d = 0.04; L = int(SR * d)
+    return gain * stereo(norm(biquad(n(d), 4200, q=6) * env(L, 0.0004, 0.006)), 0.5)
+def gulp(gain=0.4):
+    d = 0.35; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * np.cumsum(260 - 400 * t) / SR) * env(L, 0.01, 0.08) + 0.4 * biquad(n(d), 500, q=3) * env(L, 0.005, 0.05)
+    return gain * stereo(norm(biquad(x, 900, kind="lp")), 0)
+def zap(gain=0.4):
+    d = 0.35; L = int(SR * d); t = np.arange(L) / SR
+    x = np.sign(np.sin(2 * np.pi * 50 * t)) * (np.sin(2 * np.pi * 7 * t * 60) > 0) * 0.5 + biquad(n(d), 3000, q=2) * 0.6
+    gate = np.repeat([1, 0, 1, 1, 0, 1, 0, 0, 1], L // 9 + 1)[:L]
+    return gain * stereo(norm(x * gate * env(L, 0.002, 0.2)), 0)
+def hum(d, gain=0.05):
+    L = int(SR * d); t = np.arange(L) / SR
+    x = np.sin(2 * np.pi * 100 * t) + 0.5 * np.sin(2 * np.pi * 200 * t) + 0.2 * biquad(n(d), 6000, q=4)
+    return gain * stereo(norm(x) * np.minimum(1, np.minimum(t, d - t) / 0.2), 0)
+def fizz(gain=0.18, d=1.4, pan=0.0):
+    L = int(SR * d); t = np.arange(L) / SR; x = np.zeros(L)
+    for k in range(60):
+        i = int(rng.uniform(0, d * 0.8) * SR); m = min(L - i, int(SR * 0.03)); f = rng.uniform(3000, 8000)
+        x[i:i + m] += np.sin(2 * np.pi * f * t[:m]) * np.exp(-t[:m] * 200) * rng.uniform(0.3, 1)
+    return gain * stereo(norm(x), pan)
+def water(d, gain=0.25):
+    L = int(SR * d); t = np.arange(L) / SR
+    x = biquad(n(d), 1800, q=0.5) * (0.7 + 0.3 * np.abs(biquad(n(d), 30, q=1)) * 6)
+    return gain * stereo(norm(x) * np.minimum(1, np.minimum(t, d - t) / 0.15), 0.2)
+def sizzle(d, gain=0.2):
+    L = int(SR * d); t = np.arange(L) / SR
+    crack = (rng.random(L) > 0.9985) * rng.uniform(0.5, 1, L)
+    x = biquad(n(d), 5000, q=0.6) * 0.4 + biquad(crack, 2500, q=1.5) * 4
+    return gain * stereo(norm(x) * np.minimum(1, np.minimum(t, d - t) / 0.2), -0.2)
+def squish(gain=0.4, d=0.5):
+    L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 300 + 500 * t, q=3) * np.sin(np.pi * t) ** 0.8 + 0.6 * np.sin(2 * np.pi * np.cumsum(120 - 60 * t) / SR) * np.sin(np.pi * t)
+    return gain * stereo(norm(biquad(x, 1200, kind="lp")), 0)
+def ring(d=0.7, gain=0.08):
+    L = int(SR * d); t = np.arange(L) / SR
+    return gain * stereo(np.sin(2 * np.pi * 6000 * t) * np.minimum(1, t / 0.05) * np.exp(-t * 2.5), 0.4)
+def dive(gain=0.5):
+    d = 0.7; L = int(SR * d); t = np.linspace(0, 1, L)
+    x = biquad(n(d), 1500 * (0.08 ** t), q=1.2) * np.sin(np.pi * t) ** 1.2 + 0.5 * np.sin(2 * np.pi * np.cumsum(90 - 50 * t) / SR) * t
+    return gain * stereo(norm(reverb(x, 0.3, 0.9))[:L + int(SR * 0.3)], 0)
 DT = {"1": (697, 1209), "2": (697, 1336), "3": (697, 1477)}
 vid = sys.argv[1]
 spec = json.load(open(ROOT / f"html/{vid}.json"))
@@ -161,12 +209,17 @@ def put(s, t):
 k = 0
 for e in spec["layers"]:
     ty, t = e["type"], e.get("t0", 0)
-    if t < 0.3 and ty not in ("bg", "heat"): continue
+    if t < 0.3 and ty not in ("bg", "heat", "sfx"): continue
     if ty == "bg" and t > 0.01:
         tr = e.get("tr")
         if tr == "whip": put(whoosh_pan(0.42, 350, 3200, e.get("dir", 1), 0.55), t - 0.2)
         elif tr == "zoom": put(whoosh_pan(0.5, 200, 1800, 0, 0.45), t - 0.3)
         elif tr == "wipe": put(whoosh_pan(0.38, 600, 5000, -1, 0.4), t - 0.15)
+        elif tr == "dive": put(dive(0.5), t - 0.2)
+        elif tr == "shift": put(whoosh_pan(0.3, 500, 3500, -1, 0.4), t - 0.12)
+        elif tr == "vpush": put(whoosh_pan(0.4, 250, 2800, 1, 0.45), t - 0.2)
+        elif tr == "pulse": put(heartbeat(0.55), t - 0.05); put(whoosh_pan(0.35, 150, 900, 0, 0.25), t - 0.25)
+        elif tr == "push": put(whoosh_pan(0.42, 300, 2600, -1, 0.5), t - 0.2)
         elif tr == "split": put(whoosh_pan(0.4, 500, 4200, 0, 0.45), t - 0.18)
         elif tr == "blinds":
             for i in range(8): put(click(0.2, -0.7 + 0.2 * i, 1500 + 150 * i), t + i * 0.035)
@@ -178,10 +231,40 @@ for e in spec["layers"]:
     elif ty == "sticker":
         if e.get("slam"): put(impact(0.75), t)
         else: put(pop(0.22, 0.3 if k % 2 else -0.3, 1 + 0.08 * (k % 3)), t); k += 1
+        if "يتشرّق" in e.get("text", ""): put(gulp(0.45), t + 0.05)
         if e.get("strike"): put(scratch(0.3, (k % 2) * 0.4 - 0.2), e["strike"])
     elif ty == "flash": pass
     elif ty == "mythfact":
         put(buzz(0.28), t); put(scratch(0.35), e["tf"] - 0.05); put(ding(0.28), e["tf"] + 0.25)
+    elif ty == "sfx":
+        if e["name"] == "ring": put(ring(e["d"], 0.08), t)
+        if e["name"] == "water": put(water(e["d"], e.get("gain", 0.22)), t)
+    elif ty == "ear":
+        if e["mode"] in ("push", "drum"): put(squish(0.45, 0.9 if e["mode"] == "push" else 0.6), e["ta"])
+        if e["mode"] == "drum": put(impact(0.55), e["tb"]); put(ring(0.9, 0.07), e["tb"] + 0.05)
+        if e["mode"] == "self":
+            for q in np.arange(t + 0.3, e["t1"], 0.45): put(click(0.08, 0.3, 900), q)
+        if e["mode"] == "ruler": put(ding(0.22), e["ta"] + 0.2)
+    elif ty == "flick": put(zap(0.45), t)
+    elif ty == "uvt" and t > 0.3: put(hum(e["t1"] - t, 0.05), t)
+    elif ty == "germs":
+        for o in e["origins"]:
+            if o[2] > 0.3: put(fizz(0.2, 1.4, (o[0] - 540) / 600), o[2])
+    elif ty == "sinks":
+        for i, it in enumerate(e["items"]): put(beep(1200, 0.1, 0.16, -0.5 + 0.2 * i), it["t"])
+        put(impact(0.5), e["tbig"])
+    elif ty == "gauge":
+        c0, cd = e.get("c0", t), e.get("cdur", 1.2); put(sizzle(e["t1"] - t, 0.2), t); put(riser(cd, 0.2), c0); put(ding(0.3), c0 + cd)
+    elif ty == "kword": put(heartbeat(0.7), t); put(impact(0.35), t)
+    elif ty == "ncount":
+        q = t; f0, f1 = e.get("fast", [1e9, 1e9])
+        while q < e["t1"]:
+            put(softtick(0.07 if f0 <= q < f1 else 0.045), q); q += 0.25 if f0 <= q < f1 else 1.0
+    elif ty == "phone":
+        for it in e["items"]: put(dtmf(*DT[it["d"]]), it["t"])
+    elif ty == "people":
+        for i in range(e["n"]): put(pop(0.22, -0.5 + 0.33 * i, 1 + 0.1 * i), t + i * 0.12)
+        put(alarm(0.18), e["tr_"]); put(thud(0.4), e["tr_"])
     elif ty == "flags":
         for it in e["items"]: put(alarm(0.2), it["t"]); put(thud(0.35), it["t"] + 0.25)
     elif ty == "thermo":
