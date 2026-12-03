@@ -8,11 +8,11 @@ body{width:1640px;height:924px;overflow:hidden;position:relative;background:#0B0
 .rays{position:absolute;left:var(--kx);top:var(--ky);width:0;height:0}
 .rays i{position:absolute;left:0;top:0;height:2px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,196,92,.5),transparent);border-radius:2px}
 .vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
-.wrap{position:absolute;left:0;right:0;top:110px;height:580px;display:flex;align-items:center;justify-content:center;gap:110px}
+.wrap{position:absolute;left:0;right:0;top:110px;height:580px;display:flex;align-items:center;justify-content:center;gap:90px}
 .word{font:700 270px/1 Amiri;white-space:nowrap;color:transparent;background:radial-gradient(circle at var(--kxl) var(--kyl),#FFF3DA 0%,#F3EDE2 25%,#C9CBD3 75%,#9EA4B0 100%);-webkit-background-clip:text;background-clip:text;padding:20px 0 40px}
 .divider{width:2px;height:240px;background:linear-gradient(transparent,rgba(255,200,110,.45),transparent)}
-.copy{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:560px}
-.t1{font:700 60px/1.35 Cairo;color:#F3EDE2}
+.copy{display:flex;flex-direction:column;align-items:flex-start;gap:20px;max-width:none}
+.t1{font:700 50px/1.45 Cairo;white-space:nowrap;color:#F3EDE2}
 .t1 b{color:#FFC45C;font-weight:700}
 .t2{font:400 30px/1.6 Cairo;color:#A9AEBA}
 .pill{margin-top:16px;font:700 26px/1 Cairo;color:#FFD58A;border:1.5px solid rgba(255,196,92,.5);border-radius:40px;padding:14px 26px 16px;background:rgba(255,196,92,.06)}
@@ -23,8 +23,8 @@ body{width:1640px;height:924px;overflow:hidden;position:relative;background:#0B0
  <div class="word" id="w">اڡهمها</div>
  <div class="divider"></div>
  <div class="copy">
-  <div class="t1 txt">لكلِّ شيءٍ <b>سِرّ</b>..<br>افهمه.</div>
-  <div class="t2 txt">حلقات قصيرة تكشف ما يحدث داخل الأشياء.</div>
+  <div class="t1 txt">لكلِّ شيءٍ سِرّ..<br>لا تكتفِ برؤية الأشياء.. <b>افهمها.</b></div>
+  <div class="t2 txt">حلقات قصيرة تكشف ما يحدث في الداخل.</div>
  </div>
 </div>
 <svg class="key" id="key" viewBox="0 0 40 74" width="44"><circle cx="20" cy="16" r="15" fill="#FFD58A"/><path d="M12 24 H28 L33 72 H7 Z" fill="#FFD58A"/><circle cx="20" cy="16" r="7" fill="#FFF6E3"/></svg>
