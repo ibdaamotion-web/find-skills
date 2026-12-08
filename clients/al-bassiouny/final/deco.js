@@ -31,3 +31,16 @@ function orbits(cx,cy,rx0,n,op){let g='';for(let i=0;i<n;i++){const rx=rx0*(1+i*
 function brandBg(sel,n,op){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect(),k=document.querySelector(sel).getBoundingClientRect();
 const cx=k.left-b.left+k.width/2,cy=k.top-b.top+k.height*0.8;
 bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs><radialGradient id="fd" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy-k.height*0.3}" r="${Math.max(b.width,b.height)*0.6}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="mk"><rect width="100%" height="100%" fill="url(#fd)"/></mask></defs><g mask="url(#mk)">${monogram(b.width,b.height,.3)}</g>${orbits(cx,cy,k.width*0.62,n,op)}</svg>`)}
+function ogee(op){const w=96,h=140,cx=w/2,cy=h/2;
+const cell=(s)=>{const T=(x,y)=>`${(cx+(x-cx)*s).toFixed(1)} ${(cy+(y-cy)*s).toFixed(1)}`;
+return `M${T(48,0)} C${T(48,30)} ${T(0,38)} ${T(0,70)} C${T(0,102)} ${T(48,110)} ${T(48,140)} C${T(48,110)} ${T(96,102)} ${T(96,70)} C${T(96,38)} ${T(48,30)} ${T(48,0)}Z`};
+const petal=(a,r)=>`<ellipse cx="${cx}" cy="${cy-r}" rx="${(r*0.42).toFixed(1)}" ry="${r.toFixed(1)}" transform="rotate(${a} ${cx} ${cy})"/>`;
+let fl='';for(let a=0;a<360;a+=45)fl+=petal(a,a%90?6:9);
+const bud=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4"/><path d="M${x} ${y-9} Q${x+4} ${y} ${x} ${y+9} Q${x-4} ${y} ${x} ${y-9}Z"/>`;
+return `<pattern id="og" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><g fill="none" stroke="#e6c068">
+<path d="${cell(1)}" stroke-opacity="${op}" stroke-width="1.3"/><path d="${cell(.84)}" stroke-opacity="${op*.55}" stroke-width=".8"/>
+<g stroke-opacity="${op}" stroke-width=".9">${fl}<circle cx="${cx}" cy="${cy}" r="2.2"/></g>
+<g stroke-opacity="${op*.8}" stroke-width=".9">${bud(0,0)}${bud(96,0)}${bud(0,140)}${bud(96,140)}</g></g></pattern>`}
+function brandBg2(sel,n,op){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect(),k=document.querySelector(sel).getBoundingClientRect();
+const cx=k.left-b.left+k.width/2,cy=k.top-b.top+k.height*0.8;
+bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs>${ogee(.32)}<radialGradient id="fd" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy-k.height*0.3}" r="${Math.max(b.width,b.height)*0.62}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="mk"><rect width="100%" height="100%" fill="url(#fd)"/></mask></defs><rect width="100%" height="100%" fill="url(#og)" mask="url(#mk)"/>${orbits(cx,cy,k.width*0.62,n,op)}</svg>`)}
