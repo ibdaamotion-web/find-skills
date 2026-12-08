@@ -1,9 +1,8 @@
-@font-face{font-family:Ink;src:url(fonts/ArefRuqaaInk-Bold.ttf)}
+@font-face{font-family:Ruqaa;src:url(fonts/ArefRuqaa-Bold.ttf)}
 @font-face{font-family:Readex;src:url(fonts/ReadexPro.ttf)}
-@font-palette-values --gold{font-family:Ink;override-colors:0 #e6c068,1 #e6c068,2 #ffffff,3 #ffffff,4 #ffffff}
 body{margin:0;font-family:Readex}
 .bg{background:radial-gradient(circle at 65% 40%,#256447 0%,#164532 45%,#0c2a20 100%);position:relative;overflow:hidden}
-.name{font-family:Ink;font-palette:--gold;white-space:nowrap;line-height:1.35;color:#e6c068}
+.name{font-family:Ruqaa;white-space:nowrap;line-height:1.35;color:#e6c068}
 .sub{display:flex;align-items:center;gap:16px;color:#fff;white-space:nowrap;font-weight:500}
 .sub i{display:block;height:2px;background:#e6c068}
 .pat{position:absolute;inset:0}
