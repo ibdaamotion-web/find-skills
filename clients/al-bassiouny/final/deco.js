@@ -16,3 +16,18 @@ function archAt(sel,w,h,op){const bg=document.querySelector('.bg'),k=document.qu
 const cx=k.left-b.left+k.width/2,top=(b.height-h)/2,bot=top+h,x1=cx-w/2,x2=cx+w/2,sp=top+w*0.62,ap=top;
 const arch=(i)=>{const X1=x1+i,X2=x2-i,T=ap+i*1.3,S=sp+i*0.3,r=(X2-X1)*0.86;return `<path d="M${X1} ${bot} V${S} A${r} ${r} 0 0 1 ${cx} ${T} A${r} ${r} 0 0 1 ${X2} ${S} V${bot}"/>`};
 bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><g fill="none" stroke="#e6c068"><g stroke-opacity="${op}" stroke-width="2.5">${arch(0)}</g><g stroke-opacity="${op*.5}" stroke-width="1.2">${arch(16)}</g></g></svg>`)}
+
+const BA_VB="66 -465 656 687",BA_D="M391 104 325 41Q321 37 315.5 38.0Q310 39 307 43Q288 68 268.5 92.0Q249 116 229 141Q223 149 230 156L297 219Q301 223 306.0 222.5Q311 222 314 218Q324 206 328.5 199.5Q333 193 338.0 187.0Q343 181 353 169Q363 157 373.0 145.0Q383 133 393 120Q398 111 391 104ZM178 -397Q165 -397 155 -384Q136 -353 119.5 -320.5Q103 -288 86 -252Q66 -204 66 -165Q66 -131 76 -107Q96 -51 146.0 -26.0Q196 -1 272 -1Q285 -1 299.0 -2.5Q313 -4 327 -5Q398 -14 458.5 -37.5Q519 -61 571 -92Q662 -148 693 -214Q705 -240 713.5 -267.5Q722 -295 722 -329Q722 -358 713 -385L690 -456Q688 -464 681.0 -464.5Q674 -465 669 -458L595 -349Q592 -344 594 -339Q596 -332 599.0 -324.5Q602 -317 604 -309Q609 -292 615.5 -272.0Q622 -252 623 -232L569 -206Q517 -181 446.5 -162.0Q376 -143 302 -143Q264 -143 230.5 -152.5Q197 -162 177.0 -184.5Q157 -207 157 -244Q157 -287 195 -360Q200 -372 200 -376Q200 -384 194.5 -390.5Q189 -397 178 -397Z";
+function monogram(W,H,op){const t=120;let g='';
+const cube=(x,y,s)=>`<path d="M${x} ${y-s} L${x+s} ${y-s/2} L${x+s} ${y+s/2} L${x} ${y+s} L${x-s} ${y+s/2} L${x-s} ${y-s/2}Z M${x-s} ${y-s/2} L${x} ${y} L${x+s} ${y-s/2} M${x} ${y} V${y+s}" fill="none" stroke-width="2"/>`;
+const [vx,vy,vw,vh]=BA_VB.split(' ').map(Number),sc=46/vh;
+for(let r=-1;r*t/2<H+t;r++)for(let c=-1;c*t<W+t;c++){const x=c*t+(r%2?t/2:0),y=r*t/2;
+ if((r+c)%2==0)g+=`<path d="${BA_D}" transform="translate(${x-vw*sc/2} ${y-vh*sc/2}) scale(${sc}) translate(${-vx} ${-vy})"/>`;
+ else g+=cube(x,y,13)}
+return `<g fill="#06150f" stroke="#06150f" opacity="${op}">${g}</g>`}
+function orbits(cx,cy,rx0,n,op){let g='';for(let i=0;i<n;i++){const rx=rx0*(1+i*0.32),ry=rx*0.24,o=op*(1-i/n)+0.03,a=-0.9+i*0.95;
+ g+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="#e6c068" stroke-opacity="${o.toFixed(2)}" stroke-width="1.4"/>`;
+ g+=`<circle cx="${(cx+rx*Math.cos(a)).toFixed(1)}" cy="${(cy+ry*Math.sin(a)).toFixed(1)}" r="3.2" fill="#e6c068" fill-opacity="${Math.min(1,o*2).toFixed(2)}"/>`}return g}
+function brandBg(sel,n,op){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect(),k=document.querySelector(sel).getBoundingClientRect();
+const cx=k.left-b.left+k.width/2,cy=k.top-b.top+k.height*0.8;
+bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs><radialGradient id="fd" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy-k.height*0.3}" r="${Math.max(b.width,b.height)*0.6}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="mk"><rect width="100%" height="100%" fill="url(#fd)"/></mask></defs><g mask="url(#mk)">${monogram(b.width,b.height,.3)}</g>${orbits(cx,cy,k.width*0.62,n,op)}</svg>`)}
