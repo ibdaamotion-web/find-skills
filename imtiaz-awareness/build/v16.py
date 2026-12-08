@@ -18,7 +18,7 @@ a(type="flags", x=540, y=640, t0=7.8, t1=15.45, items=[{"text": "منقد فحم
 a(type="sticker", text="في أوضة مقفولة", color="r", size=80, t0=13.0, t1=15.45, x=540, y=1060, rot=-2, slam=True); S.shake(13.0, 12)
 a(type="bg", src="16-02a", t0=15.6, tr="blinds", zoom=[1.04, 1.14], dark=0.70, blur=4)
 a(type="title", html="أول أكسيد الكربون", size=80, t0=17.7, t1=22.05, x=540, y=640)
-a(type="sticker", text="مش هتشمّه… ومش هتشوفه", color="", size=64, t0=19.4, t1=22.05, x=540, y=1000, rot=-2)
+a(type="sticker", text="مش هتشمّه… ومش هتشوفه", color="", size=58, t0=19.4, t1=22.05, x=540, y=1000, rot=-2)
 # symptoms
 a(type="bg", src="16-03a", t0=22.2, tr="split", zoom=[1.04, 1.16], dark=0.80)
 a(type="chips", x=560, y=600, t0=22.2, t1=27.95, items=[{"text": "صداع", "t": 23.5}, {"text": "دوخة", "t": 24.3}, {"text": "غثيان", "t": 25.3}])

@@ -10,7 +10,7 @@ a(type="sticker", text="والتسخين مبيشيلوش!", color="r", size=84,
 a(type="top", t0=0)
 a(type="bg", src="14-00a", t0=0, cut=True, zoom=[1.03, 1.2], punch=True)
 a(type="hook", words=HOOK, t0=0, t1=7.45, top=260, size=82, lh=1.42)
-a(type="sticker", text="والتسخين مبيشيلوش!", color="r", size=88, t0=5.3, t1=7.45, x=540, y=860, rot=-3, slam=True)
+a(type="sticker", text="والتسخين مبيشيلوش!", color="r", size=74, t0=5.3, t1=7.45, x=540, y=860, rot=-3, slam=True)
 a(type="flash", t0=5.3); S.shake(5.3, 24)
 # germ
 a(type="bg", src="14-01a", t0=7.6, tr="split", zoom=[1.04, 1.16], dark=0.7)
