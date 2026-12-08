@@ -10,47 +10,59 @@ const angL=Math.atan(kl)*180/Math.PI,angR=Math.atan(kr)*180/Math.PI;
 // background
 s.push(`<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14402F"/><stop offset="1" stop-color="#103326"/></linearGradient><filter id="sh"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="${W}" height="${H}" fill="url(#bg)"/>`);
 s.push(medal(W,0,560,.12).replaceAll('#e6c068','#2E6B4F')+medal(0,H,560,.12).replaceAll('#e6c068','#2E6B4F'));
-// ring
-const rc=[835,862],rx=390,ry=96;
+// ring (back half)
+const rc=[835,866],rx=420,ry=100;
 s.push(`<path d="M${rc[0]-rx} ${rc[1]} A${rx} ${ry} 0 0 1 ${rc[0]+rx} ${rc[1]}" fill="none" stroke="#BA9242" stroke-width="5" stroke-opacity=".7"/>`);
+// hijr ismail (behind, right)
+const hc=[1112,772],hrx=128,hry=50,hwh=26,arc=[];for(let t=200;t<=460;t+=4){const r=t*Math.PI/180;arc.push([hc[0]+hrx*Math.cos(r),hc[1]+hry*Math.sin(r)])}
+s.push(`<ellipse cx="${hc[0]}" cy="${hc[1]+hwh+6}" rx="${hrx+10}" ry="${hry+8}" fill="#000" opacity=".25" filter="url(#sh)"/>`);
+s.push(poly(arc.concat(arc.slice().reverse().map(p=>[p[0],p[1]+hwh])),'#E6E0D2'));
+s.push(`<path d="M${arc.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L')}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>`);
 // kaaba shadow
-s.push(`<ellipse cx="840" cy="878" rx="300" ry="34" fill="#000" opacity=".35" filter="url(#sh)"/>`);
+s.push(`<ellipse cx="840" cy="884" rx="310" ry="36" fill="#000" opacity=".35" filter="url(#sh)"/>`);
 // faces
 s.push(poly([L,F,F2,L2],'#161F1C')+poly([F,R,R2,F2],'#131A18')+poly([L,B,R,F],'#3F4C45'));
-// band
+// band with panels
 const bt=58,bh=34;
 s.push(poly([[L[0],yl(L[0],bt)],[F[0],yl(F[0],bt)],[F[0],yl(F[0],bt+bh)],[L[0],yl(L[0],bt+bh)]],'#BA9242'));
 s.push(poly([[F[0],yr(F[0],bt)],[R[0],yr(R[0],bt)],[R[0],yr(R[0],bt+bh)],[F[0],yr(F[0],bt+bh)]],'#BA9242'));
+const lw=F[0]-L[0],rw=R[0]-F[0];
+const gapL=x=>poly([[x-4,yl(x-4,bt+5)],[x+4,yl(x+4,bt+5)],[x+4,yl(x+4,bt+bh-5)],[x-4,yl(x-4,bt+bh-5)]],'#161F1C');
+const gapR=x=>poly([[x-4,yr(x-4,bt+5)],[x+4,yr(x+4,bt+5)],[x+4,yr(x+4,bt+bh-5)],[x-4,yr(x-4,bt+bh-5)]],'#131A18');
+[2,4].forEach(k=>s.push(gapL(L[0]+lw*k/6)));s.push(gapR(F[0]+rw/2));
 for(const o of [bt+3,bt+bh-3]){s.push(`<path d="M${L[0]} ${yl(L[0],o)} L${F[0]} ${yl(F[0],o)} L${R[0]} ${yr(R[0],o)}" fill="none" stroke="#E0C17E" stroke-width="1.6"/>`)}
 const word=(cx,cy,ang,id)=>`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) skewY(${ang.toFixed(2)})"><text id="${id}" x="0" y="7" text-anchor="middle" font-family="Naskh" font-weight="700" font-size="19" fill="#3A2E12">الله أكبر</text></g>`;
-const lw=F[0]-L[0],rw=R[0]-F[0];[1,3,5].forEach((k,i)=>{const x=L[0]+lw*k/6;s.push(word(x,yl(x,bt+bh/2),angL,'wl'+i))});
+[1,3,5].forEach((k,i)=>{const x=L[0]+lw*k/6;s.push(word(x,yl(x,bt+bh/2),angL,'wl'+i))});
 [1,3].forEach((k,i)=>{const x=F[0]+rw*k/4;s.push(word(x,yr(x,bt+bh/2),angR,'wr'+i))});
-// door (58x116, bottom 60px above face bottom)
-const dx1=612,dx2=670,dyB=x=>L2[1]+kl*(x-L2[0])-62,dyT=x=>dyB(x)-116;
+// pendant ornaments under band
+const pend=(x,y,ang)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${ang.toFixed(2)})"><path d="M-9 0 H9 V12 Q9 22 0 28 Q-9 22 -9 12Z" fill="#BA9242"/><path d="M-4 6 H4 V13 Q4 18 0 21 Q-4 18 -4 13Z" fill="#7d6228"/></g>`;
+[1,3,5].forEach(k=>{const x=L[0]+lw*k/6;s.push(pend(x,yl(x,bt+bh+8),angL))});[1,3].forEach(k=>{const x=F[0]+rw*k/4;s.push(pend(x,yr(x,bt+bh+8),angR))});
+// shadharwan marble base
+const sb=18;s.push(poly([[L2[0]-7,L2[1]-sb+2],[F2[0],F2[1]-sb],[F2[0],F2[1]+7],[L2[0]-7,L2[1]+8]],'#E6E0D2'));
+s.push(poly([[F2[0],F2[1]-sb],[R2[0]+7,R2[1]-sb+2],[R2[0]+7,R2[1]+8],[F2[0],F2[1]+7]],'#D2CBBB'));
+s.push(`<path d="M${L2[0]-7} ${L2[1]-sb+2} L${F2[0]} ${F2[1]-sb} L${R2[0]+7} ${R2[1]-sb+2}" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>`);
+// door on right face near front corner, raised
+const yrb=x=>F2[1]+kr*(x-F2[0]);const dx1=906,dx2=964,dyB=x=>yrb(x)-66,dyT=x=>dyB(x)-116;
 const fr=6;s.push(poly([[dx1-fr,dyT(dx1-fr)-fr],[dx2+fr,dyT(dx2+fr)-fr],[dx2+fr,dyB(dx2+fr)+fr],[dx1-fr,dyB(dx1-fr)+fr]],'#E8D08A'));
 s.push(poly([[dx1,dyT(dx1)],[dx2,dyT(dx2)],[dx2,dyB(dx2)],[dx1,dyB(dx1)]],'#C8A254'));
-const mx=(dx1+dx2)/2;s.push(`<path d="M${mx} ${dyT(mx)+6} V${dyB(mx)-6}" stroke="#9c7a35" stroke-width="1.5"/>`);
-for(const hx of [mx-6,mx+6])s.push(`<rect x="${hx-2}" y="${(dyT(hx)+dyB(hx))/2-9}" width="4" height="18" rx="2" fill="#8a6a2a"/>`);
-// green dome (right, inside ring)
-const gx=1140,gb=892;s.push(`<ellipse cx="${gx}" cy="${gb+4}" rx="58" ry="12" fill="#000" opacity=".35" filter="url(#sh)"/>`);
-s.push(`<rect x="${gx-38}" y="${gb-62}" width="76" height="62" fill="#DFCEA9"/>`);
-for(const ox of [-22,0,22])s.push(`<path d="M${gx+ox-6} ${gb-10} V${gb-34} A6 6 0 0 1 ${gx+ox+6} ${gb-34} V${gb-10}Z" fill="#8f7f5c"/>`);
-s.push(`<rect x="${gx-42}" y="${gb-68}" width="84" height="7" fill="#C8A254"/>`);
-s.push(`<path d="M${gx-36} ${gb-68} C${gx-36} ${gb-118} ${gx-8} ${gb-128} ${gx} ${gb-136} C${gx+8} ${gb-128} ${gx+36} ${gb-118} ${gx+36} ${gb-68}Z" fill="#256145"/>`);
-s.push(`<path d="M${gx} ${gb-136} V${gb-150}" stroke="#C8A254" stroke-width="3"/><path d="M${gx-6} ${gb-160} A8 8 0 1 0 ${gx+6} ${gb-152} A6 6 0 1 1 ${gx-6} ${gb-160}Z" fill="#C8A254"/>`);
-// maqam ibrahim (front, ~84 wide)
-const mxc=742,mb=912;s.push(`<ellipse cx="${mxc}" cy="${mb+4}" rx="56" ry="11" fill="#000" opacity=".4" filter="url(#sh)"/>`);
-s.push(`<rect x="${mxc-42}" y="${mb-20}" width="84" height="20" fill="#C8A254"/><rect x="${mxc-46}" y="${mb-24}" width="92" height="5" fill="#E8D08A"/>`);
-s.push(`<rect x="${mxc-32}" y="${mb-74}" width="64" height="50" fill="#C8A254"/>`);
-for(const ox of [-16,0,16])s.push(`<path d="M${mxc+ox-5} ${mb-28} V${mb-56} A5 5 0 0 1 ${mxc+ox+5} ${mb-56} V${mb-28}Z" fill="#7d6228"/>`);
-s.push(`<rect x="${mxc-36}" y="${mb-80}" width="72" height="6" fill="#E8D08A"/><path d="M${mxc-26} ${mb-80} C${mxc-26} ${mb-108} ${mxc} ${mb-114} ${mxc} ${mb-118} C${mxc} ${mb-114} ${mxc+26} ${mb-108} ${mxc+26} ${mb-80}Z" fill="#C8A254"/>`);
-s.push(`<path d="M${mxc} ${mb-118} V${mb-128}" stroke="#C8A254" stroke-width="2.5"/><path d="M${mxc-5} ${mb-136} A6.5 6.5 0 1 0 ${mxc+5} ${mb-129} A5 5 0 1 1 ${mxc-5} ${mb-136}Z" fill="#C8A254"/>`);
+const mx=(dx1+dx2)/2;s.push(`<path d="M${mx} ${dyT(mx)+4} V${dyB(mx)-4}" stroke="#8a6a2a" stroke-width="1.6"/>`);
+for(const cx of [dx1+14,dx2-14])for(let r=0;r<5;r++){const cy=dyT(cx)+16+r*21;s.push(`<circle cx="${cx}" cy="${cy.toFixed(1)}" r="5.5" fill="#8a6a2a"/><circle cx="${cx}" cy="${cy.toFixed(1)}" r="2.4" fill="#E8D08A"/>`)}
+// black stone at front corner
+const bs=[F2[0],F2[1]-72];s.push(`<ellipse cx="${bs[0]}" cy="${bs[1]}" rx="19" ry="23" fill="#C9CDD0"/><ellipse cx="${bs[0]}" cy="${bs[1]}" rx="11" ry="14" fill="#2A2522"/><ellipse cx="${bs[0]-3}" cy="${bs[1]-4}" rx="4" ry="5" fill="#4a423c"/>`);
+// maqam ibrahim (gold cage)
+const mxc=730,mb=920;s.push(`<ellipse cx="${mxc}" cy="${mb+4}" rx="50" ry="10" fill="#000" opacity=".4" filter="url(#sh)"/>`);
+s.push(`<rect x="${mxc-36}" y="${mb-16}" width="72" height="16" fill="#C8A254"/><rect x="${mxc-40}" y="${mb-20}" width="80" height="5" fill="#E8D08A"/>`);
+s.push(`<rect x="${mxc-26}" y="${mb-86}" width="52" height="66" fill="#24463b"/>`);
+for(const ox of [-26,-13,0,13,26])s.push(`<rect x="${mxc+ox-2}" y="${mb-86}" width="4" height="66" fill="#C8A254"/>`);
+s.push(`<rect x="${mxc-30}" y="${mb-58}" width="60" height="4" fill="#C8A254"/><rect x="${mxc-32}" y="${mb-92}" width="64" height="7" fill="#E8D08A"/>`);
+s.push(`<path d="M${mxc-26} ${mb-92} C${mxc-26} ${mb-118} ${mxc-6} ${mb-124} ${mxc} ${mb-130} C${mxc+6} ${mb-124} ${mxc+26} ${mb-118} ${mxc+26} ${mb-92}Z" fill="#C8A254"/>`);
+s.push(`<path d="M${mxc} ${mb-130} V${mb-142}" stroke="#C8A254" stroke-width="3"/><circle cx="${mxc}" cy="${mb-145}" r="4" fill="#E8D08A"/>`);
 // ring front + dot
 s.push(`<path d="M${rc[0]+rx} ${rc[1]} A${rx} ${ry} 0 0 1 ${rc[0]-rx} ${rc[1]}" fill="none" stroke="#BA9242" stroke-width="7"/>`);
-const da=0.28;s.push(`<circle cx="${(rc[0]+rx*Math.cos(da)).toFixed(1)}" cy="${(rc[1]+ry*Math.sin(da)).toFixed(1)}" r="11" fill="#E5C068"/>`);
+const da=0.3;s.push(`<circle cx="${(rc[0]+rx*Math.cos(da)).toFixed(1)}" cy="${(rc[1]+ry*Math.sin(da)).toFixed(1)}" r="11" fill="#E5C068"/>`);
 // text
-const wh=180,ww=wh*2.7625;s.push(`<g id="name" transform="translate(${(W-ww)/2} 1040)">${WM.replace('<svg ',`<svg height="${wh}" width="${ww}" `).replaceAll('class="g"','fill="#E5C068"').replaceAll('class="m"','fill="#ffffff"')}</g>`);
-s.push(`<text id="sub" x="${W/2}" y="1318" text-anchor="middle" font-family="Readex" font-weight="500" font-size="54" fill="#fff">للحج والعمرة</text>`);
+const wh=180,ww=wh*2.7625;s.push(`<g id="name" transform="translate(${(W-ww)/2} 1050)">${WM.replace('<svg ',`<svg height="${wh}" width="${ww}" `).replaceAll('class="g"','fill="#E5C068"').replaceAll('class="m"','fill="#ffffff"')}</g>`);
+s.push(`<text id="sub" x="${W/2}" y="1328" text-anchor="middle" font-family="Readex" font-weight="500" font-size="54" fill="#fff">للحج والعمرة</text>`);
 document.getElementById('c').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s.join('')}<g id="dash"></g></svg>`;
 document.fonts.ready.then(()=>{const t=document.getElementById('sub').getBBox();document.getElementById('dash').innerHTML=`<rect x="${t.x-150}" y="${t.y+t.height/2-1.5}" width="110" height="3" fill="#E5C068"/><rect x="${t.x+t.width+40}" y="${t.y+t.height/2-1.5}" width="110" height="3" fill="#E5C068"/>`;document.body.dataset.ok=1});
 </script></body></html>
