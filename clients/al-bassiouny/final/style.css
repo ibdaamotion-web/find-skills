@@ -6,3 +6,6 @@ body{margin:0;font-family:Readex}
 .sub{display:flex;align-items:center;gap:16px;color:#fff;white-space:nowrap;font-weight:500}
 .sub i{display:block;height:2px;background:#e6c068}
 .pat{position:absolute;inset:0}
+.pat{display:none}
+.name svg .g{fill:#e6c068}.name svg .m{fill:#ffffff}
+.name{line-height:0;display:flex}

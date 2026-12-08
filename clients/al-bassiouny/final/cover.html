@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="kaaba.js"></script>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="kaaba.js"></script><script src="wordmark.js"></script><script src="deco.js"></script>
 <style>.bg{width:1640px;height:624px}#k{position:absolute;left:250px;top:62px}
 .glow{position:absolute;left:210px;top:20px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(233,196,106,.22),rgba(233,196,106,0) 65%)}
 .txt{position:absolute;right:230px;top:0;bottom:0;width:680px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .name{font-size:84px}.sub{font-size:26px;margin-top:6px}.sub i{width:40px}
 h1{margin:30px 0 0;font:700 56px/1.3 Readex;color:#fff}h1 span{color:#e6c068}
 .tags{margin-top:30px;display:flex;gap:14px}.tags div{border:1.5px solid rgba(230,192,104,.7);color:#f3e2b4;border-radius:40px;padding:8px 24px;font:500 22px Readex;white-space:nowrap}</style></head>
-<body><div class="bg"><svg class="pat" width="100%" height="100%"><defs><pattern id="s" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#e3bd5f" stroke-opacity=".07" stroke-width="1.2"><rect x="22" y="22" width="36" height="36"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#s)"/></svg><div class="glow"></div><div id="k"></div><div class="txt"><div class="name">آل البسيوني</div><div class="sub">للحج والعمرة<i></i></div>
+<body><div class="bg"><svg class="pat" width="100%" height="100%"><defs><pattern id="s" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#e3bd5f" stroke-opacity=".07" stroke-width="1.2"><rect x="22" y="22" width="36" height="36"/><rect x="22" y="22" width="36" height="36" transform="rotate(45 40 40)"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#s)"/></svg><div class="glow"></div><div id="k"></div><div class="txt"><div class="name" id="wm"></div><div class="sub">للحج والعمرة<i></i></div>
 <h1>رحلتك لبيت الله <span>في أمان</span></h1><div class="tags"><div>برامج الحج</div><div>برامج العمرة</div><div>عمرة رمضان</div></div></div></div>
-<script>document.getElementById('k').innerHTML=kaaba('a',500)</script></body></html>
+<script>document.getElementById('k').innerHTML=kaaba('a',500);document.getElementById('wm').innerHTML=wm(80);decoAt('#k svg',300,.22,[[1640,0,240,.08]])</script></body></html>
