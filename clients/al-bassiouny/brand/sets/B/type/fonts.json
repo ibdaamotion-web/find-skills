@@ -1,0 +1,25 @@
+{
+  "display": {
+    "family": "Readex Pro",
+    "file": "/root/.cache/brand-identity/fonts/instances/ReadexPro-f135c3b628dea54c.ttf",
+    "location": {
+      "wght": 600
+    },
+    "weights": [
+      600
+    ],
+    "features": []
+  },
+  "text": {
+    "family": "Readex Pro",
+    "file": "/root/.cache/brand-identity/fonts/instances/ReadexPro-1659c7cfd7fc4a68.ttf",
+    "location": {
+      "wght": 400
+    },
+    "weights": [
+      400,
+      600
+    ],
+    "features": []
+  }
+}

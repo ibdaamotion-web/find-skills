@@ -1,0 +1,499 @@
+{
+  "schema": "brand-identity/identity@1",
+  "brand": {
+    "name": "آل البسيوني",
+    "tagline": "رحلتك في أمان",
+    "languages": [
+      "ar",
+      "en"
+    ],
+    "doc_lang": "ar",
+    "sector": "سياحة دينية — حج وعمرة",
+    "numbers": false,
+    "copy": {
+      "sentence": {
+        "ar": "من بيتك لحد ما ترجع، إحنا معاك في كل خطوة من رحلة العمرة.",
+        "en": "From your door and back home, we walk every step of your Umrah with you."
+      },
+      "nav": [
+        "البرامج",
+        "الحج",
+        "العمرة",
+        "تواصل"
+      ],
+      "cta": "احجز رحلتك"
+    }
+  },
+  "set": {
+    "id": "C",
+    "name": "ختم آل البسيوني",
+    "recommended": false,
+    "mechanism": "ختم دايري أخضر جواه الكعبة مفرّغة بحزامها الذهبي، واسم العيلة بخط الرقعة، وأخضر شبه أسود مع ذهبي عتيق على ورق قديم.",
+    "expression_move": "اسم آل البسيوني بخط الرقعة.",
+    "differs_by": "بيبرز اسم العيلة وتاريخها جنب الكعبة؛ مناسب لكبار السن والعملاء القدام."
+  },
+  "axes": {
+    "warm_cool": -2,
+    "classic_contemporary": -2,
+    "quiet_loud": 1
+  },
+  "components": {
+    "logo": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    },
+    "type": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    },
+    "palette": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    }
+  },
+  "type": {
+    "pairing_mode": "contrast",
+    "display": {
+      "family": "Aref Ruqaa",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+        700
+      ],
+      "location": {},
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "serif",
+      "file": null
+    },
+    "text": {
+      "family": "Noto Naskh Arabic",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+        400,
+        600
+      ],
+      "location": {
+        "wght": 400
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "serif",
+      "file": null
+    },
+    "mono": null
+  },
+  "logo": {
+    "type": "symbol+wordmark",
+    "concept": "ختم العيلة وفي قلبه الكعبة.",
+    "symbol": "logo/symbol.svg",
+    "wordmark": {
+      "text": "آل البسيوني",
+      "role": "display",
+      "location": null,
+      "tracking": 0,
+      "case": "as-is"
+    },
+    "monogram": null,
+    "lockups": [
+      "horizontal",
+      "stacked"
+    ],
+    "colors": {
+      "seal": "primary",
+      "kiswa": "brand-2",
+      "wordmark": "primary"
+    },
+    "tags": [
+      "circle-container",
+      "literal-object"
+    ],
+    "clear_space": {
+      "unit": "cap-height",
+      "multiple": 1,
+      "inferred": true
+    },
+    "min_size": {
+      "px": 24,
+      "mm": 8
+    },
+    "defect": "الكعبة كانت مفرغة وبتتقري كإطار؛ بقت مصمتة جوه حلقة الختم."
+  },
+  "palette": "palette.json",
+  "defaults_used": [
+    {
+      "id": "gold-brass-accent",
+      "why": "العميل طلب الأخضر والذهبي"
+    },
+    {
+      "id": "logo-literal-object",
+      "why": "العميل طلب إن اللوجو يكون الكعبة"
+    },
+    {
+      "id": "cream-ground",
+      "why": "أرضية فاتحة دافية تشيل الأخضر والذهبي من غير ما تبقى طبية"
+    },
+    {
+      "id": "logo-circle-container",
+      "why": "الدايرة هنا ختم العيلة، وهي فكرة الاتجاه ده"
+    }
+  ],
+  "rationale": [
+    {
+      "claim": "اسم العيلة هو الأصل اللي محدش من المنافسين يقدر ياخده.",
+      "evidence": "judgement",
+      "source": "brief"
+    }
+  ],
+  "derived": [
+    {
+      "file": "card.png",
+      "requires": [
+        "logo",
+        "type",
+        "palette"
+      ],
+      "inputs_sha256": "faeaae61fd426e045a6eea2cf513a12426e32a29e160ed6b583744e9d5df595d"
+    }
+  ],
+  "audit": {
+    "schema": "brand-identity/audit@1",
+    "passed": true,
+    "counts": {
+      "gate": 0,
+      "warn": 12,
+      "info": 11
+    },
+    "findings": [
+      {
+        "id": "palette.contrast.light.accent-on-background",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 2.66,
+        "threshold": 3.0,
+        "message": "light: accent #b08d57 on background #f4ede1 is 2.66:1, below 3.0:1 (accent fill against the page (needs a label or border if lower); WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.light.accent",
+          "from": "#b08d57",
+          "to": "#957243",
+          "how": "use accent-600 (same scale)",
+          "ratio_after": 3.79
+        },
+        "roles": [
+          "light.accent",
+          "light.background"
+        ]
+      },
+      {
+        "id": "palette.contrast.light.link-on-text",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 1.27,
+        "threshold": 3.0,
+        "message": "light: link #123528 on text #121f19 is 1.27:1, below 3.0:1 (links distinguishable from body text without underline (WCAG G183); WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.light.link",
+          "from": "#123528",
+          "to": "#4c7564",
+          "how": "use primary-700 (same scale)",
+          "ratio_after": 3.27
+        },
+        "roles": [
+          "light.link",
+          "light.text"
+        ]
+      },
+      {
+        "id": "palette.cvd.light.protan.link-text",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 7.06,
+        "threshold": 10.0,
+        "message": "light: link and text collapse to CIEDE2000 7.1 for protanopia (#343127 vs #1f1d19)",
+        "suggested_fix": {
+          "change": "modes.light.text",
+          "from": "#121f19",
+          "to": "#08150f",
+          "how": "never carry meaning by colour alone (icon/label); or darken by OKLCH L -0.05, same hue"
+        },
+        "roles": [
+          "light.link",
+          "light.text"
+        ]
+      },
+      {
+        "id": "palette.cvd.light.deutan.link-text",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 5.64,
+        "threshold": 10.0,
+        "message": "light: link and text collapse to CIEDE2000 5.6 for deutanopia (#2f2d29 vs #1c1c19)",
+        "suggested_fix": {
+          "change": "modes.light.text",
+          "from": "#121f19",
+          "to": "#030e09",
+          "how": "never carry meaning by colour alone (icon/label); or darken by OKLCH L -0.07, same hue"
+        },
+        "roles": [
+          "light.link",
+          "light.text"
+        ]
+      },
+      {
+        "id": "palette.cvd.light.tritan.link-text",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 7.54,
+        "threshold": 10.0,
+        "message": "light: link and text collapse to CIEDE2000 7.5 for tritanopia (#19323b vs #141e21)",
+        "suggested_fix": {
+          "change": "modes.light.text",
+          "from": "#121f19",
+          "to": "#091610",
+          "how": "never carry meaning by colour alone (icon/label); or darken by OKLCH L -0.04, same hue"
+        },
+        "roles": [
+          "light.link",
+          "light.text"
+        ]
+      },
+      {
+        "id": "palette.contrast.light.border-on-background",
+        "component": "palette",
+        "severity": "info",
+        "measured": 1.37,
+        "threshold": 3.0,
+        "message": "light: border #d6ccbb on background #f4ede1 is 1.37:1, below 3.0:1 (borders: dividers are exempt, input outlines need 3:1; WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.light.border",
+          "from": "#d6ccbb",
+          "to": "#918778",
+          "how": "darken by OKLCH L -0.22, same hue",
+          "ratio_after": 3.04
+        },
+        "roles": [
+          "light.border",
+          "light.background"
+        ]
+      },
+      {
+        "id": "palette.contrast.dark.link-on-text",
+        "component": "palette",
+        "severity": "info",
+        "measured": 2.4,
+        "threshold": 3.0,
+        "message": "dark: link #7ca895 on text #f1f4f2 is 2.40:1, below 3.0:1 (underline links in dark mode (WCAG G183: without underline a link needs 3:1 against body text); WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.dark.link",
+          "from": "#7ca895",
+          "to": "#628c7a",
+          "how": "use primary-600 (same scale)",
+          "ratio_after": 3.42
+        },
+        "roles": [
+          "dark.link",
+          "dark.text"
+        ]
+      },
+      {
+        "id": "palette.contrast.dark.border-on-background",
+        "component": "palette",
+        "severity": "info",
+        "measured": 1.89,
+        "threshold": 3.0,
+        "message": "dark: border #36453e on background #07120e is 1.89:1, below 3.0:1 (borders: dividers are exempt, input outlines need 3:1; WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.dark.border",
+          "from": "#36453e",
+          "to": "#6a7671",
+          "how": "use neutral-500 (same scale)",
+          "ratio_after": 4.03
+        },
+        "roles": [
+          "dark.border",
+          "dark.background"
+        ]
+      },
+      {
+        "id": "palette.harmony.primary-accent",
+        "component": "palette",
+        "severity": "info",
+        "measured": -0.4,
+        "threshold": -0.3,
+        "message": "Ou-Luo two-colour model scores #123528 + #b08d57 at -0.40 (negative = less harmonious on a grey CRT test, no context): model signal only; the pairing table in references/pairing.md takes precedence",
+        "suggested_fix": null,
+        "roles": [
+          "light.primary",
+          "light.accent"
+        ]
+      },
+      {
+        "id": "type.display.coverage.ar_Arab.extended",
+        "component": "type",
+        "severity": "info",
+        "measured": "30/40",
+        "threshold": "100% auxiliary + punctuation",
+        "message": "Aref Ruqaa lacks Arabic auxiliary/punctuation characters: ‌ ‍ ‏ ڜ ڢ ڥ ڧ ڨ ٭ ؍",
+        "suggested_fix": "fine if the brand never writes them (loanwords, names); else another family"
+      },
+      {
+        "id": "type.display.coverage.en_Latn.extended",
+        "component": "type",
+        "severity": "info",
+        "measured": "80/102",
+        "threshold": "100% auxiliary + punctuation",
+        "message": "Aref Ruqaa lacks English auxiliary/punctuation characters: Ă Ā Ĕ Ē Ĭ Ī Ŏ Ō Ŭ Ū Ÿ ă (+10)",
+        "suggested_fix": "fine if the brand never writes them (loanwords, names); else another family"
+      },
+      {
+        "id": "type.display.coverage.gf-latin-core",
+        "component": "type",
+        "severity": "info",
+        "measured": "208/319",
+        "threshold": "GF Latin Core",
+        "message": "Aref Ruqaa misses 111/319 GF Latin Core codepoints (reach beyond the brief's languages)",
+        "suggested_fix": "matters only if the brand may add more Latin-script languages"
+      },
+      {
+        "id": "type.display.web-weight",
+        "component": "type",
+        "severity": "info",
+        "measured": 39,
+        "threshold": null,
+        "message": "Aref Ruqaa: ~39 KB WOFF2 for the brief's characters (per weight file; estimate)",
+        "suggested_fix": null
+      },
+      {
+        "id": "type.text.coverage.en_Latn.extended",
+        "component": "type",
+        "severity": "info",
+        "measured": "91/102",
+        "threshold": "100% auxiliary + punctuation",
+        "message": "Noto Naskh Arabic lacks English auxiliary/punctuation characters: Ĕ Ĭ Ŏ Ō Ŭ ĕ ĭ ŏ ō ŭ ʻ",
+        "suggested_fix": "fine if the brand never writes them (loanwords, names); else another family"
+      },
+      {
+        "id": "type.text.web-weight",
+        "component": "type",
+        "severity": "info",
+        "measured": 33,
+        "threshold": null,
+        "message": "Noto Naskh Arabic: ~33 KB WOFF2 for the brief's characters (one variable file, all weights; estimate)",
+        "suggested_fix": null
+      },
+      {
+        "id": "logo.ids",
+        "component": "logo",
+        "severity": "info",
+        "measured": null,
+        "threshold": null,
+        "message": "symbol.svg: 3 element(s) without an id",
+        "suggested_fix": "give every primitive a semantic id so edits change one element per round"
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.66,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "full-color: brand-2 #b08d57 on #f4ede1 is 2.66:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.66,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "on-light-background: brand-2 #b08d57 on #f4ede1 is 2.66:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.66,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "symbol-only: brand-2 #b08d57 on #f4ede1 is 2.66:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.thin-feature",
+        "component": "logo",
+        "severity": "warn",
+        "measured": {
+          "stroke_px2": 0.03,
+          "gap_px2": 4.9
+        },
+        "threshold": ">= 1 px = 4.2 units (heuristic, uncalibrated)",
+        "message": "symbol at 24 px (min size): strokes/gaps thinner than 1 px (lost 0.03 px², clogged 4.9 px²)",
+        "suggested_fix": "add symbol_small_svg for small sizes, or raise logo.min_size.px (or thicken the thin part / widen the gap)"
+      },
+      {
+        "id": "logo.small-size",
+        "component": "logo",
+        "severity": "warn",
+        "measured": {
+          "stroke_px2": 4.96,
+          "gap_px2": 1.86
+        },
+        "threshold": "1 px (raster erosion test, heuristic, uncalibrated)",
+        "message": "symbol at 16 px: features narrower than 1 px (lost 4.96 px², clogged 1.86 px²)",
+        "suggested_fix": "add or simplify symbol-small.svg: fewer, bolder parts"
+      },
+      {
+        "id": "cohesion.no-default-free-set",
+        "component": "cohesion",
+        "severity": "warn",
+        "measured": null,
+        "threshold": null,
+        "message": "every set uses at least one AI-defaults item; build one set without any",
+        "suggested_fix": null
+      },
+      {
+        "id": "i18n.missing",
+        "component": "card",
+        "severity": "warn",
+        "measured": 35,
+        "threshold": 0,
+        "message": "no ar translation of the tool text; 35 label(s) shown in English",
+        "suggested_fix": "translate assets/i18n/en.json (keep keys and {placeholders}) to ar and save it as <work>/i18n.json with \"_lang\": \"ar\", then re-run"
+      }
+    ],
+    "defaults": {
+      "matched": [
+        "cream-ground",
+        "gold-brass-accent",
+        "logo-literal-object",
+        "logo-circle-container"
+      ]
+    }
+  },
+  "palette_build": {
+    "strategy": null,
+    "accent": null,
+    "light_bg": "#f4ede1",
+    "dark_bg": null,
+    "neutral_tint": null,
+    "neutral_chroma": null,
+    "extra": []
+  }
+}

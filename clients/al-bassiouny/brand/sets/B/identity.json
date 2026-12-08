@@ -1,0 +1,404 @@
+{
+  "schema": "brand-identity/identity@1",
+  "brand": {
+    "name": "آل البسيوني",
+    "tagline": "رحلتك في أمان",
+    "languages": [
+      "ar",
+      "en"
+    ],
+    "doc_lang": "ar",
+    "sector": "سياحة دينية — حج وعمرة",
+    "numbers": false,
+    "copy": {
+      "sentence": {
+        "ar": "من بيتك لحد ما ترجع، إحنا معاك في كل خطوة من رحلة العمرة.",
+        "en": "From your door and back home, we walk every step of your Umrah with you."
+      },
+      "nav": [
+        "البرامج",
+        "الحج",
+        "العمرة",
+        "تواصل"
+      ],
+      "cta": "احجز رحلتك"
+    }
+  },
+  "set": {
+    "id": "B",
+    "name": "الكعبة المجسمة",
+    "recommended": false,
+    "mechanism": "الكعبة مجسمة بزاوية: وشّين وسقف مفصولين بخط أبيض، حزام ذهبي يلف الوشين، وخط عربي حديث مستدير وأخضر زمردي فاتح.",
+    "expression_move": "الحزام الذهبي اللي بيلف الوشين.",
+    "differs_by": "الإحساس بالعمق والحركة بيدّي شكل حديث يناسب السوشيال والأبلكيشن والحجز أونلاين."
+  },
+  "axes": {
+    "warm_cool": 1,
+    "classic_contemporary": 2,
+    "quiet_loud": 0
+  },
+  "components": {
+    "logo": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    },
+    "type": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    },
+    "palette": {
+      "mode": "new",
+      "status": "proposed",
+      "source": null,
+      "sha256": null
+    }
+  },
+  "type": {
+    "pairing_mode": "single-family",
+    "display": {
+      "family": "Readex Pro",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+        600
+      ],
+      "location": {
+        "wght": 600
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+    },
+    "text": {
+      "family": "Readex Pro",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+        400,
+        600
+      ],
+      "location": {
+        "wght": 400
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+    },
+    "mono": null
+  },
+  "logo": {
+    "type": "symbol+wordmark",
+    "concept": "الكعبة مجسمة كأنك واقف قدامها في الطواف.",
+    "symbol": "logo/symbol.svg",
+    "wordmark": {
+      "text": "آل البسيوني",
+      "role": "display",
+      "location": null,
+      "tracking": 0,
+      "case": "as-is"
+    },
+    "monogram": null,
+    "lockups": [
+      "horizontal",
+      "stacked"
+    ],
+    "colors": {
+      "cube": "primary",
+      "band": "brand-2",
+      "wordmark": "primary"
+    },
+    "tags": [
+      "literal-object"
+    ],
+    "clear_space": {
+      "unit": "cap-height",
+      "multiple": 1,
+      "inferred": true
+    },
+    "min_size": {
+      "px": 24,
+      "mm": 8
+    }
+  },
+  "palette": "palette.json",
+  "defaults_used": [
+    {
+      "id": "gold-brass-accent",
+      "why": "العميل طلب الأخضر والذهبي"
+    },
+    {
+      "id": "logo-literal-object",
+      "why": "العميل طلب إن اللوجو يكون الكعبة"
+    }
+  ],
+  "rationale": [
+    {
+      "claim": "الدايرة بتلمّح للطواف من غير ما ترسم الكعبة.",
+      "evidence": "judgement",
+      "source": "brief"
+    }
+  ],
+  "derived": [
+    {
+      "file": "card.png",
+      "requires": [
+        "logo",
+        "type",
+        "palette"
+      ],
+      "inputs_sha256": "0eb113686b105e084ba4acd6416f8480d85909d32e76553e2b953481e70c5469"
+    }
+  ],
+  "audit": {
+    "schema": "brand-identity/audit@1",
+    "passed": true,
+    "counts": {
+      "gate": 0,
+      "warn": 11,
+      "info": 6
+    },
+    "findings": [
+      {
+        "id": "palette.contrast.light.accent-on-background",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 2.22,
+        "threshold": 3.0,
+        "message": "light: accent #d4a83f on background #ffffff is 2.22:1, below 3.0:1 (accent fill against the page (needs a label or border if lower); WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.light.accent",
+          "from": "#d4a83f",
+          "to": "#a87320",
+          "how": "use accent-600 (same scale)",
+          "ratio_after": 4.09
+        },
+        "roles": [
+          "light.accent",
+          "light.background"
+        ]
+      },
+      {
+        "id": "palette.distinct.light.success-primary",
+        "component": "palette",
+        "severity": "warn",
+        "measured": 6.76,
+        "threshold": 10.0,
+        "message": "light: success #087868 and primary #0f6b4f are only CIEDE2000 6.8 apart; users may read one as the other",
+        "suggested_fix": {
+          "change": "modes.light.success",
+          "from": "#087868",
+          "to": "#208474",
+          "how": "lighten by OKLCH L +0.04, same hue"
+        },
+        "roles": [
+          "light.success",
+          "light.primary"
+        ]
+      },
+      {
+        "id": "palette.contrast.light.border-on-background",
+        "component": "palette",
+        "severity": "info",
+        "measured": 1.25,
+        "threshold": 3.0,
+        "message": "light: border #e3e7e5 on background #ffffff is 1.25:1, below 3.0:1 (borders: dividers are exempt, input outlines need 3:1; WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.light.border",
+          "from": "#e3e7e5",
+          "to": "#6a7671",
+          "how": "use neutral-500 (same scale)",
+          "ratio_after": 4.73
+        },
+        "roles": [
+          "light.border",
+          "light.background"
+        ]
+      },
+      {
+        "id": "palette.contrast.dark.border-on-background",
+        "component": "palette",
+        "severity": "info",
+        "measured": 1.89,
+        "threshold": 3.0,
+        "message": "dark: border #36453e on background #07120e is 1.89:1, below 3.0:1 (borders: dividers are exempt, input outlines need 3:1; WCAG 2, no rounding)",
+        "suggested_fix": {
+          "change": "modes.dark.border",
+          "from": "#36453e",
+          "to": "#6a7671",
+          "how": "use neutral-500 (same scale)",
+          "ratio_after": 4.03
+        },
+        "roles": [
+          "dark.border",
+          "dark.background"
+        ]
+      },
+      {
+        "id": "palette.structure.lightness-range",
+        "component": "palette",
+        "severity": "info",
+        "measured": [
+          39.9,
+          71.1
+        ],
+        "threshold": [
+          30,
+          85
+        ],
+        "message": "no brand/action colour is very light (L* >= 85) and none is very dark (L* <= 30); the neutrals carry the extremes, which is fine for most identities",
+        "suggested_fix": null,
+        "roles": [
+          "brand",
+          "light.primary",
+          "light.accent"
+        ]
+      },
+      {
+        "id": "type.display+text.coverage.ar_Arab.extended",
+        "component": "type",
+        "severity": "info",
+        "measured": "24/40",
+        "threshold": "100% auxiliary + punctuation",
+        "message": "Readex Pro lacks Arabic auxiliary/punctuation characters: ‌ ‍ ‏ پ چ ژ ڜ ڢ ڥ ڧ ڨ ک (+4)",
+        "suggested_fix": "fine if the brand never writes them (loanwords, names); else another family"
+      },
+      {
+        "id": "type.display+text.web-weight",
+        "component": "type",
+        "severity": "info",
+        "measured": 65,
+        "threshold": null,
+        "message": "Readex Pro: ~65 KB WOFF2 for the brief's characters (one variable file, all weights; estimate)",
+        "suggested_fix": null
+      },
+      {
+        "id": "logo.ids",
+        "component": "logo",
+        "severity": "info",
+        "measured": null,
+        "threshold": null,
+        "message": "symbol.svg: 5 element(s) without an id",
+        "suggested_fix": "give every primitive a semantic id so edits change one element per round"
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.22,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "full-color: brand-2 #d4a83f on #ffffff is 2.22:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.22,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "on-light-background: brand-2 #d4a83f on #ffffff is 2.22:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.contrast",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 2.22,
+        "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+        "message": "symbol-only: brand-2 #d4a83f on #ffffff is 2.22:1",
+        "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+        "roles": [
+          "brand-2"
+        ]
+      },
+      {
+        "id": "logo.thin-feature",
+        "component": "logo",
+        "severity": "warn",
+        "measured": {
+          "stroke_px2": 0.38,
+          "gap_px2": 9.8
+        },
+        "threshold": ">= 1 px = 4.2 units (heuristic, uncalibrated)",
+        "message": "symbol at 24 px (min size): strokes/gaps thinner than 1 px (lost 0.38 px², clogged 9.8 px²)",
+        "suggested_fix": "add symbol_small_svg for small sizes, or raise logo.min_size.px (or thicken the thin part / widen the gap)"
+      },
+      {
+        "id": "logo.small-size",
+        "component": "logo",
+        "severity": "warn",
+        "measured": {
+          "stroke_px2": 0.3,
+          "gap_px2": 12.66
+        },
+        "threshold": "1 px (raster erosion test, heuristic, uncalibrated)",
+        "message": "symbol at 16 px: features narrower than 1 px (lost 0.3 px², clogged 12.66 px²)",
+        "suggested_fix": "add or simplify symbol-small.svg: fewer, bolder parts"
+      },
+      {
+        "id": "logo.detail-creep",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 28,
+        "threshold": "relative",
+        "message": "symbol anchors grew 15 -> 28 without a named defect",
+        "suggested_fix": "name the one defect this round fixes in logo.defect, or remove the addition"
+      },
+      {
+        "id": "logo.near-equal",
+        "component": "logo",
+        "severity": "warn",
+        "measured": 12,
+        "threshold": "equal, or > 4% / 2° apart (tolerance to calibrate)",
+        "message": "almost-equal values in the symbol: path-1 20.98 vs path-3 21.25; path-1 20.98 vs path-3 21.25; path-2 159.02 vs path-3 158.75",
+        "suggested_fix": "make repeated parts share one exact value"
+      },
+      {
+        "id": "cohesion.no-default-free-set",
+        "component": "cohesion",
+        "severity": "warn",
+        "measured": null,
+        "threshold": null,
+        "message": "every set uses at least one AI-defaults item; build one set without any",
+        "suggested_fix": null
+      },
+      {
+        "id": "i18n.missing",
+        "component": "card",
+        "severity": "warn",
+        "measured": 34,
+        "threshold": 0,
+        "message": "no ar translation of the tool text; 34 label(s) shown in English",
+        "suggested_fix": "translate assets/i18n/en.json (keep keys and {placeholders}) to ar and save it as <work>/i18n.json with \"_lang\": \"ar\", then re-run"
+      }
+    ],
+    "defaults": {
+      "matched": [
+        "gold-brass-accent",
+        "logo-literal-object"
+      ]
+    }
+  },
+  "palette_build": {
+    "strategy": null,
+    "accent": null,
+    "light_bg": "#ffffff",
+    "dark_bg": null,
+    "neutral_tint": null,
+    "neutral_chroma": null,
+    "extra": []
+  }
+}

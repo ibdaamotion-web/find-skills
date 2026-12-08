@@ -1,0 +1,457 @@
+{
+ "schema": "brand-identity/sets@1",
+ "sets": [
+  {
+   "identity": {
+    "set": {
+     "id": "A",
+     "name": "الكعبة والباب",
+     "recommended": true,
+     "mechanism": "الكعبة من الأمام بحزام الكسوة الذهبي وبابها الذهبي: نفس المستطيلات القايمة بتحدد الخط الكوفي الهندسي والأخضر الغامق مع الذهبي.",
+     "expression_move": "باب الكعبة الذهبي هو أكتر حاجة بتلفت النظر.",
+     "differs_by": "أبسط وأنضف من كعبات المنافسين المرسومة بتفاصيل كتير؛ شكل هندسي يتقري حتى في 16 بكسل."
+    },
+    "axes": {
+     "warm_cool": -1,
+     "classic_contemporary": 0,
+     "quiet_loud": -1
+    },
+    "type": {
+     "pairing_mode": "contrast",
+     "display": {
+      "family": "Reem Kufi",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       600
+      ],
+      "location": {
+       "wght": 600
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+     },
+     "text": {
+      "family": "IBM Plex Sans Arabic",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       400,
+       600
+      ],
+      "location": {},
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+     },
+     "mono": null
+    },
+    "logo": {
+     "type": "symbol+wordmark",
+     "concept": "الكعبة من الأمام وبابها: بنوصّلك لحد الباب.",
+     "symbol": "logo/symbol.svg",
+     "wordmark": {
+      "text": "آل البسيوني",
+      "role": "display",
+      "location": null,
+      "tracking": 0,
+      "case": "as-is"
+     },
+     "monogram": null,
+     "lockups": [
+      "horizontal",
+      "stacked"
+     ],
+     "colors": {
+      "kaaba": "primary",
+      "kiswa": "brand-2",
+      "wordmark": "primary"
+     },
+     "tags": [
+      "literal-object"
+     ],
+     "clear_space": {
+      "unit": "cap-height",
+      "multiple": 1,
+      "inferred": true
+     },
+     "min_size": {
+      "px": 24,
+      "mm": 8
+     },
+     "defect": "الحزام والباب كانوا بيختفوا في نسخة اللون الواحد؛ اتفصلوا بفراغ."
+    },
+    "palette_build": {
+     "strategy": null,
+     "accent": null,
+     "light_bg": "#f7f3ea",
+     "dark_bg": null,
+     "neutral_tint": null,
+     "neutral_chroma": null,
+     "extra": []
+    },
+    "defaults_used": [
+     {
+      "id": "gold-brass-accent",
+      "why": "العميل طلب الأخضر والذهبي"
+     },
+     {
+      "id": "logo-literal-object",
+      "why": "العميل طلب إن اللوجو يكون الكعبة"
+     },
+     {
+      "id": "cream-ground",
+      "why": "أرضية فاتحة دافية تشيل الأخضر والذهبي من غير ما تبقى طبية"
+     }
+    ],
+    "rationale": [
+     {
+      "claim": "القوس المدبب جاي من فكرة الرحلة من الباب وراجع، مش من رمز ديني مباشر.",
+      "evidence": "judgement",
+      "source": "brief"
+     }
+    ]
+   },
+   "palette": {
+    "schema": "brand-identity/palette@1",
+    "name": "الكعبة والباب",
+    "direction": "أخضر غامق وذهبي دافي على أرضية حجر فاتح.",
+    "brand": [
+     {
+      "id": "brand-1",
+      "name": "الأخضر",
+      "hex": "#1d4a3c",
+      "source": "chosen",
+      "locked": true,
+      "usage": "اللوجو، العناوين، الخلفيات",
+      "print": null
+     },
+     {
+      "id": "brand-2",
+      "name": "الذهبي",
+      "hex": "#c9a24a",
+      "source": "chosen",
+      "locked": true,
+      "usage": "حزام الكسوة في اللوجو، التفاصيل والأزرار",
+      "print": null
+     }
+    ],
+    "feels": [
+     "آمن",
+     "وقور",
+     "دافي"
+    ]
+   },
+   "symbol_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g id=\"kaaba\" data-color=\"primary\"><path fill-rule=\"evenodd\" d=\"M16 14 H84 V88 H16 Z M16 26 H84 V39 H16 Z M56 48 H74 V78 H56 Z\"/></g><g id=\"kiswa\" data-color=\"brand-2\"><rect x=\"16\" y=\"28.5\" width=\"68\" height=\"8\"/><rect x=\"58.5\" y=\"50.5\" width=\"13\" height=\"25\"/></g></svg>",
+   "symbol_small_svg": null,
+   "wordmark_detail_svg": null
+  },
+  {
+   "identity": {
+    "set": {
+     "id": "B",
+     "name": "الكعبة المجسمة",
+     "recommended": false,
+     "mechanism": "الكعبة مجسمة بزاوية: وشّين وسقف مفصولين بخط أبيض، حزام ذهبي يلف الوشين، وخط عربي حديث مستدير وأخضر زمردي فاتح.",
+     "expression_move": "الحزام الذهبي اللي بيلف الوشين.",
+     "differs_by": "الإحساس بالعمق والحركة بيدّي شكل حديث يناسب السوشيال والأبلكيشن والحجز أونلاين."
+    },
+    "axes": {
+     "warm_cool": 1,
+     "classic_contemporary": 2,
+     "quiet_loud": 0
+    },
+    "type": {
+     "pairing_mode": "single-family",
+     "display": {
+      "family": "Readex Pro",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       600
+      ],
+      "location": {
+       "wght": 600
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+     },
+     "text": {
+      "family": "Readex Pro",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       400,
+       600
+      ],
+      "location": {
+       "wght": 400
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "sans-serif",
+      "file": null
+     },
+     "mono": null
+    },
+    "logo": {
+     "type": "symbol+wordmark",
+     "concept": "الكعبة مجسمة كأنك واقف قدامها في الطواف.",
+     "symbol": "logo/symbol.svg",
+     "wordmark": {
+      "text": "آل البسيوني",
+      "role": "display",
+      "location": null,
+      "tracking": 0,
+      "case": "as-is"
+     },
+     "monogram": null,
+     "lockups": [
+      "horizontal",
+      "stacked"
+     ],
+     "colors": {
+      "cube": "primary",
+      "band": "brand-2",
+      "wordmark": "primary"
+     },
+     "tags": [
+      "literal-object"
+     ],
+     "clear_space": {
+      "unit": "cap-height",
+      "multiple": 1,
+      "inferred": true
+     },
+     "min_size": {
+      "px": 24,
+      "mm": 8
+     }
+    },
+    "palette_build": {
+     "strategy": null,
+     "accent": null,
+     "light_bg": "#ffffff",
+     "dark_bg": null,
+     "neutral_tint": null,
+     "neutral_chroma": null,
+     "extra": []
+    },
+    "defaults_used": [
+     {
+      "id": "gold-brass-accent",
+      "why": "العميل طلب الأخضر والذهبي"
+     },
+     {
+      "id": "logo-literal-object",
+      "why": "العميل طلب إن اللوجو يكون الكعبة"
+     }
+    ],
+    "rationale": [
+     {
+      "claim": "الدايرة بتلمّح للطواف من غير ما ترسم الكعبة.",
+      "evidence": "judgement",
+      "source": "brief"
+     }
+    ]
+   },
+   "palette": {
+    "schema": "brand-identity/palette@1",
+    "name": "الكعبة المجسمة",
+    "direction": "أخضر زمردي وذهبي لامع على أبيض الإحرام.",
+    "brand": [
+     {
+      "id": "brand-1",
+      "name": "الأخضر",
+      "hex": "#0f6b4f",
+      "source": "chosen",
+      "locked": true,
+      "usage": "اللوجو، العناوين، الخلفيات",
+      "print": null
+     },
+     {
+      "id": "brand-2",
+      "name": "الذهبي",
+      "hex": "#d4a83f",
+      "source": "chosen",
+      "locked": true,
+      "usage": "حزام الكسوة في اللوجو، التفاصيل والأزرار",
+      "print": null
+     }
+    ],
+    "feels": [
+     "حديث",
+     "واضح",
+     "حي"
+    ]
+   },
+   "symbol_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g id=\"cube\" data-color=\"primary\"><path d=\"M12 27.5 L48.5 41.5 V94 L12 80 Z\"/><path d=\"M51.5 41.5 L88 27.5 V80 L51.5 94 Z\"/><path d=\"M14 24.5 L50 10.5 L86 24.5 L50 38.5 Z\"/></g><g id=\"band\" data-color=\"brand-2\"><path d=\"M12 36 L48.5 50 V58 L12 44 Z\"/><path d=\"M51.5 50 L88 36 V44 L51.5 58 Z\"/></g></svg>",
+   "symbol_small_svg": null,
+   "wordmark_detail_svg": null
+  },
+  {
+   "identity": {
+    "set": {
+     "id": "C",
+     "name": "ختم آل البسيوني",
+     "recommended": false,
+     "mechanism": "ختم دايري أخضر جواه الكعبة مفرّغة بحزامها الذهبي، واسم العيلة بخط الرقعة، وأخضر شبه أسود مع ذهبي عتيق على ورق قديم.",
+     "expression_move": "اسم آل البسيوني بخط الرقعة.",
+     "differs_by": "بيبرز اسم العيلة وتاريخها جنب الكعبة؛ مناسب لكبار السن والعملاء القدام."
+    },
+    "axes": {
+     "warm_cool": -2,
+     "classic_contemporary": -2,
+     "quiet_loud": 1
+    },
+    "type": {
+     "pairing_mode": "contrast",
+     "display": {
+      "family": "Aref Ruqaa",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       700
+      ],
+      "location": {},
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "serif",
+      "file": null
+     },
+     "text": {
+      "family": "Noto Naskh Arabic",
+      "source": "google",
+      "license": "OFL-1.1",
+      "weights": [
+       400,
+       600
+      ],
+      "location": {
+       "wght": 400
+      },
+      "features": [],
+      "case": "as-is",
+      "tracking": 0,
+      "fallback": "serif",
+      "file": null
+     },
+     "mono": null
+    },
+    "logo": {
+     "type": "symbol+wordmark",
+     "concept": "ختم العيلة وفي قلبه الكعبة.",
+     "symbol": "logo/symbol.svg",
+     "wordmark": {
+      "text": "آل البسيوني",
+      "role": "display",
+      "location": null,
+      "tracking": 0,
+      "case": "as-is"
+     },
+     "monogram": null,
+     "lockups": [
+      "horizontal",
+      "stacked"
+     ],
+     "colors": {
+      "seal": "primary",
+      "kiswa": "brand-2",
+      "wordmark": "primary"
+     },
+     "tags": [
+      "circle-container",
+      "literal-object"
+     ],
+     "clear_space": {
+      "unit": "cap-height",
+      "multiple": 1,
+      "inferred": true
+     },
+     "min_size": {
+      "px": 24,
+      "mm": 8
+     },
+     "defect": "الكعبة كانت مفرغة وبتتقري كإطار؛ بقت مصمتة جوه حلقة الختم."
+    },
+    "palette_build": {
+     "strategy": null,
+     "accent": null,
+     "light_bg": "#f4ede1",
+     "dark_bg": null,
+     "neutral_tint": null,
+     "neutral_chroma": null,
+     "extra": []
+    },
+    "defaults_used": [
+     {
+      "id": "gold-brass-accent",
+      "why": "العميل طلب الأخضر والذهبي"
+     },
+     {
+      "id": "logo-literal-object",
+      "why": "العميل طلب إن اللوجو يكون الكعبة"
+     },
+     {
+      "id": "cream-ground",
+      "why": "أرضية فاتحة دافية تشيل الأخضر والذهبي من غير ما تبقى طبية"
+     },
+     {
+      "id": "logo-circle-container",
+      "why": "الدايرة هنا ختم العيلة، وهي فكرة الاتجاه ده"
+     }
+    ],
+    "rationale": [
+     {
+      "claim": "اسم العيلة هو الأصل اللي محدش من المنافسين يقدر ياخده.",
+      "evidence": "judgement",
+      "source": "brief"
+     }
+    ]
+   },
+   "palette": {
+    "schema": "brand-identity/palette@1",
+    "name": "ختم آل البسيوني",
+    "direction": "أخضر شبه أسود وذهبي عتيق على ورق فاتح.",
+    "brand": [
+     {
+      "id": "brand-1",
+      "name": "الأخضر",
+      "hex": "#123528",
+      "source": "chosen",
+      "locked": true,
+      "usage": "اللوجو، العناوين، الخلفيات",
+      "print": null
+     },
+     {
+      "id": "brand-2",
+      "name": "الذهبي",
+      "hex": "#b08d57",
+      "source": "chosen",
+      "locked": true,
+      "usage": "حزام الكسوة في اللوجو، التفاصيل والأزرار",
+      "print": null
+     }
+    ],
+    "feels": [
+     "أصيل",
+     "عائلي",
+     "موثوق"
+    ]
+   },
+   "symbol_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><g id=\"seal\" data-color=\"primary\"><path fill-rule=\"evenodd\" d=\"M2 50 A48 48 0 1 0 98 50 A48 48 0 1 0 2 50 Z M10 50 A40 40 0 1 0 90 50 A40 40 0 1 0 10 50 Z\"/><path fill-rule=\"evenodd\" d=\"M29 26 H71 V76 H29 Z M29 34 H71 V44 H29 Z\"/></g><g id=\"kiswa\" data-color=\"brand-2\"><rect x=\"29\" y=\"36\" width=\"42\" height=\"6\"/></g></svg>",
+   "symbol_small_svg": null,
+   "wordmark_detail_svg": null
+  }
+ ]
+}

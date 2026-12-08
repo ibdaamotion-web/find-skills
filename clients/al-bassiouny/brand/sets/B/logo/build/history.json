@@ -1,0 +1,12 @@
+[
+  {
+    "sha256": "09703de9189a471bb83b1d7b60fb60acf6f3068e35cd8f3677522b58d25833ca",
+    "anchors": 15,
+    "defect": ""
+  },
+  {
+    "sha256": "a5956b7f180a2cb17d5ce8de2372c6c803300430a40513b754ff69979033810e",
+    "anchors": 28,
+    "defect": ""
+  }
+]

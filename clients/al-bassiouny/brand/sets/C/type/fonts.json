@@ -1,0 +1,25 @@
+{
+  "display": {
+    "family": "Aref Ruqaa",
+    "file": "/root/.cache/brand-identity/fonts/google/ofl/arefruqaa/ArefRuqaa-Bold.ttf",
+    "location": {
+      "wght": 700
+    },
+    "weights": [
+      700
+    ],
+    "features": []
+  },
+  "text": {
+    "family": "Noto Naskh Arabic",
+    "file": "/root/.cache/brand-identity/fonts/instances/NotoNaskhArabic-30f21b7da2ae03c1.ttf",
+    "location": {
+      "wght": 400
+    },
+    "weights": [
+      400,
+      600
+    ],
+    "features": []
+  }
+}

@@ -1,0 +1,184 @@
+{
+ "units": "wordmark: cap height 100, cap top y=0, baseline y=100, x from the pen origin; index = data-glyph",
+ "text": "آل البسيوني",
+ "glyphs": [
+  {
+   "index": 1,
+   "char": "آ",
+   "x0": 495.9,
+   "x1": 538.93,
+   "pen_x": 502.32,
+   "advance": 33.74,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     505.74,
+     523.09
+    ]
+   ]
+  },
+  {
+   "index": 2,
+   "char": "ل",
+   "x0": 441.53,
+   "x1": 498.91,
+   "pen_x": 438.11,
+   "advance": 64.21,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     481.56,
+     498.91
+    ]
+   ]
+  },
+  {
+   "index": 3,
+   "char": " ",
+   "x0": null,
+   "x1": null,
+   "pen_x": 420.36,
+   "advance": 17.76,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": []
+  },
+  {
+   "index": 4,
+   "char": "ا",
+   "x0": 390.03,
+   "x1": 420.36,
+   "pen_x": 386.61,
+   "advance": 33.74,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     390.03,
+     407.38
+    ]
+   ]
+  },
+  {
+   "index": 5,
+   "char": "ل",
+   "x0": 353.14,
+   "x1": 383.2,
+   "pen_x": 355.87,
+   "advance": 30.74,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     365.85,
+     383.2
+    ]
+   ]
+  },
+  {
+   "index": 6,
+   "char": "ب",
+   "x0": 312.16,
+   "x1": 358.61,
+   "pen_x": 314.89,
+   "advance": 40.98,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     324.86,
+     342.21
+    ]
+   ]
+  },
+  {
+   "index": 7,
+   "char": "س",
+   "x0": 216.53,
+   "x1": 317.62,
+   "pen_x": 219.26,
+   "advance": 95.63,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     229.23,
+     246.58
+    ],
+    [
+     256.56,
+     273.91
+    ],
+    [
+     283.88,
+     301.23
+    ]
+   ]
+  },
+  {
+   "index": 8,
+   "char": "ي",
+   "x0": 169.81,
+   "x1": 221.99,
+   "pen_x": 178.28,
+   "advance": 40.98,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     188.25,
+     205.6
+    ]
+   ]
+  },
+  {
+   "index": 9,
+   "char": "و",
+   "x0": 127.05,
+   "x1": 181.01,
+   "pen_x": 123.63,
+   "advance": 54.64,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": []
+  },
+  {
+   "index": 10,
+   "char": "ن",
+   "x0": 90.16,
+   "x1": 120.22,
+   "pen_x": 92.9,
+   "advance": 30.74,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     102.87,
+     120.22
+    ]
+   ]
+  },
+  {
+   "index": 11,
+   "char": "ي",
+   "x0": 3.42,
+   "x1": 95.63,
+   "pen_x": 0.0,
+   "advance": 92.9,
+   "cap_top": 0,
+   "baseline": 100,
+   "stems": [
+    [
+     21.21,
+     40.6
+    ],
+    [
+     49.14,
+     68.75
+    ]
+   ]
+  }
+ ]
+}

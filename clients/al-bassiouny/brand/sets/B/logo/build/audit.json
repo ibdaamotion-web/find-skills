@@ -1,0 +1,92 @@
+{
+  "schema": "brand-identity/audit@1",
+  "findings": [
+    {
+      "id": "logo.ids",
+      "component": "logo",
+      "severity": "info",
+      "measured": null,
+      "threshold": null,
+      "message": "symbol.svg: 5 element(s) without an id",
+      "suggested_fix": "give every primitive a semantic id so edits change one element per round"
+    },
+    {
+      "id": "logo.contrast",
+      "component": "logo",
+      "severity": "warn",
+      "measured": 2.22,
+      "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+      "message": "full-color: brand-2 #d4a83f on #ffffff is 2.22:1",
+      "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+      "roles": [
+        "brand-2"
+      ]
+    },
+    {
+      "id": "logo.contrast",
+      "component": "logo",
+      "severity": "warn",
+      "measured": 2.22,
+      "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+      "message": "on-light-background: brand-2 #d4a83f on #ffffff is 2.22:1",
+      "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+      "roles": [
+        "brand-2"
+      ]
+    },
+    {
+      "id": "logo.contrast",
+      "component": "logo",
+      "severity": "warn",
+      "measured": 2.22,
+      "threshold": ">= 3.0:1 (WCAG 2.2 SC 1.4.11, practice)",
+      "message": "symbol-only: brand-2 #d4a83f on #ffffff is 2.22:1",
+      "suggested_fix": "use a one-colour version on this ground, or declare logo.device tile|outline",
+      "roles": [
+        "brand-2"
+      ]
+    },
+    {
+      "id": "logo.thin-feature",
+      "component": "logo",
+      "severity": "warn",
+      "measured": {
+        "stroke_px2": 0.38,
+        "gap_px2": 9.8
+      },
+      "threshold": ">= 1 px = 4.2 units (heuristic, uncalibrated)",
+      "message": "symbol at 24 px (min size): strokes/gaps thinner than 1 px (lost 0.38 px², clogged 9.8 px²)",
+      "suggested_fix": "add symbol_small_svg for small sizes, or raise logo.min_size.px (or thicken the thin part / widen the gap)"
+    },
+    {
+      "id": "logo.small-size",
+      "component": "logo",
+      "severity": "warn",
+      "measured": {
+        "stroke_px2": 0.3,
+        "gap_px2": 12.66
+      },
+      "threshold": "1 px (raster erosion test, heuristic, uncalibrated)",
+      "message": "symbol at 16 px: features narrower than 1 px (lost 0.3 px², clogged 12.66 px²)",
+      "suggested_fix": "add or simplify symbol-small.svg: fewer, bolder parts"
+    },
+    {
+      "id": "logo.detail-creep",
+      "component": "logo",
+      "severity": "warn",
+      "measured": 28,
+      "threshold": "relative",
+      "message": "symbol anchors grew 15 -> 28 without a named defect",
+      "suggested_fix": "name the one defect this round fixes in logo.defect, or remove the addition"
+    },
+    {
+      "id": "logo.near-equal",
+      "component": "logo",
+      "severity": "warn",
+      "measured": 12,
+      "threshold": "equal, or > 4% / 2° apart (tolerance to calibrate)",
+      "message": "almost-equal values in the symbol: path-1 20.98 vs path-3 21.25; path-1 20.98 vs path-3 21.25; path-2 159.02 vs path-3 158.75",
+      "suggested_fix": "make repeated parts share one exact value"
+    }
+  ]
+}

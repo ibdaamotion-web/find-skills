@@ -1,0 +1,43 @@
+{
+  "schema": "brand-identity/brief@1",
+  "brand": "آل البسيوني",
+  "tagline": "رحلتك في أمان",
+  "site": null,
+  "languages": [
+    "ar",
+    "en"
+  ],
+  "doc_lang": "ar",
+  "numbers": false,
+  "components": {
+    "logo": "new",
+    "type": "new",
+    "palette": "new"
+  },
+  "sources": {},
+  "sets": 3,
+  "sector": "سياحة دينية — حج وعمرة",
+  "audience": "أسر مصرية وكبار سن يخططوا لرحلة حج أو عمرة",
+  "attributes": [
+    "أمان",
+    "رعاية عائلية",
+    "وقار"
+  ],
+  "competitors": [
+    "Hajj & Umrah agencies in Egypt"
+  ],
+  "axes": [],
+  "copy": {
+    "sentence": {
+      "ar": "من بيتك لحد ما ترجع، إحنا معاك في كل خطوة من رحلة العمرة.",
+      "en": "From your door and back home, we walk every step of your Umrah with you."
+    },
+    "nav": [
+      "البرامج",
+      "الحج",
+      "العمرة",
+      "تواصل"
+    ],
+    "cta": "احجز رحلتك"
+  }
+}

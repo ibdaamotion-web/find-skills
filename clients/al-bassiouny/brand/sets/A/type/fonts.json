@@ -1,0 +1,25 @@
+{
+  "display": {
+    "family": "Reem Kufi",
+    "file": "/root/.cache/brand-identity/fonts/instances/ReemKufi-ea5cd01ae7031497.ttf",
+    "location": {
+      "wght": 600
+    },
+    "weights": [
+      600
+    ],
+    "features": []
+  },
+  "text": {
+    "family": "IBM Plex Sans Arabic",
+    "file": "/root/.cache/brand-identity/fonts/google/ofl/ibmplexsansarabic/IBMPlexSansArabic-Regular.ttf",
+    "location": {
+      "wght": 400
+    },
+    "weights": [
+      400,
+      600
+    ],
+    "features": []
+  }
+}
