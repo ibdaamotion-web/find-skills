@@ -49,3 +49,17 @@ let d='';for(const [x,y] of [[0,0],[s,0],[0,s],[s,s]]){d+=sq(x,y,h*0.94,0)+sq(x,
 return `<pattern id="st" width="${s}" height="${s}" patternUnits="userSpaceOnUse"><path d="${d}" fill="none" stroke="#ffffff" stroke-opacity=".028" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e6c068" stroke-opacity=".06" stroke-width="1"/></pattern>`}
 function brandBg3(){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect();
 bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs>${strap()}</defs><rect width="100%" height="100%" fill="url(#st)"/></svg>`)}
+function kiswa(){const W=300,H=110;
+const zig=(y)=>{let d=`M0 ${y}`;for(let x=0;x<=W;x+=25)d+=` L${x} ${y+((x/25)%2?-7:7)}`;return d};
+const txt=(x,y)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Ruqaa" font-size="30" fill="#e6c068" fill-opacity=".075">لبيك اللهم لبيك</text>`;
+const med=(x,y)=>`<g fill="none" stroke="#e6c068" stroke-opacity=".08" stroke-width="1"><path d="M${x} ${y-9} L${x+9} ${y} L${x} ${y+9} L${x-9} ${y}Z"/><circle cx="${x}" cy="${y}" r="3"/></g>`;
+return `<pattern id="kz" width="${W}" height="${H*2}" patternUnits="userSpaceOnUse">
+<path d="${zig(0)} ${zig(H).replace('M','M')} ${zig(H*2)}" fill="none" stroke="#e6c068" stroke-opacity=".07" stroke-width="1.2"/>
+<path d="${zig(6)} ${zig(H+6)}" fill="none" stroke="#ffffff" stroke-opacity=".03" stroke-width="1"/>
+${txt(W*0.5,H*0.62)}${med(0,H*0.5)}${med(W,H*0.5)}
+${txt(0,H*1.62)}${txt(W,H*1.62)}${med(W*0.5,H*1.5)}</pattern>`}
+function brandBg4(){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect();
+bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs>${kiswa()}</defs><rect width="100%" height="100%" fill="url(#kz)"/></svg>`)}
+function brandBg4(){const bg=document.querySelector('.bg'),b=bg.getBoundingClientRect();
+const holes=[...document.querySelectorAll('.name,.sub,h1,.tags')].map(e=>{const r=e.getBoundingClientRect(),p=28;return `<rect x="${r.left-b.left-p}" y="${r.top-b.top-p}" width="${r.width+2*p}" height="${r.height+2*p}" rx="30" fill="#000"/>`}).join('');
+bg.insertAdjacentHTML('afterbegin',`<svg style="position:absolute;inset:0" width="${b.width}" height="${b.height}"><defs>${kiswa()}<filter id="bl"><feGaussianBlur stdDeviation="14"/></filter><mask id="hm"><rect width="100%" height="100%" fill="#fff"/><g filter="url(#bl)">${holes}</g></mask></defs><rect width="100%" height="100%" fill="url(#kz)" mask="url(#hm)"/></svg>`)}
