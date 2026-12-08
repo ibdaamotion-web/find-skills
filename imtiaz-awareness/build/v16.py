@@ -50,4 +50,5 @@ a(type="bg", src="16-05b", t0=62.3, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=62.3, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>عايزك تصحى بكرة بخير", size=62, t0=63.7, t1=END, x=540, y=930)
 a(type="share", text="شاركه قبل ليلة الشتا الجاية", t0=65.6, t1=END, x=540, y=1130)
+S.contact(62.3)
 S.save()

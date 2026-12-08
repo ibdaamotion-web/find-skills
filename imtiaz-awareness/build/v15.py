@@ -40,4 +40,5 @@ a(type="bg", src="15-04a", t0=47.5, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=47.5, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>عينك أمانة", size=66, t0=48.6, t1=END, x=540, y=930)
 a(type="share", text="في كل بيت قطرة مفتوحة… شاركه", t0=50.0, t1=END, x=540, y=1130)
+S.contact(47.5)
 S.save()

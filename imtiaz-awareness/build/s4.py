@@ -17,6 +17,19 @@ class S4(Spec):
         return round(hits[n], 2)
     def ln(self, li): return round(next(t for (w, t), l in zip(self.W, self.LI) if l == li), 2)
     def end(self): return self.raw[-1]["e"]
+    def contact(self, t, tail=2.6):
+        self.TAIL = tail; self.TEND = t
+        self.add(type="contact", x=540, y=1370, t0=t + 0.6, t1=self.END, items=[
+            {"icon": "pin", "text": "زفتى · أول شارع أبو الحسايب<br>أمام مسجد الفخراني", "t": t + 0.6},
+            {"icon": "phone", "text": "01141130500", "t": t + 1.2}])
+    def save(self, icons=()):
+        super().save(icons)
+        if getattr(self, "TAIL", 0):
+            import json; f = __import__("common").ROOT / f"html/{self.vid}.json"; j = json.load(open(f))
+            j["dur"] = round(j["dur"] + self.TAIL, 2); te = self.T(self.TEND)
+            j["captions"] = [c for c in j["captions"] if c["w"][0][1] < te - 0.05]
+            for c in j["captions"]: c["end"] = min(c["end"], te)
+            json.dump(j, open(f, "w"), ensure_ascii=False)
     def caps(self, maxw=4, maxc=24):
         br = [i for i in range(1, len(self.LI)) if self.LI[i] != self.LI[i - 1]]
         return self.captions(maxw, maxc, breaks=br)

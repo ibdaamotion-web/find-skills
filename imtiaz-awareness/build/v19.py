@@ -43,4 +43,5 @@ a(type="bg", src="19-05b", t0=49.0, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=49.0, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>خلّي بالك من نفسك ومن اللي حواليك", size=52, t0=50.5, t1=END, x=540, y=930)
 a(type="share", text="شاركه… يمكن حد يحتاجه النهارده", t0=52.1, t1=END, x=540, y=1130)
+S.contact(49.0)
 S.save()

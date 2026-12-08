@@ -393,6 +393,12 @@ for e in spec["layers"]:
     elif ty == "donut":
         c0, cd = e.get("c0", t), e.get("cdur", 1.2); put(riser(cd, 0.25), c0); put(ding(0.3), c0 + cd)
     elif ty == "stamp": put(thud(0.5, (e.get("x", 540) - 540) / 700), t + 0.16)
+    elif ty == "contact":
+        for it in e["items"]:
+            put(whoosh_pan(0.3, 500, 3600, -1, 0.3), it["t"] - 0.08); put(pop(0.25, 0, 1.15), it["t"] + 0.22)
+            if it["icon"] == "phone":
+                for j in range(len(it["text"])): put(click(0.12, 0.3 - 0.06 * j, 2400 + 40 * j), it["t"] + 0.3 + 0.9 * j / len(it["text"]))
+                put(ding(0.22), it["t"] + 1.25)
     elif ty in ("card", "endlogo", "share"): put(pop(0.25), t)
     elif ty in ("list", "chips"):
         for i, it in enumerate(e["items"]): put(pop(0.25, 0, 1 + 0.12 * i), it["t"])

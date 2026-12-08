@@ -39,4 +39,5 @@ a(type="bg", src="14-05a", t0=49.8, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=49.8, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>بيهتم بيك وبأكل بيتك", size=62, t0=51.1, t1=END, x=540, y=930)
 a(type="share", text="شاركه مع اللي بيطبخ في بيتك", t0=53.1, t1=END, x=540, y=1130)
+S.contact(49.8)
 S.save()

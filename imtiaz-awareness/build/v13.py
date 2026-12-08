@@ -43,4 +43,5 @@ a(type="bg", src="13-05b", t0=53.86, tr="split", zoom=[1.04, 1.12], dark=0.4, bl
 a(type="endlogo", t0=53.86, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>بيهتم بيك في أي مكان", size=62, t0=55.06, t1=END, x=540, y=930)
 a(type="share", text="شاركه مع اللي بيشتغل في الأرض", t0=56.96, t1=END, x=540, y=1130)
+S.contact(53.86)
 S.save()

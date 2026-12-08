@@ -45,4 +45,5 @@ a(type="bg", src="17-05a", t0=53.0, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=53.0, t1=END, x=540, y=620)
 a(type="title", html="إحنا معمل كيميا…<br>والكيميا مش لعبة", size=62, t0=54.2, t1=END, x=540, y=930)
 a(type="share", text="شاركه مع كل اللي بينضّف البيت", t0=57.6, t1=END, x=540, y=1130)
+S.contact(53.0)
 S.save()

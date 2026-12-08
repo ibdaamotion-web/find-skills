@@ -53,4 +53,5 @@ a(type="bg", src="11-05b", t0=50.16, tr="split", zoom=[1.04, 1.12], dark=0.4, bl
 a(type="endlogo", t0=50.16, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>عشان بيتك يفضل في أمان", size=58, t0=51.62, t1=END, x=540, y=930)
 a(type="share", text="شاركه… يمكن تنقذ طفل", t0=53.9, t1=END, x=540, y=1110)
+S.contact(50.16)
 S.save()

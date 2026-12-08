@@ -43,4 +43,5 @@ a(type="bg", src="18-04b", t0=49.0, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=49.0, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>معاك من أول ثانية", size=62, t0=50.5, t1=END, x=540, y=930)
 a(type="share", text="شاركه… رد الفعل الأول بيفرق", t0=51.9, t1=END, x=540, y=1130)
+S.contact(49.0)
 S.save()

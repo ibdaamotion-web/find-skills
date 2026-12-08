@@ -53,4 +53,5 @@ a(type="bg", src="12-05a", t0=61.52, tr="split", zoom=[1.04, 1.12], dark=0.4, bl
 a(type="endlogo", t0=61.52, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>معاك في كل نَفَس", size=62, t0=63.3, t1=END, x=540, y=930)
 a(type="share", text="احفظ الفيديو… الثواني دي بتفرق", t0=65.11, t1=END, x=540, y=1130)
+S.contact(61.52)
 S.save()

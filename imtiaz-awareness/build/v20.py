@@ -41,4 +41,5 @@ a(type="bg", src="20-05b", t0=48.6, tr="split", zoom=[1.04, 1.12], dark=0.4, blu
 a(type="endlogo", t0=48.6, t1=END, x=540, y=620)
 a(type="title", html="معمل امتياز…<br>عشان أطفالنا أغلى حاجة", size=62, t0=49.6, t1=END, x=540, y=930)
 a(type="share", text="شاركه مع كل أم وأب", t0=51.7, t1=END, x=540, y=1130)
+S.contact(48.6)
 S.save()
