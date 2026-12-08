@@ -257,6 +257,7 @@ k = 0
 for e in spec["layers"]:
     ty, t = e["type"], e.get("t0", 0)
     if t < 0.3 and ty not in ("bg", "heat", "sfx"): continue
+    if ty == "bg" and t > 0.01 and e.get("punch"): put(whoosh_pan(0.35, 200, 2400, 0, 0.35), t - 0.25); put(impact(0.55), t)
     if ty == "bg" and t > 0.01:
         tr = e.get("tr")
         if tr == "whip": put(whoosh_pan(0.42, 350, 3200, e.get("dir", 1), 0.55), t - 0.2)
@@ -285,6 +286,11 @@ for e in spec["layers"]:
         if "يتشرّق" in e.get("text", ""): put(gulp(0.45), t + 0.05)
         if e.get("strike"): put(scratch(0.3, (k % 2) * 0.4 - 0.2), e["strike"])
     elif ty == "flash": pass
+    elif ty == "title" and t > 0.3: put(slide(0.22, 0.2), t - 0.05)
+    elif ty == "source" and t > 0.3: put(click(0.14, 0.5, 2600), t + 0.1)
+    elif ty == "hook" and t >= 0.3:
+        for w in e["words"]:
+            if w != "/" and len(w) > 2 and w[2]: put(pop(0.16, 0, 1.2), w[1])
     elif ty == "xfoot":
         ta = e.get("ta", t)
         if ta > 0.2: put(scanhum(1.3, 0.12), ta)

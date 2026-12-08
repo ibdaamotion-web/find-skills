@@ -344,7 +344,7 @@ function build(spec){
   else if(e.type==='title'){d=el(e.html,'ttl',`font-size:${e.size||64}px;font-weight:900;line-height:1.4;text-align:center;color:${e.color||'#fff'};white-space:nowrap;text-shadow:0 6px 24px rgba(0,0,0,.7)`);}
   if(!d)d=el('','');
   if(e.top!==undefined)d.style.top=e.top+'px';
-  if(e.type==='hook'&&e.size)d.style.fontSize=e.size+'px';
+  if(e.type==='hook'&&e.size)d.style.fontSize=e.size+'px';if(e.type==='hook'&&e.lh)d.style.lineHeight=e.lh;
   d.style.opacity=0;e.node=d;
   if(e.x!==undefined){d.style.left=e.x+'px';d.style.top=e.y+'px';d.dataset.cx=1;}
  }

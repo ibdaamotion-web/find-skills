@@ -2,7 +2,7 @@
 // node montage.js v1 video            -> out/v1-silent.mp4
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const {spawn}=require('child_process');
 const ROOT=path.resolve(__dirname,'..');
-const FONTDIR='file:///tmp/claude-0/-home-user-find-skills/8c293b01-c149-5814-b13c-7fc7e8778b32/scratchpad/fonts/node_modules/@fontsource/cairo/files';
+const FONTDIR='file://'+path.resolve(__dirname,'../build3/fonts');
 const [vid,mode,arg]=process.argv.slice(2);
 const CHECK=`(()=>{const sel='.stk,.capline,.srcbox,.hook,.li,.chip,.num,.sub,.share,.card b,.series,.timer .t,.ttl';
 const op=e=>{let o=1;for(;e&&e.nodeType===1;e=e.parentElement)o*=+getComputedStyle(e).opacity;return o};
