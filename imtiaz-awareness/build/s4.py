@@ -27,6 +27,20 @@ class S4(Spec):
         self.TAIL = tail; self.TEND = t
         self.add(type="outro", v=v, t0=t, th=th, tb=tb, ta=th + 0.9, tc=th + 1.6, t1=self.END, title=title, share=share,
                  addr="زفتى · أول شارع أبو الحسايب<br>أمام مسجد الفخراني", phone="01141130500")
+
+    HEAVY = {"list", "chips", "steps", "dial", "counter", "timer", "mythfact", "flags", "title", "stamp"}
+    def panels(self, n, seq, end_k=None, end_t=None):
+        """seq: [(raw_t, panel_k), ...] in time order -> bg layers images/NN-pKK; first is the hook (cut+punch)."""
+        TR = ["split", "blinds", "push", "split", "blinds"]
+        ov = [l for l in self.L if l["type"] != "bg"]
+        for i, (t, k) in enumerate(seq):
+            s0 = self.T(t); s1 = self.T(seq[i + 1][0]) if i + 1 < len(seq) else (self.T(end_t) if end_t else 999)
+            hit = lambda types: any(l["type"] in types and l.get("t0", 0) < s1 - 0.2 and (l.get("t1") or 999) > s0 + 0.2 for l in ov)
+            st = dict(dark=0.74, blur=2) if hit(self.HEAVY) else dict(dark=0.86) if hit({"sticker", "hook", "source"}) else dict(dark=1.0)
+            src = f"{n}-p{k:02d}"
+            if i == 0: self.add(type="bg", src=src, t0=t, cut=True, zoom=[1.03, 1.2], punch=True, **st)
+            else: self.add(type="bg", src=src, t0=t, tr=TR[i % len(TR)], zoom=[1.04, 1.15 if i % 2 else 1.12], **st)
+        if end_k: self.add(type="bg", src=f"{n}-p{end_k:02d}", t0=end_t, tr="split", zoom=[1.04, 1.1], dark=0.4, blur=5)
     def save(self, icons=()):
         super().save(icons)
         if getattr(self, "TAIL", 0):
