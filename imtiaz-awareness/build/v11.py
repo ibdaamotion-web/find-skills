@@ -50,8 +50,5 @@ a(type="sticker", text="فوق وبعيد عن إيد الأطفال", color="r"
 a(type="source", text="NHS", t0=43.2, t1=50.0)
 # end
 a(type="bg", src="11-05b", t0=50.16, tr="split", zoom=[1.04, 1.12], dark=0.4, blur=5)
-a(type="endlogo", t0=50.16, t1=END, x=540, y=620)
-a(type="title", html="معمل امتياز…<br>عشان بيتك يفضل في أمان", size=58, t0=51.62, t1=END, x=540, y=930)
-a(type="share", text="شاركه… يمكن تنقذ طفل", t0=53.9, t1=END, x=540, y=1110)
-S.contact(50.16)
+S.outro(1, 50.16, "معمل امتياز…<br>عشان بيتك يفضل في أمان", 51.62, "شاركه… يمكن تنقذ طفل", 53.9)
 S.save()

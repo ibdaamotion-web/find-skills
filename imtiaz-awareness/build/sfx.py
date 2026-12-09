@@ -245,7 +245,7 @@ def shutter(gain=0.4):  # mechanical X-ray shutter clack
     x = biquad(n(d), 900, q=2) * env(L, 0.0005, 0.02)
     x[int(SR * 0.09):] += 0.7 * biquad(n(d), 1600, q=2)[:L - int(SR * 0.09)] * env(L - int(SR * 0.09), 0.0005, 0.015)
     return gain * stereo(norm(x), 0)
-DT = {"1": (697, 1209), "2": (697, 1336), "3": (697, 1477)}
+DT = {"1": (697, 1209), "2": (697, 1336), "3": (697, 1477), "4": (770, 1209), "5": (770, 1336), "6": (770, 1477), "7": (852, 1209), "8": (852, 1336), "9": (852, 1477), "0": (941, 1336)}
 vid = sys.argv[1]
 spec = json.load(open(ROOT / f"html/{vid}.json"))
 out = np.zeros((int(SR * (spec["dur"] + 2)), 2))
@@ -393,6 +393,51 @@ for e in spec["layers"]:
     elif ty == "donut":
         c0, cd = e.get("c0", t), e.get("cdur", 1.2); put(riser(cd, 0.25), c0); put(ding(0.3), c0 + cd)
     elif ty == "stamp": put(thud(0.5, (e.get("x", 540) - 540) / 700), t + 0.16)
+    elif ty == "outro":
+        v, L, TT, SH, A, C, num = e["v"], e["t0"], e["th"], e["tb"], e["ta"], e["tc"], e["phone"]
+        def typing(t0, f=None, dur=0.9):
+            for j, ch in enumerate(num):
+                q = t0 + dur * j / len(num)
+                put(dtmf(*DT[ch]) * 0.5 if f == "dtmf" else click(0.11, 0.3 - 0.06 * j, 2300 + 45 * j), q)
+        if v == 1:
+            put(pop(0.3), L); put(chime(0.28), L + 0.1); put(slide(0.25), TT); put(pop(0.25, 0, 1.2), SH)
+            put(whoosh_pan(0.3, 500, 3600, -1, 0.3), A - 0.08); put(whoosh_pan(0.3, 500, 3600, -1, 0.3), C - 0.08); typing(C + 0.3); put(ding(0.22), C + 1.25)
+        elif v == 2:
+            put(whoosh_pan(0.4, 2400, 300, 0, 0.3), L); put(thud(0.5), L + 0.52); put(slide(0.4, 0.5), TT - 0.1)
+            put(pop(0.25, 0, 0.9), SH); put(marker(0.2), A + 0.2); typing(C + 0.25); put(bell(0.2, 1318.5), C + 1.2)
+        elif v == 3:
+            put(bloom(0.4), L - 0.1); put(shimmer(0.22), TT); put(pop(0.28, -0.2, 1.0), A); put(pop(0.28, 0.2, 1.15), C)
+            for j in range(int((0.25 + 0.07 * len(num)) / 0.035)): put(tick(0.07), C + j * 0.035)
+            put(ding(0.25), C + 0.25 + 0.07 * len(num)); put(whoosh_pan(0.35, 300, 2600, 0, 0.3), SH - 0.1)
+        elif v == 4:
+            put(whoosh_pan(0.6, 200, 2200, 0, 0.3), L - 0.25)
+            for q, pan in ((L, 0.6), (TT, 0.5), (SH, 0.4), (A, 0.5), (C, 0.6)): put(slide(0.2, 0.3), q); put(click(0.12, pan, 1800), q + 0.25)
+            typing(C + 0.3); put(ping(0.22), C + 1.25)
+        elif v == 5:
+            for k2 in range(3): put(flipsw(0.28), L + k2 * 0.25)
+            for q in (TT, A, C, SH): put(flipsw(0.25), q)
+            put(pageflip(0.25), TT); typing(C + 0.35); put(chime(0.25), C + 1.3)
+        elif v == 6:
+            put(slide(0.45, 0.6), L); put(pop(0.3), L + 0.4); put(pop(0.2, -0.4, 1.3), L + 0.8); put(pop(0.2, 0.4, 1.1), L + 0.9)
+            typing(C, "dtmf", 1.1); put(beep(1400, 0.12, 0.14), C + 1.2); put(beep(1400, 0.12, 0.14), C + 1.42)
+            put(whoosh_pan(0.35, 2400, 400, 0, 0.25), A); put(thud(0.45), A + 0.42); put(pop(0.25), SH)
+        elif v == 7:
+            put(impact(0.5), L + 0.42); put(thud(0.4), L + 0.45); put(marker(0.22, 0.6), TT); put(marker(0.2, 0.5), A)
+            typing(C + 0.1); put(scanhum(0.6, 0.08), C + 0.4); put(beep(1800, 0.1, 0.16), C + 1.0); put(thud(0.45), SH + 0.28)
+        elif v == 8:
+            put(dive(0.45), L - 0.2); put(impact(0.45), L + 0.55)
+            for q in (TT, SH, A, C): put(whoosh_pan(0.3, 800, 3000, 0, 0.18), q - 0.05)
+            for j in range(int((0.25 + 0.07 * len(num)) / 0.04)): put(softtick(0.06), C + j * 0.04)
+            put(shimmer(0.25), C + 0.25 + 0.07 * len(num))
+        elif v == 9:
+            for q, pan in ((L, 0), (A, -0.6), (C, 0.6), (SH, 0)):
+                put(whoosh_pan(0.3, 400, 3000, pan, 0.3), q - 0.05); put(clank(0.32, pan), q + 0.38)
+            put(pop(0.2), TT); typing(C + 0.3); put(ding(0.22), C + 1.25)
+        elif v == 10:
+            put(tone_glide(300, 1200, 1.0, 0.07), L); put(zap(0.25), L); put(ding(0.25), L + 1.0); put(shimmer(0.22), TT)
+            put(whoosh_pan(0.3, 2000, 600, 1, 0.2), A)
+            for z in (0.0, 0.08, 0.23, 0.38): put(zap(0.22), C + z)
+            put(pop(0.25), SH)
     elif ty == "contact":
         for it in e["items"]:
             put(whoosh_pan(0.3, 500, 3600, -1, 0.3), it["t"] - 0.08); put(pop(0.25, 0, 1.15), it["t"] + 0.22)

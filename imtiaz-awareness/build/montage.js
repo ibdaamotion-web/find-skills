@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
 const ROOT=path.resolve(__dirname,'..');
 const FONTDIR='file://'+path.resolve(__dirname,'../build3/fonts');
 const [vid,mode,arg]=process.argv.slice(2);
-const CHECK=`(()=>{const sel='.stk,.capline,.srcbox,.hook,.li,.chip,.num,.sub,.share,.card b,.series,.timer .t,.ttl,.crow span';
+const CHECK=`(()=>{const sel='.stk,.capline,.srcbox,.hook,.li,.chip,.num,.sub,.share,.card b,.series,.timer .t,.ttl,.crow span,.oTitle,.oShare,.oRow span,.oName';
 const op=e=>{let o=1;for(;e&&e.nodeType===1;e=e.parentElement)o*=+getComputedStyle(e).opacity;return o};
 const els=[...document.querySelectorAll(sel)].filter(e=>op(e)>0.6&&getComputedStyle(e).visibility!=='hidden');
 const R=els.map(e=>({n:(e.className||e.tagName)+':'+e.textContent.slice(0,18),r:e.getBoundingClientRect()}));const bad=[];

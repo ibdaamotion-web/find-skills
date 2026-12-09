@@ -50,8 +50,5 @@ a(type="flags", x=540, y=740, t0=55.6, t1=61.4, items=[{"text": "على وشه �
 a(type="sticker", text="متضغطش على بطنه أبدًا", color="r", size=70, t0=59.32, t1=61.4, x=540, y=1130, rot=-2, slam=True); S.shake(59.32, 16)
 # end
 a(type="bg", src="12-05a", t0=61.52, tr="split", zoom=[1.04, 1.12], dark=0.4, blur=5)
-a(type="endlogo", t0=61.52, t1=END, x=540, y=620)
-a(type="title", html="معمل امتياز…<br>معاك في كل نَفَس", size=62, t0=63.3, t1=END, x=540, y=930)
-a(type="share", text="احفظ الفيديو… الثواني دي بتفرق", t0=65.11, t1=END, x=540, y=1130)
-S.contact(61.52)
+S.outro(2, 61.52, "معمل امتياز…<br>معاك في كل نَفَس", 63.3, "احفظ الفيديو… الثواني دي بتفرق", 65.11)
 S.save()

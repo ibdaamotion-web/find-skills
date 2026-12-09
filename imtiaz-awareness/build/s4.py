@@ -22,6 +22,11 @@ class S4(Spec):
         self.add(type="contact", x=540, y=1370, t0=t + 0.6, t1=self.END, items=[
             {"icon": "pin", "text": "زفتى · أول شارع أبو الحسايب<br>أمام مسجد الفخراني", "t": t + 0.6},
             {"icon": "phone", "text": "01141130500", "t": t + 1.2}])
+    def outro(self, v, t, title, th, share, tb, tail=2.6):
+        """End card variant v (1-10): logo, title, share, address, phone; each variant has its own layout, motion and SFX."""
+        self.TAIL = tail; self.TEND = t
+        self.add(type="outro", v=v, t0=t, th=th, tb=tb, ta=th + 0.9, tc=th + 1.6, t1=self.END, title=title, share=share,
+                 addr="زفتى · أول شارع أبو الحسايب<br>أمام مسجد الفخراني", phone="01141130500")
     def save(self, icons=()):
         super().save(icons)
         if getattr(self, "TAIL", 0):
