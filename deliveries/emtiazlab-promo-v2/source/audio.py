@@ -1,5 +1,11 @@
 import numpy as np, scipy.signal as ss, wave
-SR=48000; D=60.0; N=int(SR*D)
+import json
+PL=json.load(open('vo/plan.json'));AN=PL['anchors']
+SR=48000; D=float(PL['D']); N=int(SR*D)
+def M(t):
+    for (a,b),(c,d) in zip(AN,AN[1:]):
+        if t<=c: return b+(t-a)*(d-b)/(c-a)
+    return AN[-1][1]
 rng=np.random.default_rng(7)
 def t_(d): return np.arange(int(SR*d))/SR
 def env(n,a=.005,r=.2,shape=3):
@@ -10,21 +16,23 @@ def hp(x,fc,o=2): b,a=ss.butter(o,fc/(SR/2),'high'); return ss.lfilter(b,a,x)
 def bp(x,f1,f2,o=2): b,a=ss.butter(o,[f1/(SR/2),f2/(SR/2)],'band'); return ss.lfilter(b,a,x)
 mus=np.zeros((N,2)); sfx=np.zeros((N,2))
 def add(buf,sig,at,g=1.0,pan=0.0):
-    i=int(at*SR);
+    if buf is sfx: at=M(at)
+    i=int(at*SR)
+    if i>=N: return
     if sig.ndim==1: sig=np.stack([sig*(1-max(0,pan)),sig*(1+min(0,pan))],1)
     j=min(N,i+len(sig)); buf[i:j]+=sig[:j-i]*g
 mtof=lambda m:440*2**((m-69)/12)
 BPM=96; beat=60/BPM
 # ---------- MUSIC ----------
 # hook 0-5: low drone + ticking pulse
-dr=t_(5.0); drone=(np.sin(2*np.pi*mtof(38)*dr)+.5*np.sin(2*np.pi*mtof(45)*dr))*np.linspace(.2,1,len(dr))*.18
+dr=t_(M(5.0)); drone=(np.sin(2*np.pi*mtof(38)*dr)+.5*np.sin(2*np.pi*mtof(45)*dr))*np.linspace(.2,1,len(dr))*.18
 add(mus,lp(drone,400),0)
-for k in range(int(5/ (beat/2))):
+for k in range(int(M(5.0)/ (beat/2))):
     tk=t_(.05); add(mus,hp(rng.standard_normal(len(tk)),5000)*env(len(tk),.001,.02)*.12,k*beat/2,pan=(.3 if k%2 else -.3))
 # main 5-60 : progression Fmaj7 - C/E - Dm7 - Gsus (each 2 bars)
 prog=[[53,57,60,64],[52,55,60,67],[50,57,60,65],[55,60,62,67]]
 bass=[41,40,38,43]
-start=5.0; bar=4*beat
+start=M(5.0); bar=4*beat
 def pad(notes,d):
     tt=t_(d); x=np.zeros(len(tt))
     for m in notes:
@@ -37,7 +45,7 @@ def kick():
 def hat():
     tt=t_(.06); return hp(rng.standard_normal(len(tt)),7000)*env(len(tt),.001,.03)*.06
 tcur=start; ci=0
-while tcur<60:
+while tcur<D:
     ch=prog[ci%4]; dur=2*bar
     add(mus,pad(ch,dur+.4),tcur,1.0)
     tb=t_(dur); bl=np.sin(2*np.pi*mtof(bass[ci%4]-12)*tb)*.16*np.minimum(1,tb/.05); add(mus,lp(bl,200)*np.minimum(1,(dur-tb)/.1),tcur)
@@ -50,14 +58,14 @@ while tcur<60:
 # music automation: lower under 30% scene pause (12.9-13.5), riser to 13.5
 tt=np.arange(N)/SR
 g=np.ones(N)
-g*=np.where((tt>12.8)&(tt<13.5),np.interp(tt,[12.8,13.0,13.5],[1,.25,.25]),1)
-g*=np.where((tt>=13.5)&(tt<14.2),np.interp(tt,[13.5,14.2],[.6,1.15]),1)
-g*=np.where((tt>=14.2)&(tt<19),1.15,1)
-g*=np.where(tt>58,np.interp(tt,[58,60],[1,0]),1)
+g*=np.where((tt>M(12.8))&(tt<M(13.5)),np.interp(tt,[M(12.8),M(13.0),M(13.5)],[1,.25,.25]),1)
+g*=np.where((tt>=M(13.5))&(tt<M(14.2)),np.interp(tt,[M(13.5),M(14.2)],[.6,1.15]),1)
+g*=np.where((tt>=M(14.2))&(tt<M(19)),1.15,1)
+g*=np.where(tt>D-2,np.interp(tt,[D-2,D],[1,0]),1)
 mus*=g[:,None]
 # riser into 13.5
 rs=t_(1.2); riser=bp(rng.standard_normal(len(rs)),300,3000)*np.linspace(0,1,len(rs))**2*.25
-add(mus,riser,12.3)
+add(mus,riser,M(13.5)-1.2)
 # ---------- SFX ----------
 def whoosh(d=.45,f1=400,f2=3000,g=.5):
     tt=t_(d); n=rng.standard_normal(len(tt)); fc=np.geomspace(f1,f2,len(tt))
@@ -136,6 +144,7 @@ add(sfx,whoosh(.4,300,3500,.35),53.65,1,-.5)
 add(sfx,whoosh(.4,300,2500,.35),54.0)
 for k in range(9): add(sfx,pop(700+k*60,.16),54.35+k*.1)
 add(sfx,shimmer(.15),55.6); add(sfx,shimmer(.15),56.0); add(sfx,pop(900,.3),58.6); add(sfx,chime(1320,.2),59.0)
+np.save("mus.npy",mus);np.save("sfx.npy",sfx)
 mix=mus*0.9+sfx*0.8
 mix=np.tanh(mix*1.2)/1.2
 fade=np.ones(N); fade[:int(.01*SR)]=np.linspace(0,1,int(.01*SR)); mix*=fade[:,None]

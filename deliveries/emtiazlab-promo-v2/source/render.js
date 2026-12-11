@@ -1,8 +1,8 @@
 const { chromium } = require('playwright');
-const mode=process.argv[2]; const fs=require('fs');
+const fs=require('fs');const mode=process.argv[2];
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:1});
  p.on('pageerror',e=>console.log('PAGEERR',e.message));
- await p.goto('file://'+__dirname+'/video.html');await p.evaluate(()=>window.ready);await p.waitForTimeout(300);
+ await p.goto('file://'+__dirname+'/video.html');await p.evaluate(()=>window.ready);if(fs.existsSync('vo/plan.json'))await p.evaluate(a=>{window.AN=a},JSON.parse(fs.readFileSync('vo/plan.json')).anchors);await p.waitForTimeout(300);
  if(mode==='stills'){const ts=process.argv[3].split(',').map(Number);fs.mkdirSync('stills',{recursive:true});
   for(const t of ts){await p.evaluate(t=>seek(t),t);await p.screenshot({path:`stills/t${t.toFixed(2)}.png`});}
  } else if(mode==='qa'){const ts=process.argv[3].split(',').map(Number);
