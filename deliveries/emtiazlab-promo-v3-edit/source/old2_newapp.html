@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo-700.ttf);font-weight:700}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-800.ttf);font-weight:800}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-900.ttf);font-weight:900}
+@font-face{font-family:Alexandria;src:url(fonts/Alexandria-800.ttf);font-weight:800}
+@font-face{font-family:Alexandria;src:url(fonts/Alexandria-900.ttf);font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:720px;height:1280px;overflow:hidden;background:#141b38}
+body{font-family:Cairo;color:#fff;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:720px;height:1280px;overflow:hidden}
+#bg{position:absolute;inset:-60px;background:
+ radial-gradient(60% 40% at 92% 92%,rgba(150,45,60,.75),rgba(150,45,60,0) 70%),
+ radial-gradient(70% 45% at 10% 100%,rgba(20,24,48,.9),rgba(20,24,48,0) 70%),
+ repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 70px,rgba(255,255,255,0) 70px 150px),
+ linear-gradient(180deg,#1f3a74 0%,#24407a 35%,#1d3263 65%,#141b38 100%)}
+.abs{position:absolute}
+.T{position:absolute;left:30px;right:30px;text-align:center;line-height:1.3;font-weight:900;white-space:nowrap}
+.T .w{display:inline-block;margin:0 5px}
+.red{color:#ff4a3d}
+.sw{position:relative;display:inline-block}.sw i{position:absolute;left:0;right:0;bottom:4px;height:8px;border-radius:6px;background:#e5392d;transform-origin:right center;z-index:-1}
+#P{position:absolute;left:210px;top:330px;width:300px;height:626px;transform-origin:150px 313px}
+.phone{position:absolute;inset:0;border-radius:50px;padding:10px;background:linear-gradient(145deg,#f4f6fb,#c9cfdc 45%,#eef1f7);box-shadow:0 0 0 2px #aab2c4 inset,0 40px 70px rgba(0,0,0,.55)}
+.screen{position:relative;width:280px;height:606px;border-radius:40px;overflow:hidden;background:#fff}
+.inner{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(.717949);overflow:hidden;background:#fff}
+.inner img{position:absolute;left:0;top:0;width:390px}
+.island{position:absolute;left:50%;top:20px;width:90px;height:26px;margin-left:-45px;border-radius:14px;background:#0a0f1e;z-index:3}
+.glare{position:absolute;inset:10px;border-radius:40px;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.16) 45%,rgba(255,255,255,0) 55%);pointer-events:none}
+.label{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#152954;font-weight:800;font-size:22px;border-radius:999px;padding:5px 18px;box-shadow:0 8px 20px rgba(0,0,0,.3);line-height:1.3}
+.label b{width:10px;height:10px;border-radius:50%;background:#e5392d}
+.ring{position:absolute;border-radius:50%;border:3px solid #e5392d}
+.card{position:absolute;border-radius:22px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.45);background:#fff}
+.card img{display:block;width:100%}
+.pill{display:inline-block;border-radius:999px;padding:6px 26px;font-weight:900;font-size:28px;line-height:1.3;white-space:nowrap}
+.pw{background:#fff;color:#152954}.pr{background:#e5392d;color:#fff}.pg{background:linear-gradient(180deg,#ffeeb0,#f0c040);color:#152954;border:2px solid #a97a12}
+.num{font-family:Alexandria;font-weight:900;direction:ltr;display:inline-block}
+.gold{background:linear-gradient(180deg,#fff8e2 0%,#ffe9a3 22%,#f0c040 50%,#c8921a 78%,#a9761b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step{position:absolute;left:70px;right:70px;height:96px;border-radius:24px;background:rgba(255,255,255,.96);color:#152954;display:flex;align-items:center;gap:18px;padding:0 22px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.step .n{width:58px;height:58px;border-radius:50%;background:#e5392d;color:#fff;font-family:Alexandria;font-weight:900;font-size:30px;display:flex;align-items:center;justify-content:center;flex:none}
+.step .x{font-weight:900;font-size:30px;white-space:nowrap;line-height:1.3}
+.step .ck{margin-right:auto;width:44px;height:44px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center}
+.tray{position:absolute;width:120px;text-align:center}
+.tray img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.45))}
+.tray div{margin-top:4px;font-weight:800;font-size:22px;line-height:1.3;white-space:nowrap}
+.sc{display:none}
+
+#tray{position:absolute;left:0;right:0;top:1120px;height:100px}
+.ti{position:absolute;width:84px;height:84px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.ti img{width:100%;height:100%;object-fit:contain}
+.big{position:absolute;width:170px;height:170px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.big img{width:100%;height:100%;object-fit:contain}
+.lab{position:absolute}
+</style></head><body><div id="stage"><div id="bg"></div>
+<div id="orbit" class="abs" style="left:60px;top:340px;width:600px;height:600px;border-radius:50%;border:2px solid rgba(229,57,45,.5)"></div>
+
+<!-- intro -->
+<div id="qm" class="abs num" style="left:0;right:0;top:250px;text-align:center;font-size:260px;line-height:1;color:#fff;text-shadow:0 16px 40px rgba(0,0,0,.45)">?</div>
+<div id="kh" class="abs" style="inset:0;display:flex;align-items:center;justify-content:center">
+ <div id="khT" style="font-weight:900;font-size:150px;line-height:1.3;color:#fff;text-shadow:0 14px 40px rgba(0,0,0,.4)">خلاص.</div></div>
+<div id="bar1" class="abs" style="left:0;right:0;top:0;height:180px;background:#e5392d"></div>
+<div id="bar2" class="abs" style="left:0;right:0;bottom:0;height:180px;background:#e5392d"></div>
+
+<!-- doctor -->
+<div id="docR" class="ring" style="left:255px;top:420px;width:210px;height:210px;border-width:5px"></div>
+<div id="doc" class="abs" style="left:265px;top:430px;width:190px;height:190px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 20px 40px rgba(0,0,0,.45)"><img src="a/doc.png" style="width:100%;height:100%"></div>
+<div id="dName" class="abs" style="left:0;right:0;top:660px;text-align:center;font-weight:900;font-size:44px;line-height:1.3">د. أحمد الهوريني</div>
+<div id="dRole" class="abs" style="left:0;right:0;top:722px;text-align:center;font-weight:700;font-size:28px;line-height:1.3;opacity:.85">مدير المعمل</div>
+<div id="dExp" class="abs" style="left:0;right:0;top:785px;text-align:center"><span class="pill pr" style="font-size:34px">خبرة <span class="num" id="expN" style="font-size:34px">+0</span> سنين</span></div>
+
+<!-- phone -->
+<div id="P"><div class="phone"><div class="screen"><div class="inner" id="inner"><img id="imA"><img id="imB"></div>
+ <div id="hl" class="abs" style="border-radius:18px;border:4px solid #e5392d;box-shadow:0 0 24px rgba(229,57,45,.8);opacity:0"></div>
+ <div id="tap" class="abs" style="width:70px;height:70px;border-radius:50%;background:rgba(229,57,45,.35);border:3px solid #e5392d;opacity:0"></div>
+ </div><div class="island"></div><div class="glare"></div></div></div>
+
+<div id="free" class="abs" style="left:450px;top:420px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b5e,#d92c20 65%,#a81d14);border:6px solid #fff;box-shadow:0 20px 40px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><div style="font-weight:900;font-size:42px;line-height:1.3">مجانًا</div></div>
+
+<!-- feature big icons + labels -->
+<div id="bi0" class="big"><img src="a/ico_tubes.png"></div><div id="bl0" class="lab"><span class="label"><b></b>أسعار التحاليل</span></div>
+<div id="bi1" class="big"><img src="a/ico_cal.png"></div><div id="bl1" class="lab"><span class="label"><b></b>الحجز والتواصل</span></div>
+<div id="bi2" class="big"><div id="waG" style="width:150px;height:150px;margin:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4be37e,#22b85a 70%);display:flex;align-items:center;justify-content:center"><svg width="92" height="92" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4z"/></svg></div></div><div id="bl2" class="lab"><span class="label"><b></b>واتساب المعمل</span></div>
+<div id="bi3" class="big"><img src="a/ico_lab.png"></div><div id="bl3" class="lab"><span class="label"><b></b>نبذة عن المعمل</span></div>
+<div id="bring" class="ring" style="width:200px;height:200px;opacity:0"></div>
+
+<!-- price results -->
+<div id="rc0" class="card" style="left:30px;top:800px;width:320px"><img src="a/res_cbc.png"></div>
+<div id="rc1" class="card" style="left:30px;top:892px;width:320px"><img src="a/res_tsh.png"></div>
+<div id="rc2" class="card" style="left:30px;top:984px;width:320px"><img src="a/res_cea.png"></div>
+<!-- info -->
+<div id="inM" class="card" style="left:40px;top:800px;width:640px"><img src="a/measure.png"></div>
+<div id="inP" class="card" style="left:40px;top:965px;width:640px"><img src="a/prep.png"></div>
+<!-- booking -->
+<div id="op0" class="abs" style="left:300px;top:805px"><span class="label" style="font-size:24px"><b></b>زيارة المعمل</span></div>
+<div id="op1" class="abs" style="left:300px;top:865px"><span class="label" style="font-size:24px"><b></b>سحب عينة من المنزل</span></div>
+<div id="op2" class="abs" style="left:300px;top:930px"><span class="pill" style="background:#22b85a;color:#fff;font-size:26px">في ضغطة واحدة</span></div>
+<!-- offers hint -->
+<div id="ofh" class="abs" style="left:20px;top:805px;width:250px;text-align:center"><span class="label" style="font-size:22px"><b></b>العروض أول بأول</span></div>
+<!-- address -->
+<div id="addr" class="abs" style="left:40px;right:40px;top:255px;height:58px;border-radius:999px;background:#fff;color:#152954;display:flex;align-items:center;gap:10px;padding:0 22px;box-shadow:0 10px 24px rgba(0,0,0,.3);overflow:hidden">
+ <svg width="26" height="34" viewBox="0 0 24 32" style="flex:none"><path fill="#e5392d" d="M12 0C5.4 0 0 5.2 0 11.7 0 20.4 12 32 12 32s12-11.6 12-20.3C24 5.2 18.6 0 12 0z"/><circle cx="12" cy="11.5" r="4.6" fill="#fff"/></svg>
+ <div id="addrT" style="font-weight:800;font-size:23px;white-space:nowrap;line-height:1.3"></div></div>
+
+<div id="tray"><div id="tt0" class="ti"><img src="a/ico_tubes.png"></div><div id="tt1" class="ti"><img src="a/ico_cal.png"></div>
+ <div id="tt2" class="ti"><div style="width:74px;height:74px;margin:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4be37e,#22b85a 70%);display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.4z"/></svg></div></div>
+ <div id="tt3" class="ti"><img src="a/ico_lab.png"></div></div>
+
+<!-- offers segment (rendered earlier from live app) -->
+<img id="seg" class="abs" style="left:0;top:0;width:720px;height:1280px;opacity:0">
+
+<!-- end card -->
+<div id="endBg" class="abs" style="inset:0;opacity:0"><div class="abs" style="inset:0;background:linear-gradient(180deg,#1f3a74,#141b38)"></div></div>
+<div id="ecard" class="abs" style="left:55px;right:55px;top:150px;height:700px;border-radius:34px;background:#fff;box-shadow:0 30px 60px rgba(0,0,0,.45);color:#152954;text-align:center">
+ <div id="eLogo" class="abs" style="left:225px;top:-56px;width:160px;height:160px;border-radius:36px;overflow:hidden;box-shadow:0 16px 30px rgba(0,0,0,.3);background:#fff"><img src="a/logo.png" style="width:100%;height:100%"></div>
+ <div id="eFree" class="abs" style="left:170px;top:-60px;transform:rotate(-12deg)"><span class="pill pr" style="font-size:24px;padding:3px 16px">مجانًا</span></div>
+ <div id="ee0" class="abs" style="left:0;right:0;top:130px;font-weight:900;font-size:40px;line-height:1.3">من غير تحميل من <span class="red">المتجر</span></div>
+ <div id="ee1" class="abs" style="left:0;right:0;top:205px;font-weight:800;font-size:30px;line-height:1.3"><span class="num" style="background:#e5392d;color:#fff;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;vertical-align:middle">1</span>&nbsp; دوس على اللينك</div>
+ <div id="ee2" class="abs" style="left:0;right:0;top:260px;font-weight:800;font-size:30px;line-height:1.3"><span class="num" style="background:#e5392d;color:#fff;border-radius:50%;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:22px;vertical-align:middle">2</span>&nbsp; وأضفه على الشاشة</div>
+ <div id="ee3" class="abs" style="left:0;right:0;top:330px"><span class="pill" style="background:#152954;color:#fff;font-family:Alexandria;font-size:30px;direction:ltr;padding:8px 32px">app.emtiazlab.com</span></div>
+ <div id="ee4" class="abs" style="left:20px;right:20px;top:420px;font-weight:700;font-size:22px;line-height:1.3;background:#eef2fa;border-radius:16px;padding:8px 10px">زفتى – أول شارع أبو الحسايب – أمام مسجد الفخراني</div>
+ <div id="ee5" class="abs" style="left:0;right:0;top:490px"><span class="pill" style="background:#22b85a;color:#fff;font-size:28px">واتساب <span class="num" style="font-size:28px">01141130500</span></span></div>
+ <div id="ee6" class="abs" style="left:0;right:0;top:590px;font-weight:900;font-size:46px;line-height:1.3">معمل امتياز <span class="red">في خدمتك</span></div>
+</div>
+<div id="P2" class="abs" style="left:255px;top:900px;width:210px;height:438px;border-radius:36px;padding:7px;background:linear-gradient(145deg,#f4f6fb,#c9cfdc 45%,#eef1f7);box-shadow:0 20px 40px rgba(0,0,0,.5)">
+ <div style="width:196px;height:424px;border-radius:30px;overflow:hidden;position:relative;background:#fff"><img src="shots/about.png" style="position:absolute;left:0;top:0;width:196px"></div></div>
+
+<canvas id="cv" width="720" height="1280" class="abs" style="left:0;top:0;z-index:40;pointer-events:none"></canvas>
+<div id="titles"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const C=x=>Math.max(0,Math.min(1,x));const E=(t,a,b)=>C((t-a)/(b-a));
+const oc=p=>1-Math.pow(1-p,3), io=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const ob=p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+const el=p=>p===0?0:p===1?1:Math.pow(2,-10*p)*Math.sin((p*10-.75)*2*Math.PI/3)+1;
+const L=(a,b,p)=>a+(b-a)*p;
+function tf(id,o){const e=$(id);e.style.transform=`translate(${o.x||0}px,${o.y||0}px) rotate(${o.r||0}deg) scale(${o.s==null?1:o.s})`;e.style.opacity=o.o==null?1:o.o;e.style.visibility=(o.o===0)?'hidden':'visible';}
+const win=(t,a,b,fi=.35,fo=.3)=>Math.min(E(t,a,a+fi),1-E(t,b-fo,b));
+const TT=[
+ [0.22,2.45,640,60,['لسه','بتسأل']],[0.95,2.45,720,60,['في','التليفون']],[1.5,2.45,800,60,['عن','r:سعر','r:التحاليل؟']],
+ [3.5,5.05,520,70,['المعمل','بقى']],[4.5,5.05,615,70,['في','r:موبايلك']],
+ [5.24,12.1,150,46,['معمل','امتياز','للتحاليل','الطبية']],[7.45,12.1,218,46,['r:في','r:زفتى']],
+ [12.66,16.5,150,48,['والتطبيق','r:مجاني','بالكامل']],[14.9,16.5,218,44,['ومن','غير','تحميل','من','r:المتجر']],
+ [16.86,20.65,150,48,['اكتب','اسم','التحليل']],[19.1,20.65,218,44,['والسعر','يظهر','r:على','r:طول']],
+ [20.78,24.15,150,48,['واعرف','كل','تحليل']],[22.2,24.15,218,44,['r:بيقيس','r:إيه','وإزاي','تجهز','له']],
+ [24.34,29.0,150,46,['احجز','موعدك','في','المعمل']],[26.14,29.0,218,40,['أو','اطلب','r:سحب','r:العينة','من','البيت']],
+ [29.1,33.25,150,48,['وتواصل','على','r:واتساب']],[31.12,33.25,218,42,['وتابع','r:العروض','r:والخصومات']],
+ [33.4,37.9,150,46,['وتعرّف','على','المعمل','r:وعنوانه']],
+];
+const tbox=$('titles');
+TT.forEach((d,i)=>{const e=document.createElement('div');e.className='T';e.id='T'+i;e.style.top=d[2]+'px';e.style.fontSize=d[3]+'px';
+ e.innerHTML=d[4].map(w=>w.startsWith('r:')?`<span class="w red">${w.slice(2)}</span>`:`<span class="w">${w}</span>`).join('');tbox.appendChild(e);});
+function titles(t){TT.forEach((d,i)=>{const e=$('T'+i);const [a,b]=d;if(t<a-.01||t>b+.01){e.style.display='none';return}e.style.display='';
+ const out=E(t,b-.25,b);[...e.querySelectorAll('.w')].forEach((w,k)=>{const p=E(t,a+k*.08,a+k*.08+.36);
+  w.style.transform=`translateY(${(1-ob(p))*40-out*30}px) scale(${.85+.15*oc(p)})`;w.style.opacity=Math.min(p*1.6,1)*(1-out);});});}
+const SCR=[[12.3,'shots/home.png'],[16.55,'shots/prices.png'],[18.4,'shots/price_cbc.png'],[20.7,'shots/info_cbc.png'],[24.2,'shots/form.png'],[26.6,'shots/form_filled.png'],[29.55,'shots/prices.png'],[31.0,'shots/home.png'],[33.3,'shots/about.png']];
+const PK=[[12.3,0,800,.6,30,1],[13.05,0,60,.92,0,1],[16.4,0,60,.92,0,1],[16.7,130,90,.88,0,1],[37.6,130,90,.88,0,1],[38.0,130,90,.88,0,0]];
+function pose(t){let k=0;while(k<PK.length-1&&PK[k+1][0]<=t)k++;const a=PK[k],b=PK[Math.min(k+1,PK.length-1)];
+ const p=b[0]>a[0]?io(E(t,a[0],b[0])):0;const v=i=>L(a[i],b[i],p);let x=v(1),y=v(2),s=v(3),r=v(4),o=v(5);
+ let ry=0;if(t<13.05){const q=E(t,12.3,13.05);ry=L(-540,0,oc(q));} if(t<12.3||t>38)o=0;
+ y+=Math.sin(t*1.7)*6;r+=Math.sin(t*1.1)*.8;window.PS={x,y,s,r};
+ const P=$('P');P.style.transform=`translate(${x}px,${y}px) perspective(1200px) rotateY(${ry}deg) rotate(${r}deg) scale(${s})`;P.style.opacity=o;P.style.visibility=o<=0?'hidden':'visible';}
+function screens(t){let k=-1;SCR.forEach((s,i)=>{if(t>=s[0])k=i});if(k<0)k=0;const cur=SCR[k],prev=SCR[k-1];const p=prev?oc(E(t,cur[0],cur[0]+.4)):1;
+ const A=$('imA'),B=$('imB');if(A.getAttribute('src')!==cur[1])A.setAttribute('src',cur[1]);A.style.transform=`translateX(${(1-p)*-390}px)`;A.style.zIndex=2;
+ if(prev&&p<1){B.style.display='';if(B.getAttribute('src')!==prev[1])B.setAttribute('src',prev[1]);B.style.transform=`translateX(${p*120}px)`;B.style.filter=`brightness(${1-.4*p})`}else B.style.display='none';}
+function phPt(ax,ay){const q=window.PS;const lx=10+ax*.717949-150,ly=10+ay*.717949-313;const c=Math.cos(q.r*Math.PI/180),sn=Math.sin(q.r*Math.PI/180);
+ return [360+q.x+(lx*c-ly*sn)*q.s, 643+q.y+(lx*sn+ly*c)*q.s];}
+const cv=$('cv'),cx=cv.getContext('2d');function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function sparks(t,t0,ox,oy,n=14,R=160){if(t<t0||t>t0+.7)return;const p=E(t,t0,t0+.7);
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd(i)*.3;const r1=R*.4+R*oc(p),r0=r1-30*(1-p);
+  cx.strokeStyle=`rgba(255,${i%2?74:211},${i%2?61:107},${1-p})`;cx.lineWidth=5;cx.beginPath();cx.moveTo(ox+Math.cos(a)*r0,oy+Math.sin(a)*r0);cx.lineTo(ox+Math.cos(a)*r1,oy+Math.sin(a)*r1);cx.stroke();}}
+// feature icons: out time, tray time, source point on phone (app coords)
+const FI=[[16.80,20.30,[195,140]],[24.45,28.95,[195,140]],[30.45,33.70,[300,390]],[34.05,37.45,[195,120]]];
+const SLOT=[[590,0],[480,0],[370,0],[260,0]]; // tray x (stage), y offset
+const OUTP=[40,250]; // big icon resting spot (left of phone)
+window.SEGSRC='';
+function seek(t){
+ cx.clearRect(0,0,720,1280);titles(t);pose(t);screens(t);
+ $('bg').style.transform=`translate(${Math.sin(t*.25)*20}px,${Math.cos(t*.2)*14}px)`;
+ const ow=Math.max(win(t,5.1,12.2,.5,.4),win(t,12.4,37.9,.6,.3));$('orbit').style.opacity=ow*.9;$('orbit').style.transform=`rotate(${t*8}deg)`;
+ // intro
+ tf('qm',{s:t<.05?0:ob(E(t,.05,.5)),r:Math.sin(t*4)*8,y:-Math.abs(Math.sin(t*5))*20,o:t>2.5?0:1-E(t,2.35,2.5)});
+ {const v=t>2.5&&t<3.45;tf('kh',{o:v?1:0,s:v?L(1.6,1,oc(E(t,2.57,2.75))):1,x:v&&t<2.85?Math.sin(t*90)*10:0});
+  $('bar1').style.transform=`translateY(${t<2.57||t>3.4?-200:L(-200,0,oc(E(t,2.57,2.7)))-L(0,200,io(E(t,3.2,3.4)))}px)`;
+  $('bar2').style.transform=`translateY(${t<2.57||t>3.4?200:L(200,0,oc(E(t,2.57,2.7)))+L(0,200,io(E(t,3.2,3.4)))}px)`;
+  if(v)$('bg').style.filter='';}
+ // doctor
+ {const v=win(t,5.45,12.2,.3,.35);const p=E(t,5.5,5.95);tf('doc',{s:L(.2,1,ob(p))*(v>0?1:0),o:v});
+  const rp=E(t,5.62,6.3);tf('docR',{s:L(.8,1.15,oc(rp)),o:t<5.62?0:v*(1-.5*rp)});
+  tf('dName',{y:(1-oc(E(t,8.25,8.6)))*30,o:Math.min(E(t,8.25,8.45),v)});tf('dRole',{o:Math.min(E(t,8.6,8.9),v)});
+  const ep=E(t,10.0,10.75);$('expN').textContent='+'+Math.round(10*(1-Math.pow(1-ep,2)));tf('dExp',{s:t<10.88?ob(E(t,9.85,10.1)):L(1.15,1,oc(E(t,10.88,11.1))),o:Math.min(E(t,9.85,9.95),v)});
+  if(t>10.88&&t<11.6)sparks(t,10.88,360,815,12,140);}
+ // free badge
+ tf('free',{s:t<13.5?0:L(2.2,1,oc(E(t,13.5,13.75)))+Math.sin(t*3)*.02,r:-10,o:win(t,13.5,16.4,.05,.3)});
+ if(t>13.5&&t<14.2)sparks(t,13.5,535,505,14,140);
+ // feature icons
+ const hl=$('hl');hl.style.opacity=0;let ringOn=false;
+ FI.forEach(([to,tt,src],i)=>{const [sx,sy]=phPt(src[0],src[1]);const big='bi'+i,lab='bl'+i;
+  if(t<to-.02||t>tt+.4){tf(big,{o:0});tf(lab,{o:0})}else{
+   const p=E(t,to,to+.5);const q=oc(p);let x=L(sx-85,OUTP[0],q),y=L(sy-85,OUTP[1]+(i==3?0:0)+380,q)-Math.sin(p*Math.PI)*120;let s=L(.3,1,ob(E(t,to,to+.45)));
+   y=L(sy-85,560,q)-Math.sin(p*Math.PI)*140;
+   // fly to tray
+   const d=E(t,tt-.05,tt+.3);if(d>0){const dq=io(d);x=L(OUTP[0],SLOT[i][0]-43,dq);y=L(560,1120-43,dq)-Math.sin(d*Math.PI)*60;s=L(1,.5,dq);}
+   tf(big,{x,y,s,r:(1-q)*-20+Math.sin(t*2)*3*(1-d),o:d>=1?0:1});$(big).style.left='0px';$(big).style.top='0px';
+   tf(lab,{x:0,y:0,s:ob(E(t,to+.45,to+.75)),o:Math.min(E(t,to+.45,to+.55),1-E(t,tt-.2,tt))});$(lab).style.left=(OUTP[0]-10)+'px';$(lab).style.top='740px';
+   if(t>to+.25&&t<to+.9){ringOn=true;const rp=E(t,to+.25,to+.9);tf('bring',{x:OUTP[0]-15,y:545,s:.6+.8*oc(rp),o:1-rp});$('bring').style.left='0px';$('bring').style.top='0px';}
+   if(t>=to-.3&&t<to+.15){hl.style.opacity=1-E(t,to,to+.15);hl.style.left=(src[0]*.717949-50)+'px';hl.style.top=(src[1]*.717949-35)+'px';hl.style.width='100px';hl.style.height='70px';}
+  }
+  // tray icon
+  tf('tt'+i,{x:0,y:0,s:t<tt+.28?0:ob(E(t,tt+.25,tt+.45)),o:t<tt+.25?0:1-E(t,37.7,37.95)});$('tt'+i).style.left=(SLOT[i][0]-42)+'px';$('tt'+i).style.top='0px';});
+ if(!ringOn)tf('bring',{o:0});
+ // prices results
+ [[18.5,0],[18.75,1],[19.0,2]].forEach(([a,i])=>tf('rc'+i,{x:(1-oc(E(t,a,a+.35)))*-200,s:ob(E(t,a,a+.35)),o:win(t,a,20.6,.1,.3)}));
+ // info
+ tf('inM',{y:(1-oc(E(t,22.25,22.6)))*120,s:ob(E(t,22.25,22.6)),o:win(t,22.25,24.15,.1,.3)});
+ tf('inP',{y:(1-oc(E(t,23.5,23.85)))*120,s:ob(E(t,23.5,23.85)),o:win(t,23.5,24.15,.1,.25)});
+ // booking options
+ tf('op0',{x:0,s:ob(E(t,25.5,25.8)),o:win(t,25.5,28.95,.1,.3)});tf('op1',{s:ob(E(t,26.75,27.05)),o:win(t,26.75,28.95,.1,.3)});tf('op2',{s:ob(E(t,28.05,28.35)),o:win(t,28.05,28.95,.1,.25)});
+ $('op0').style.left='40px';$('op1').style.left='40px';$('op2').style.left='40px';
+ const tap=$('tap');tap.style.opacity=0;[[25.5,[300,610]],[26.75,[100,610]],[28.05,[195,800]]].forEach(([a,pt])=>{if(t>a&&t<a+.5){const p=E(t,a,a+.5);tap.style.opacity=1-p;tap.style.left=(pt[0]*.717949-35)+'px';tap.style.top=(pt[1]*.717949-35)+'px';tap.style.transform=`scale(${.4+1.2*p})`;}});
+ // offers hint on home
+ tf('ofh',{s:ob(E(t,31.25,31.55)),o:win(t,31.25,33.25,.1,.3)});
+ if(t>31.1&&t<33.2){hl.style.opacity=.5+.5*Math.sin(t*8);hl.style.left=(18*.717949)+'px';hl.style.top=(545*.717949)+'px';hl.style.width=hl.style.height=(173*.717949)+'px';}
+ // address bar typing
+ {const a='زفتى – أول شارع أبو الحسايب – أمام مسجد الفخراني';const n=Math.floor(E(t,34.5,37.2)*a.length);
+  $('addrT').textContent=a.slice(0,n);tf('addr',{s:ob(E(t,34.5,34.85)),o:win(t,34.5,37.9,.1,.3)});}
+ // segment frames (offers + 30%)
+ const u=t-37.65;const sg=$('seg');
+ if(u>=0&&u<10){const f=Math.min(299,Math.round(u*30));const src='segfr/f'+String(f).padStart(4,'0')+'.png';if(sg.getAttribute('src')!==src)sg.setAttribute('src',src);
+  sg.style.opacity=Math.min(E(t,37.65,38.0),1-E(t,47.35,47.65));sg.style.visibility='visible';}else{sg.style.opacity=0;sg.style.visibility='hidden';}
+ // end card
+ const eo=E(t,47.35,47.65);$('endBg').style.opacity=eo;
+ tf('ecard',{y:(1-oc(E(t,47.4,47.9)))*120,s:L(.85,1,ob(E(t,47.4,47.9))),o:t<47.4?0:E(t,47.4,47.55)});
+ tf('eLogo',{s:ob(E(t,47.7,48.05)),o:t<47.7?0:1});tf('eFree',{s:ob(E(t,47.95,48.25)),r:-12,o:t<47.95?0:1});
+ [48.18,48.4,49.15,49.4,49.65,49.9,50.3].forEach((a,i)=>tf('ee'+i,{y:(1-oc(E(t,a,a+.35)))*30,o:t<a?0:E(t,a,a+.2)}));
+ tf('P2',{y:(1-oc(E(t,48.0,48.6)))*400+Math.sin(t*1.7)*5,o:t<48?0:1});
+ if(t>47.7&&t<48.3)sparks(t,47.7,360,170,14,150);
+ if(t>50.3&&t<50.95)sparks(t,50.3,360,770,12,200);
+}
+window.seek=seek;
+const pre=document.createElement('div');pre.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0';
+SCR.forEach(x=>{const i=new Image();i.src=x[1];pre.appendChild(i)});document.body.appendChild(pre);
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]);
+seek(0);
+</script></body></html>
