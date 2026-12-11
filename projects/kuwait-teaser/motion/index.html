@@ -92,6 +92,34 @@ function postCard(cx,cy,w,h,k,col){if(k<=0)return;x.save();x.translate(cx,cy);x.
   x.fillStyle='rgba(247,243,234,.12)';x.fillRect(-w/2+20,-h/2+75,w-40,h-130);x.fillStyle=col;x.globalAlpha*=.8;x.beginPath();x.moveTo(-w/2+40,h/2-75);x.lineTo(-w/2+120,-h/2+140);x.lineTo(-w/2+190,h/2-75);x.fill();x.restore();}
 function heart(cx,cy,s,col,a){x.save();x.translate(cx,cy);x.scale(s/30,s/30);x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.moveTo(0,10);x.bezierCurveTo(-30,-10,-12,-30,0,-14);x.bezierCurveTo(12,-30,30,-10,0,10);x.fill();x.restore();}
 
+
+// ================= PHOTOS (collage cards) =================
+const IM={};window.imgsReady=Promise.all([...Array(12)].map((_,i)=>new Promise(r=>{const n='p'+String(i+1).padStart(2,'0');const im=new Image();im.onload=r;im.onerror=r;im.src='../img2/'+n+'.jpg';IM[n]=im;})));
+function shapePath(sh,cx,cy,w,h){x.beginPath();
+  if(sh=='circle'){x.arc(cx,cy,Math.min(w,h)/2,0,7);}
+  else if(sh=='diamond'){x.moveTo(cx,cy-h/2);x.lineTo(cx+w/2,cy);x.lineTo(cx,cy+h/2);x.lineTo(cx-w/2,cy);x.closePath();}
+  else if(sh=='arch'){x.moveTo(cx-w/2,cy+h/2);x.lineTo(cx-w/2,cy-h/2+w/2);x.arc(cx,cy-h/2+w/2,w/2,Math.PI,0);x.lineTo(cx+w/2,cy+h/2);x.closePath();}
+  else if(sh=='star'){star(cx,cy,14,Math.min(w,h)/2,Math.min(w,h)/2*.88).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();}
+  else x.roundRect(cx-w/2,cy-h/2,w,h,Math.min(w,h)*.06);}
+// img cover-fit into box, with zoom & pan
+function cover(im,cx,cy,w,h,zoom=1,dim=0){if(!im||!im.width)return;const r=Math.max(w/im.width,h/im.height)*zoom;const dw=im.width*r,dh=im.height*r;x.drawImage(im,cx-dw/2,cy-dh/2,dw,dh);if(dim>0){x.fillStyle=`rgba(4,10,8,${dim})`;x.fillRect(cx-dw/2,cy-dh/2,dw,dh);}}
+// card: burst out of shape, hold with Ken Burns, exit
+let LAYER='front';
+function card(t,name,t0,t1,o={}){if((o.back?'back':'front')!==LAYER)return;const ki=p(t,t0,t0+(o.inDur||.45)),ko=p(t,t1-(o.outDur||.3),t1);if(ki<=0||ko>=1)return;
+  const cx=o.cx??W/2,cy=o.cy??880,w=o.w??700,h=o.h??980,sh=o.sh||'rrect';
+  const grow=lerp(o.from??.18,1,eob(ki));const rot=(o.rot??-3)*(Math.PI/180)*(1-.3*eo(ki))+(1-eo(ki))*(o.spin??.35);
+  x.save();x.globalAlpha*=1-ko;x.translate(cx+(o.exX??0)*ei(ko),cy+(o.exY??-300)*ei(ko));x.rotate(rot);const sc=grow*(1-.35*ei(ko));x.scale(sc,sc);
+  // shadow + white frame (collage)
+  if(o.frame!==false){x.save();x.shadowColor='rgba(0,0,0,.7)';x.shadowBlur=60;x.shadowOffsetY=25;shapePath(sh,0,0,w+28,h+28);x.fillStyle=o.fc||WH;x.fill();x.restore();}
+  x.save();shapePath(sh,0,0,w,h);x.clip();const z=1.18-.12*p(t,t0,t1);cover(IM[name],(o.panX??0)*p(t,t0,t1),0,w,h,z,o.dim||0);
+  // light sweep on entry
+  const sw=p(t,t0+.15,t0+.75);if(sw>0&&sw<1){const g=x.createLinearGradient(-w+sw*2*w,-h,-w+sw*2*w+260,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-w,-h,w*2,h*2);}
+  x.restore();
+  if(o.edge){shapePath(sh,0,0,w+28,h+28);x.strokeStyle=o.edge;x.lineWidth=6;x.shadowColor=o.edge;x.shadowBlur=25;x.stroke();x.shadowBlur=0;}
+  x.restore();}
+// tape strip (collage detail)
+function tape(cx,cy,rot,a){x.save();x.globalAlpha=a*.85;x.translate(cx,cy);x.rotate(rot);x.fillStyle='rgba(247,243,234,.75)';x.fillRect(-70,-20,140,40);x.restore();}
+
 // ================= SCENES =================
 function S1(t){ // 0 - 4.62 hook
   const a=vis(t,0,Tm.tkhyl+.1,.01,.25);if(a<=0)return;x.globalAlpha=a;
@@ -169,7 +197,7 @@ function S3(t){ // 13.12 - 21.72
   // أبواب يديدة : Kuwaiti arched double door opens, light pours
   if(t>=Tm.tftah){const dk=p(t,Tm.tftah,Tm.tftah+.4),ok=eio(p(t,Tm.abwab-.1,Tm.abwab+.6));const dw=200,dh=520,top=cy-dh/2;
     const lg=x.createLinearGradient(cx,top,cx,top+dh);lg.addColorStop(0,'rgba(255,240,200,.95)');lg.addColorStop(1,'rgba(217,164,65,.6)');
-    if(ok>0){x.globalAlpha=a*ok;x.fillStyle=lg;x.fillRect(cx-dw,top+80,dw*2,dh-80);x.beginPath();x.arc(cx,top+80,dw,Math.PI,0);x.fill();
+    if(ok>0){x.globalAlpha=a*ok*.35;x.fillStyle=lg;x.fillRect(cx-dw,top+80,dw*2,dh-80);x.beginPath();x.arc(cx,top+80,dw,Math.PI,0);x.fill();
       x.globalAlpha=a*ok*.5;x.fillStyle='rgba(255,240,200,.5)';x.beginPath();x.moveTo(cx-dw,top+dh);x.lineTo(cx+dw,top+dh);x.lineTo(cx+dw*3,H);x.lineTo(cx-dw*3,H);x.fill();x.globalAlpha=a;}
     const arch=[];for(let i=0;i<=30;i++){const an=Math.PI+i/30*Math.PI;arch.push([cx+dw*Math.cos(an),top+80+dw*Math.sin(an)]);}
     poly([[cx-dw,top+dh],...arch,[cx+dw,top+dh]],eio(dk),{c:GD,w:10,glow:20});
@@ -243,11 +271,44 @@ function S7(t){ // end card 36.9 - 42
   saduBand(1500,90,t,eo(p(t,Tm.end+.6,Tm.end+1.2)),70);
   saduBand(0,60,t,eo(p(t,Tm.end+.3,Tm.end+.9)),-50,.9);saduBand(H-60,60,t,eo(p(t,Tm.end+.3,Tm.end+.9)),50,.9);}
 
+
+function PHOTOS(t){
+  // HOOK: shop owner bursts out of the store icon, graph in front
+  card(t,'p01',1.5,Tm.rkz+.05,{sh:'rrect',w:560,h:800,cy:720,rot:-4,edge:G,exY:0,outDur:.15});
+  if(LAYER=='front'&&t>1.5&&t<Tm.rkz){const k=p(t,1.5,1.9);tape(540-190,720-410,-.3,k);tape(540+200,720-405,.25,k);}
+  // phone screen grows into the hand+phone photo
+  card(t,'p02',5.75,Tm.idara,{sh:'rrect',w:500,h:960,cy:880,rot:3,from:.1,edge:WH});
+  // content creator out of content tile grid
+  card(t,'p03',9.25,Tm.hamlat+.05,{sh:'rrect',w:640,h:900,cy:860,rot:-3,edge:R,exX:-700,exY:0});
+  // team inside the bullseye (circle)
+  card(t,'p04',11.55,Tm.sah+.05,{sh:'circle',w:300,h:300,cy:880,rot:0,frame:false,edge:WH,from:.2,exY:0,outDur:.08});
+  // design desk behind the pen curve
+  card(t,'p05',Tm.tasm,Tm.mawq+.05,{sh:'rrect',w:760,h:1000,cy:860,rot:2,dim:.45,edge:GD,exX:700,exY:0,back:1});
+  // online store inside browser window
+  card(t,'p06',18.55,Tm.tftah-.15,{sh:'rrect',w:680,h:440,cy:880-40,rot:0,frame:false,from:.3,edge:G,exY:0});
+  // delivery bursts out of cart
+  card(t,'p07',18.95,Tm.tftah+.1,{sh:'circle',w:420,h:420,cx:W/2+210,cy:1180,rot:0,edge:G,exY:0,exX:400});
+  // traditional door photo inside the vector arch
+  card(t,'p08',Tm.tftah+.2,Tm.kulha,{sh:'arch',w:400,h:520,cy:880+40,rot:0,frame:false,from:1,inDur:.01,exY:0,outDur:.15,back:1});
+  // ALL SERVICES: collage of polaroids orbiting behind icons
+  if(LAYER=='back'&&t>=Tm.kulha&&t<Tm.saqf+.4){const names=['p01','p02','p03','p04','p05','p06','p07','p08'];const out=ei(p(t,Tm.saqf-.05,Tm.saqf+.4));
+    names.forEach((n,i)=>{const ap=p(t,Tm.kulha+i*.05,Tm.kulha+i*.05+.35);if(ap<=0)return;const an=-t*.7+i/8*Math.PI*2,R0=560+out*700;
+      const px=W/2+Math.cos(an)*R0*.92,py=960+Math.sin(an)*R0*.95;x.save();x.globalAlpha=.9*(1-out);x.translate(px,py);x.rotate(Math.sin(i*3)*.25);x.scale(eob(ap)*.8,eob(ap)*.8);
+      x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=30;x.fillStyle=WH;x.fillRect(-120,-150,240,320);x.shadowBlur=0;x.save();x.beginPath();x.rect(-106,-136,212,250);x.clip();cover(IM[n],0,-11,212,250,1.05);x.restore();
+      x.fillStyle=[G,R][i%2];x.fillRect(-106,128,212,14);x.restore();});}
+  // KUWAIT: towers photo blooms out of vector towers, then Liberation tower card
+  card(t,'p09',Tm.kuwait,Tm.tajr+.1,{sh:'diamond',w:800,h:1100,cy:985,rot:0,frame:false,from:.05,inDur:.6,edge:WH,exX:-800,exY:0});
+  card(t,'p10',Tm.tajr-.05,Tm.bas+.05,{sh:'rrect',w:580,h:860,cy:945,rot:4,edge:R,exY:0});
+  // where / when : souq + dhow as dim backdrops
+  card(t,'p11',Tm.bas,Tm.wein+.1,{sh:'rrect',w:1080,h:1920,cy:960,rot:0,frame:false,dim:.1,from:.85,exY:0,back:1});
+  card(t,'p12',Tm.wein,Tm.khal,{sh:'rrect',w:1080,h:1920,cy:960,rot:0,frame:false,dim:.15,from:.9,exY:0,back:1});
+}
+
 window.render=function(t){
   let sh=0;HITS.forEach(h=>{if(t>=h&&t<h+.3)sh=Math.max(sh,(1-p(t,h,h+.3))*20);});
   x.save();x.translate(Math.sin(t*93)*sh,Math.cos(t*71)*sh);
   const tint=t>=Tm.ghair?'rgba(228,0,43,.18)':t>=Tm.hein?'rgba(217,164,65,.16)':null;background(t,tint);
-  S1(t);S2(t);S3(t);S4(t);S5(t);S6(t);S7(t);
+  LAYER='back';PHOTOS(t);S1(t);S2(t);S3(t);S4(t);S5(t);S6(t);S7(t);LAYER='front';PHOTOS(t);
   // persistent thin sadu borders during main part
   const bA=vis(t,Tm.tkhyl,Tm.khal,.4,.3);if(bA>0){saduBand(0,44,t,1,40,bA*.9);saduBand(H-44,44,t,1,-40,bA*.9);}
   // transitions

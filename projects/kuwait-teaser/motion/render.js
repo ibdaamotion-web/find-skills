@@ -9,6 +9,7 @@ const DUR = 42.0, FPS = 30;
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   await pg.goto('file://' + path.join(__dirname, 'index.html'));
   await pg.evaluate(() => document.fonts.ready);
+  await pg.evaluate(() => window.imgsReady || 0);
   await pg.waitForTimeout(800);
   if (mode === 'stills') {
     for (const t of arg.split(',')) {
