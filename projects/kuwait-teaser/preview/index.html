@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:'Cairo',sans-serif}
+.L{position:absolute;inset:0;opacity:0;will-change:transform,opacity}
+.L img{width:100%;height:100%;object-fit:cover;display:block}
+.card{position:absolute;left:90px;top:300px;width:900px;height:1320px;opacity:0;overflow:hidden;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.85),0 0 0 2px rgba(0,229,255,.35)}
+.card img.ph{width:100%;height:100%;object-fit:cover}
+.card img.torn{position:absolute;inset:-4%;width:108%;height:108%;mix-blend-mode:multiply;object-fit:fill}
+.txt{position:absolute;left:80px;right:80px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;color:#fff;opacity:0}
+.w{display:inline-block;opacity:0}
+.h1{font-weight:900;font-size:118px;line-height:1.25;text-shadow:0 0 30px rgba(0,229,255,.55),0 6px 24px rgba(0,0,0,.9)}
+.h2{font-weight:800;font-size:76px;line-height:1.3;text-shadow:0 0 24px rgba(0,229,255,.5),0 6px 20px rgba(0,0,0,.9)}
+.h3{font-weight:600;font-size:52px;line-height:1.35;color:#bff6ff;text-shadow:0 4px 16px rgba(0,0,0,.9)}
+.cy{color:#00e5ff}
+.pill{position:absolute;left:50%;top:1500px;transform:translateX(-50%);padding:14px 46px;border:3px solid #00e5ff;border-radius:60px;background:rgba(0,10,20,.78);color:#fff;font-weight:800;font-size:64px;white-space:nowrap;opacity:0;box-shadow:0 0 30px rgba(0,229,255,.5)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%);pointer-events:none}
+#leak{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+#leak img{width:100%;height:100%;object-fit:cover}
+.sadu{position:absolute;left:0;width:1080px;height:70px;opacity:0}
+.grad{position:absolute;left:0;right:0;pointer-events:none}
+#scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 5px);pointer-events:none}
+#sweep{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 40%,rgba(180,250,255,.55) 50%,transparent 60%);background-size:300% 100%}
+</style></head><body><div id="stage">
+
+<!-- HOOK -->
+<div class="L" id="i01"><img src="../img/01.jpg"></div>
+<div class="L" id="i03"><img src="../img/03.jpg"></div>
+<div class="L" id="i01b"><img src="../img/01.jpg" style="filter:brightness(.55)"></div>
+<div class="L" id="g1"><img src="../img/01.jpg" style="filter:brightness(.55) hue-rotate(160deg) saturate(3)"></div>
+
+<!-- MONTAGE background -->
+<div class="L" id="mbg"><img src="../img/01.jpg" style="filter:brightness(.45)"></div>
+<div class="card" id="c02"><img class="ph" src="../img/02.jpg"><img class="torn" src="../img/15.jpg"></div>
+<div class="card" id="c04"><img class="ph" src="../img/04.jpg"><img class="torn" src="../img/15.jpg"></div>
+<div class="card" id="c06"><img class="ph" src="../img/06.jpg"><img class="torn" src="../img/15.jpg"></div>
+<div class="card" id="c07"><img class="ph" src="../img/07.jpg"><img class="torn" src="../img/15.jpg"></div>
+<div class="card" id="c08"><img class="ph" src="../img/08.jpg"><img class="torn" src="../img/15.jpg"></div>
+<div class="pill" id="p0">إدارة حسابات</div>
+<div class="pill" id="p1">حملات إعلانية</div>
+<div class="pill" id="p2">توثيق الحسابات</div>
+<div class="pill" id="p3">تصميم إبداعي</div>
+<div class="pill" id="p4">مواقع ومتاجر إلكترونية</div>
+
+<!-- ALL SERVICES -->
+<div class="L" id="i09"><img src="../img/09.jpg"></div>
+<div class="L" id="i11" style="mix-blend-mode:screen"><img src="../img/11.jpg"></div>
+<div class="L" id="i10"><img src="../img/10.jpg"></div>
+
+<!-- MYSTERY -->
+<div class="L" id="i12"><img src="../img/12.jpg"></div>
+<div class="L" id="i13"><img src="../img/13.jpg"></div>
+<div id="sweep"></div>
+
+<!-- END -->
+<div class="L" id="i14"><img src="../img/14.jpg"></div>
+
+<div class="grad" id="gTop" style="top:0;height:900px;background:linear-gradient(#000d 0%,#0008 55%,transparent);opacity:0"></div>
+<div class="grad" id="gBot" style="bottom:0;height:900px;background:linear-gradient(transparent,#0009 45%,#000e);opacity:0"></div>
+
+<!-- TEXTS -->
+<div class="txt" id="t1" style="top:760px">
+  <div class="h1"><span class="w" id="t1a">مو كل ظهور…</span></div>
+  <div class="h1 cy"><span class="w" id="t1b">يصنع فرق!</span></div>
+</div>
+<div class="txt" id="t2" style="top:330px">
+  <div class="h2"><span class="w" id="t2a">كل خدماتك الرقمية…</span></div>
+  <div class="h1 cy"><span class="w" id="t2b">بمكان واحد</span></div>
+</div>
+<div class="txt" id="t3" style="top:1230px">
+  <div class="h1"><span class="w" id="t3a">قريباً في <span class="cy">الكويت</span></span></div>
+  <div class="h3"><span class="w" id="t3b">المكان؟ قريباً… &nbsp;|&nbsp; الموعد؟ قريباً…</span></div>
+</div>
+<div class="txt" id="t4" style="top:300px">
+  <div class="h1"><span class="w" id="t4a">ترقّبوا المفاجأة</span></div>
+  <div class="h2 cy"><span class="w" id="t4b">قريباً جداً</span></div>
+  <div class="h3"><span class="w" id="t4c">تابعونا… البداية قربت!</span></div>
+</div>
+
+<svg class="sadu" id="sadu1" viewBox="0 0 1080 70" style="top:1110px"></svg>
+<svg class="sadu" id="sadu2" viewBox="0 0 1080 70" style="top:830px"></svg>
+
+<div id="leak"><img src="../img/16.jpg"></div>
+<div id="scan"></div>
+<div id="vign"></div>
+<div id="flash"></div>
+</div>
+<script>
+// Sadu band: rows of triangles + diamonds (neon)
+function saduSVG(el){let s='';const c=['#00e5ff','#ff3b4e','#ffffff'];
+ for(let x=0;x<1080;x+=60){s+=`<polygon points="${x},70 ${x+30},40 ${x+60},70" fill="none" stroke="${c[0]}" stroke-width="3"/>`;
+  s+=`<polygon points="${x+30},6 ${x+45},22 ${x+30},38 ${x+15},22" fill="${(x/60)%2?c[1]:c[2]}" opacity=".9"/>`;
+  s+=`<line x1="${x}" y1="2" x2="${x+60}" y2="2" stroke="${c[0]}" stroke-width="3"/>`;}
+ el.innerHTML=s; el.style.filter='drop-shadow(0 0 8px #00e5ff)';}
+saduSVG(document.getElementById('sadu1'));saduSVG(document.getElementById('sadu2'));
+
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, eob=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function S(id,o){const e=$(id);for(const k in o)e.style[k]=o[k];}
+function vis(t,a,b,fi=.15,fo=.15){return Math.min(p(t,a,a+fi),1-p(t,b-fo,b));}
+function slam(id,t,a,dur=.35){const k=p(t,a,a+dur);S(id,{opacity:k>0?Math.min(1,k*3):0,transform:`scale(${1.5-.5*eo(k)})`,filter:`blur(${(1-k)*14}px)`});}
+
+// timeline (seconds)
+const T={m:5.4, s:8.0, roof:10.52, blk:11.6, k:11.9, flag:13.3, ghair:15.28, end:15.4, out:17.0};
+const MC=['c02','c04','c06','c07','c08'], MD=.52;
+
+window.render=function(t){
+ // reset quick
+ let flash=0, leak=0;
+ // ---- HOOK 0-5.4
+ S('i01',{opacity:vis(t,.5,2.75,.6,.05),transform:`scale(${1.15-.1*p(t,.5,2.75)})`});
+ S('i03',{opacity:vis(t,2.7,3.7,.05,.02),transform:`scale(${1+.18*eo(p(t,2.7,3.7))})`});
+ const gk=(t>1.0&&t<2.7)&&((Math.floor(t*30)%17)<2);
+ S('g1',{opacity:gk?.8:0,transform:`translateX(${gk?18:0}px)`,clipPath:gk?`inset(${(t*977%60)|0}% 0 ${(t*631%30)|0}% 0)`:'none'});
+ S('i01b',{opacity:vis(t,3.68,T.m+.1,.02,.15),transform:`scale(${1.25-.2*eo(p(t,3.68,5.4))})`});
+ if(t>=3.68&&t<3.8) flash=Math.max(flash,1-p(t,3.68,3.8));
+ S('t1',{opacity:vis(t,3.68,T.m,.01,.12)}); slam('t1a',t,3.68); slam('t1b',t,4.76);
+ if(t>=4.76&&t<4.86) flash=Math.max(flash,.5*(1-p(t,4.76,4.86)));
+ // ---- MONTAGE 5.4-8.0
+ S('mbg',{opacity:vis(t,T.m,T.s,.1,.1),transform:`scale(${1.1+.08*p(t,T.m,T.s)})`});
+ MC.forEach((id,i)=>{const a=T.m+i*MD, k=p(t,a,a+.22);
+   const on=t>=a&&t<T.s+.05; const rot=[-5,4,-3,5,-2][i], dx=[-1,1,-1,1,0][i];
+   const depth=Math.max(0,Math.floor((t-a)/MD)); // older cards drift back
+   S(id,{opacity:on?Math.min(1,k*2)*(1-.25*Math.min(depth,3)):0,
+     transform:`translateX(${dx*(1-eo(k))*700}px) rotate(${rot*(1-.4*eo(k))}deg) scale(${(1.15-.15*eob(k))*(1-.06*Math.min(depth,4))})`,
+     filter:`brightness(${1-.25*Math.min(depth,3)})`,zIndex:10+i});
+   const pk=p(t,a+.05,a+.2); const pon=t>=a&&t<a+MD;
+   S('p'+i,{opacity:pon?pk:0,transform:`translateX(-50%) scale(${1.3-.3*eo(pk)})`,zIndex:30});
+   if(t>=a&&t<a+.06) flash=Math.max(flash,.35);
+ });
+ // ---- ALL SERVICES 8.0-11.6
+ const s1=p(t,T.s,T.roof);
+ S('i09',{opacity:vis(t,T.s,T.roof+.05,.1,.05),transform:`scale(${1.35-.3*eo(s1)}) rotate(${-3*s1}deg)`});
+ S('i11',{opacity:vis(t,T.s+.6,T.roof+.05,.4,.05)*.95,transform:`scale(${.3+.8*eo(p(t,T.s+.6,T.roof))}) rotate(${40*s1}deg)`});
+ S('i10',{opacity:vis(t,T.roof,T.blk,.02,.12),transform:`scale(${1.05+.12*(1-eo(p(t,T.roof,T.blk)))})`});
+ if(t>=T.roof&&t<T.roof+.15) flash=Math.max(flash,1-p(t,T.roof,T.roof+.15));
+ S('gTop',{opacity:vis(t,T.roof,T.blk,.1,.12)});
+ S('t2',{opacity:vis(t,T.roof+.1,T.blk,.01,.12)}); slam('t2a',t,T.roof+.12); slam('t2b',t,T.roof+.45);
+ S('sadu2',{opacity:0});
+ // ---- MYSTERY 11.9-15.4
+ const fl=(Math.sin(t*37)+Math.sin(t*23))>1.6?.6:1;
+ S('i12',{opacity:vis(t,T.k,T.flag+.1,.4,.1)*fl,transform:`scale(${1+.12*p(t,T.k,T.flag)})`});
+ S('i13',{opacity:vis(t,T.flag,T.end,.05,.05),transform:`scale(${1.2-.12*eo(p(t,T.flag,T.end))})`,
+   filter:`brightness(${.25+.85*eo(p(t,T.flag,T.flag+1.2))})`});
+ const sw=p(t,T.flag+.2,T.flag+1.4); S('sweep',{opacity:(t>T.flag&&t<T.end)?.9:0,backgroundPosition:`${100-sw*100}% 0`});
+ S('gBot',{opacity:vis(t,T.flag+.6,T.end,.3,.05)});
+ S('t3',{opacity:vis(t,T.flag+.7,T.end,.01,.05)}); slam('t3a',t,T.flag+.75,.45); slam('t3b',t,T.flag+1.3,.3);
+ S('sadu1',{opacity:vis(t,T.flag+1.0,T.end,.3,.05)*.95,clipPath:`inset(0 ${100-100*eo(p(t,T.flag+1.0,T.flag+1.7))}% 0 0)`});
+ if(t>=T.ghair&&t<T.ghair+.22) flash=Math.max(flash,1-p(t,T.ghair,T.ghair+.22));
+ // ---- END 15.4-17
+ S('i14',{opacity:vis(t,T.end,T.out+1,.05,.01),transform:`scale(${1.12-.1*eo(p(t,T.end,T.out))})`});
+ S('t4',{opacity:t>=T.end?1:0}); slam('t4a',t,T.end+.1,.4); slam('t4b',t,T.end+.45,.3); slam('t4c',t,T.end+.75,.3);
+ S('sadu2',{opacity:t>=T.end+.6?.95:0,clipPath:`inset(0 ${100-100*eo(p(t,T.end+.6,T.end+1.2))}% 0 0)`,top:'770px'});
+ if(t>=T.out-.25) flash=0;
+ // leak on transitions
+ [T.m,T.s,T.k,T.end].forEach(a=>{leak=Math.max(leak,vis(t,a-.15,a+.35,.15,.35)*.7)});
+ S('leak',{opacity:leak});
+ const fade=1-p(t,T.out-.25,T.out);
+ S('stage',{opacity:fade});
+ S('flash',{opacity:flash});
+};
+render(0);
+</script></body></html>
