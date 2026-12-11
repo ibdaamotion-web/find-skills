@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
 @font-face{font-family:Cairo;src:url(fonts/Cairo-800.ttf);font-weight:800}
 @font-face{font-family:Cairo;src:url(fonts/Cairo-900.ttf);font-weight:900}
-@font-face{font-family:Cairo;src:url(fonts/Cairo-700.ttf);font-weight:700}
 @font-face{font-family:Alexandria;src:url(fonts/Alexandria-900.ttf);font-weight:900}
 @font-face{font-family:Alexandria;src:url(fonts/Alexandria-800.ttf);font-weight:800}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:720px;height:1280px;overflow:hidden}
+html,body{width:720px;height:1280px;overflow:hidden;background:#141b38}
 body{font-family:Cairo;color:#fff;-webkit-font-smoothing:antialiased}
-#bg{position:absolute;inset:0;background:
+#stage{position:absolute;left:0;top:0;width:720px;height:1280px;overflow:hidden}
+#bg{position:absolute;inset:-20px;background:
  radial-gradient(60% 40% at 92% 92%,rgba(150,45,60,.75),rgba(150,45,60,0) 70%),
  radial-gradient(70% 45% at 10% 100%,rgba(20,24,48,.9),rgba(20,24,48,0) 70%),
  repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 70px,rgba(255,255,255,0) 70px 150px),
@@ -22,59 +22,100 @@ body{font-family:Cairo;color:#fff;-webkit-font-smoothing:antialiased}
 .island{position:absolute;left:50%;top:20px;width:90px;height:26px;margin-left:-45px;border-radius:14px;background:#0a0f1e;z-index:3}
 .label{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#152954;font-weight:800;font-size:19px;border-radius:999px;padding:4px 16px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .label b{width:9px;height:9px;border-radius:50%;background:#e5392d}
+.ring{position:absolute;border-radius:50%;border:3px solid #e5392d}
 .gold{background:linear-gradient(180deg,#fff8e2 0%,#ffe9a3 22%,#f0c040 50%,#c8921a 78%,#a9761b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pill{display:inline-block;border-radius:999px;padding:4px 28px;font-weight:900;font-size:28px;background:linear-gradient(180deg,#ffeeb0,#f0c040);color:#152954;box-shadow:0 6px 18px rgba(240,192,64,.45)}
-</style></head><body><div id="stage" style="position:absolute;left:0;top:0;width:720px;height:1280px;overflow:hidden"><div id="bg"></div>
+.pill{display:inline-block;border-radius:999px;padding:4px 30px;font-weight:900;font-size:30px;background:linear-gradient(180deg,#ffeeb0,#f0c040);color:#152954;box-shadow:0 6px 18px rgba(240,192,64,.5);border:2px solid #a97a12}
+.numL{position:absolute;left:0;right:0;font-family:Alexandria;font-weight:900;font-size:250px;line-height:300px;direction:ltr;text-align:center}
+</style></head><body><div id="stage"><div id="bg"></div>
 <div id="orbit" class="abs" style="left:60px;top:400px;width:600px;height:600px;border-radius:50%;border:2px solid rgba(229,57,45,.55)"></div>
 <!-- PART A -->
-<div id="A" class="abs" style="inset:0">
- <div class="t c" id="aT" style="top:170px;font-size:50px;font-weight:900">العروض <span class="swoosh red">والخصومات<i id="sw1"></i></span></div>
- <div class="t c" id="aS" style="top:250px;font-size:40px;font-weight:900"><span style="font-family:Alexandria;font-size:54px;color:#fff">14</span> عرض <span class="red">جاهزين</span></div>
+<div id="A" class="abs" style="inset:0;transform-origin:480px 690px">
+ <div class="t c" id="aT" style="top:170px;font-size:50px;font-weight:900"><span id="w1" style="display:inline-block">العروض</span> <span class="swoosh red" id="w2">والخصومات<i id="sw1"></i></span></div>
+ <div class="t c" id="aS" style="top:250px;font-size:40px;font-weight:900"><span id="cnt14" style="display:inline-block;font-family:Alexandria;font-size:56px;color:#fff;min-width:80px;text-align:center">14</span> عرض <span class="red">جاهزين</span></div>
  <div class="phone" id="phA" style="left:330px;top:380px"><div class="screen"><div class="inner"><img id="offImg" src="shots/offers_full.png"></div></div><div class="island"></div></div>
- <div id="pct" class="abs" style="left:20px;top:540px;width:290px;text-align:center"><img src="a/ico_pct.png" style="width:180px;height:200px"><div class="label" style="margin-top:6px"><b></b>العروض والخصومات</div></div>
+ <div class="ring" id="ringA" style="left:55px;top:525px;width:210px;height:210px;opacity:0"></div>
+ <img id="pct" src="a/ico_pct.png" class="abs" style="left:70px;top:530px;width:180px;height:200px">
+ <div id="lblA" class="abs" style="left:40px;top:745px;width:240px;text-align:center"><span class="label"><b></b>العروض والخصومات</span></div>
 </div>
 <!-- PART B -->
 <div id="B" class="abs" style="inset:0;opacity:0">
- <div id="rays" class="abs" style="left:-280px;top:-340px;width:1280px;height:1280px;opacity:.28;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(240,192,64,.6) 0deg 6deg,rgba(240,192,64,0) 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%)"></div>
- <div class="t c" id="bBadge" style="top:230px"><span class="pill">لفترة محدودة</span></div>
- <div id="num" class="abs" style="left:0;right:0;top:298px;height:300px;text-align:center">
-  <div class="t" style="left:0;right:0;font-family:Alexandria;font-weight:900;font-size:250px;line-height:300px;color:#152954;-webkit-text-stroke:20px #152954;direction:ltr">30%</div>
-  <div class="t gold" style="left:0;right:0;font-family:Alexandria;font-weight:900;font-size:250px;line-height:300px;direction:ltr;filter:drop-shadow(0 8px 0 #a9761b)">30%</div>
-  <div id="sweep" class="t" style="left:0;right:0;font-family:Alexandria;font-weight:900;font-size:250px;line-height:300px;direction:ltr;color:transparent;background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text">30%</div>
+ <div id="rays" class="abs" style="left:-280px;top:-260px;width:1280px;height:1280px;opacity:.3;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(240,192,64,.6) 0deg 6deg,rgba(240,192,64,0) 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 72%)"></div>
+ <div id="glow" class="abs" style="left:60px;top:200px;width:600px;height:500px;background:radial-gradient(closest-side,rgba(255,220,120,.55),rgba(255,220,120,0));opacity:0"></div>
+ <div class="ring" id="shock" style="left:360px;top:448px;width:10px;height:10px;margin:-5px 0 0 -5px;border:6px solid #ffe9a3;opacity:0"></div>
+ <div class="t c" id="bBadge" style="top:228px"><span class="pill">لفترة محدودة</span></div>
+ <div id="num" class="abs" style="left:0;right:0;top:298px;height:300px;transform-origin:50% 50%">
+  <div class="numL nn" style="color:#152954;-webkit-text-stroke:22px #152954">0%</div>
+  <div class="numL nn gold" style="filter:drop-shadow(0 9px 0 #a9761b)">0%</div>
+  <div id="sweep" class="numL nn" style="color:transparent;background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text">0%</div>
  </div>
  <div class="t c" id="bLine" style="top:608px;font-size:38px;font-weight:900">خصم 30% <span class="red">لأول حجز</span> عن طريق التطبيق</div>
- <div id="card" class="abs" style="left:80px;top:692px;width:560px;height:335px"><img src="a/ev_card.png" style="width:100%;height:100%;filter:drop-shadow(0 18px 34px rgba(0,0,0,.6))"><div id="sp" class="abs" style="inset:-24px"></div></div>
- <div class="t c" id="bCap" style="top:1060px"><span class="label" style="font-size:21px"><b></b>العروض والخصومات ← كل جديد</span></div>
+ <div class="phone" id="phB" style="left:210px;top:690px;transform-origin:50% 0"><div class="screen"><div class="inner"><img src="shots/events.png"></div></div><div class="island"></div></div>
+ <div id="card" class="abs" style="left:80px;top:692px;width:560px;height:335px;transform-origin:50% 50%"><img src="a/ev_card.png" style="width:100%;height:100%;filter:drop-shadow(0 18px 34px rgba(0,0,0,.6))"><div id="cshine" class="abs" style="top:0;bottom:0;width:90px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0));transform:skewX(-20deg)"></div></div>
+ <div class="t c" id="bCap" style="top:1062px"><span class="label" style="font-size:21px"><b></b>العروض والخصومات ← كل جديد</span></div>
 </div>
-<div id="flash" class="abs" style="inset:0;background:#fff;opacity:0"></div>
-</div><script>
+<canvas id="cf" width="720" height="1280" class="abs" style="left:0;top:0"></canvas>
+<div id="flash" class="abs" style="inset:0;opacity:0;background:#fff3c4"></div>
+</div>
+<script>
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),P=(t,a,b)=>cl((t-a)/(b-a)),L=(a,b,p)=>a+(b-a)*p;
-const oC=p=>1-Math.pow(1-p,3),iO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,oB=(p,s=1.7)=>{const c=s+1;return 1+c*Math.pow(p-1,3)+s*Math.pow(p-1,2)};
+const oC=p=>1-Math.pow(1-p,3),iO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,oB=(p,s=1.7)=>{const c=s+1;return 1+c*Math.pow(p-1,3)+s*Math.pow(p-1,2)},oQ=p=>1-Math.pow(1-p,4);
 const pulse=(t,a,d=.35,amp=.12)=>1+amp*Math.sin(Math.PI*P(t,a,a+d));
 const st=(e,o)=>{e=typeof e=='string'?$(e):e;Object.assign(e.style,o)};
 const tf=(e,x,y,s=1,r=0)=>st(e,{transform:`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`});
-(function(){const sp=$('sp');for(let i=0;i<16;i++){const d=document.createElement('div');d.className='abs s';d.innerHTML='<svg viewBox="0 0 20 20" width="24" height="24"><path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z" fill="#ffe9a3"/></svg>';sp.appendChild(d)}})();
+// timing constants (also used by audio script)
+const T={phoneIn:.2,title:.3,under:.6,iconOut:1.0,iconLand:1.45,label:1.6,c14a:1.85,c14b:2.41,iconTray:3.85,exitA:4.3,dropB:4.7,lineB:4.9,c30a:5.4,c30b:7.38,cardOut:7.9,badge:8.5};
+// counter value with ease-out (fast then slow) -> integer
+const cnt=(u,a,b,n)=>u<a?0:Math.min(n,Math.floor((1-Math.pow(1-P(u,a,b),2))*n+1e-6));
+// confetti
+const C=[];(function(){let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;const cols=['#f0c040','#ffe9a3','#e5392d','#ffffff','#c8921a','#2B3163'];
+ for(let i=0;i<140;i++){const a=-Math.PI/2+(R()-.5)*2.6,v=700+R()*900;C.push({vx:Math.cos(a)*v*(.6+R()*.6),vy:Math.sin(a)*v,w:8+R()*10,h:12+R()*14,c:cols[i%cols.length],r:R()*6,vr:(R()-.5)*14,fl:4+R()*8,d:.25+R()*.5})}})();
+function confetti(u){const g=$('cf').getContext('2d');g.clearRect(0,0,720,1280);const t=u-T.c30b;if(t<0||t>3)return;
+ for(const p of C){const dt=Math.max(0,t);const drag=Math.exp(-dt*1.6);const x=360+p.vx*(1-drag)/1.6,y=450+p.vy*(1-drag)/1.6+ 420*dt*dt*p.d+60*dt;
+  if(y>1300)continue;g.save();g.translate(x,y);g.rotate(p.r+p.vr*dt);g.scale(1,Math.cos(dt*p.fl));g.globalAlpha=Math.max(0,1-Math.max(0,t-2.2)/0.8);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();}}
 window.seek=u=>{
- const outA=P(u,4.3,4.7);
- st('A',{opacity:1-outA,transform:`scale(${1+outA*.25})`});
- const a1=P(u,.3,.6); st('aT',{opacity:a1}); tf('aT',0,L(24,0,oC(a1)));
- st('sw1',{transform:`scaleX(${oC(P(u,.6,1.0))})`});
- const a2=P(u,2.35,2.65); st('aS',{opacity:a2}); tf('aS',0,0,a2>0?oB(a2,2)*pulse(u,2.7,.35,.06):0.6);
- const pa=oC(P(u,.2,.8)); tf('phA',L(300,0,pa),0,1,L(8,0,pa)); st('phA',{opacity:pa});
- const sc=iO(P(u,.8,4.2)); st('offImg',{transform:`translateY(${-L(0,1300,sc)}px)`});
- const pc=P(u,.5,.9); tf('pct',L(-260,0,oB(pc,1.2)),Math.sin(u*2.5)*6,1,L(-15,0,pc)); 
- st('orbit',{transform:`rotate(${u*20}deg) scale(${1+outA*.3})`,opacity:.9-outA*.6});
- // part B
- const inB=P(u,4.45,4.8); st('B',{opacity:inB});
- st('rays',{transform:`rotate(${u*10}deg)`});
- const ln=P(u,4.8,6.3); st('bLine',{clipPath:`inset(0 0 0 ${(1-iO(ln))*100}%)`});
- const np=P(u,5.0,5.35); tf('num',L(700,0,oB(np,1.4)),0,np>0?pulse(u,7.4,.35,.12):1); st('num',{opacity:np>0?1:0});
- st('sweep',{backgroundPosition:`${L(100,-50,P(u,7.45,8.15))}% 0`});
- const bb=P(u,8.45,8.7); tf('bBadge',0,0,bb>0?oB(bb,2.2)*pulse(u,8.9,.3,.08)*pulse(u,9.3,.3,.08):0);
- const cp=oC(P(u,6.2,6.7)); tf('card',0,L(140,0,cp),L(.9,1,cp)); st('card',{opacity:cp});
- [...document.querySelectorAll('.s')].forEach((d,i)=>{const g=i/16*Math.PI*2,tw=Math.max(0,Math.sin((u*3+i*.7)*Math.PI));st(d,{left:(280+Math.cos(g)*300)+'px',top:(170+Math.sin(g)*195)+'px',opacity:u>6.7?tw:0,transform:`scale(${.5+tw*.7})`})});
- const cc=P(u,6.8,7.1); st('bCap',{opacity:cc}); tf('bCap',0,L(16,0,oC(cc)));
- const f=P(u,7.4,7.7); st('flash',{opacity:u>=7.4&&u<7.7?.35*(1-f):0,background:'#ffe9a3'});
+ // ---------- A ----------
+ const outA=iO(P(u,T.exitA,T.exitA+.4));
+ st('A',{opacity:1-P(u,T.exitA+.25,T.exitA+.4),transform:`scale(${1+outA*1.6})`});
+ const w1=P(u,T.title,T.title+.22),w2=P(u,T.title+.15,T.title+.37);
+ tf('w1',0,L(30,0,oC(w1)),w1>0?oB(w1,2):0);st('w1',{opacity:w1});tf('w2',0,L(30,0,oC(w2)),w2>0?oB(w2,2):0);st('w2',{opacity:w2});
+ st('sw1',{transform:`scaleX(${oC(P(u,T.under,T.under+.35))})`});
+ const n14=cnt(u,T.c14a,T.c14b,14); $('cnt14').textContent=n14;
+ const a2=P(u,T.c14a-.15,T.c14a+.1); st('aS',{opacity:a2}); tf('cnt14',0,0,u>=T.c14b?pulse(u,T.c14b,.3,.25):1+.06*Math.sin(u*60)*(u>T.c14a&&u<T.c14b));
+ const pa=oC(P(u,T.phoneIn,T.phoneIn+.55)); tf('phA',0,L(700,0,pa),1,L(-14,0,oB(P(u,T.phoneIn,T.phoneIn+.7),1.2)));
+ const sc=iO(P(u,.9,4.2)); st('offImg',{transform:`translateY(${-L(0,1300,sc)}px)`});
+ // icon pops out of the phone screen (phone screen center ~ 480,690)
+ const ip=P(u,T.iconOut,T.iconLand); const e=oB(ip,1.6);
+ const tray=iO(P(u,T.iconTray,T.iconTray+.35));
+ let ix=L(480-160,0,e), iy=L(690-630,0,e)-Math.sin(Math.PI*cl(ip))*110, is=L(.15,1,e);
+ ix=L(ix,360-160-0,tray); iy=L(iy,1180-630,tray); is=is*L(1,.32,tray);
+ tf('pct',ix,iy+(u>T.iconLand&&tray===0?Math.sin((u-T.iconLand)*2.6)*6:0),is,L(25,0,e)+L(0,-12,tray)); st('pct',{opacity:ip>0?1:0});
+ const rg=P(u,T.iconLand,T.iconLand+.55); st('ringA',{opacity:rg>0&&rg<1?1-rg:0,transform:`scale(${.6+rg*.8})`});
+ const lb=P(u,T.label,T.label+.25); st('lblA',{opacity:lb*(1-tray),transform:`translateX(${L(40,0,oC(lb))}px) scale(${lb>0?oB(lb,2):0})`});
+ st('orbit',{transform:`rotate(${u*20}deg) scale(${1+outA*.6})`,opacity:.9-P(u,4.4,4.9)*.6});
+ // ---------- B ----------
+ const inB=P(u,T.exitA+.2,T.dropB); st('B',{opacity:inB});
+ st('rays',{transform:`rotate(${u*12}deg) scale(${1+.08*Math.sin(u*2)})`,opacity:.3+(u>T.c30b?.25*Math.exp(-(u-T.c30b)*2):0)});
+ const ln=P(u,T.lineB,T.lineB+.45); st('bLine',{clipPath:`inset(0 0 0 ${(1-oC(ln))*100}%)`});
+ // counter 0 -> 30
+ const n30=cnt(u,T.c30a,T.c30b,30); document.querySelectorAll('.nn').forEach(d=>d.textContent=n30+'%');
+ const ne=P(u,T.c30a-.25,T.c30a); const slam=P(u,T.c30b,T.c30b+.45);
+ const sS=u<T.c30b?L(.55,.92,oC(P(u,T.c30a,T.c30b))):(L(1.28,1,oB(slam,2.2)));
+ tf('num',0,0,ne>0?sS*L(.6,1,oC(ne)):0); st('num',{opacity:ne});
+ st('sweep',{backgroundPosition:`${L(100,-50,P(u,T.c30b+.1,T.c30b+.8))}% 0`});
+ const sh=P(u,T.c30b,T.c30b+.9); st('shock',{opacity:sh>0&&sh<1?(1-sh):0,width:(10+sh*900)+'px',height:(10+sh*900)+'px',margin:`${-(5+sh*450)}px 0 0 ${-(5+sh*450)}px`,borderWidth:(8*(1-sh)+1)+'px'});
+ st('glow',{opacity:u>=T.c30b?Math.exp(-(u-T.c30b)*1.5):P(u,T.c30a,T.c30b)*.4});
+ const shake=u>=T.c30b&&u<T.c30b+.45?10*Math.exp(-(u-T.c30b)*8)*Math.sin((u-T.c30b)*90):0;
+ st('stage',{transform:`translate(${shake}px,${shake*.6}px)`});
+ const f=P(u,T.c30b,T.c30b+.25); st('flash',{opacity:u>=T.c30b&&u<T.c30b+.25?.55*(1-f):0});
+ // phone with events screen; card pops out of its screen
+ const pb=oC(P(u,T.dropB,T.dropB+.5)); const co=P(u,T.cardOut,T.cardOut+.45);
+ tf('phB',0,L(600,0,pb),.58*L(1,.85,co)); st('phB',{opacity:1-P(u,T.cardOut+.15,T.cardOut+.45)});
+ const ce=oB(co,1.5); tf('card',0,L(32,0,ce),L(.3,1,ce),L(-6,0,co)); st('card',{opacity:co>0?Math.min(1,co*3):0});
+ st('cshine',{left:L(-120,640,P(u,T.cardOut+.45,T.cardOut+1.1))+'px'});
+ const bd=P(u,T.badge,T.badge+.22); tf('bBadge',0,0,bd>0?L(2.2,1,oC(bd))*pulse(u,T.badge+.45,.3,.08)*pulse(u,T.badge+.9,.3,.08):0,bd>0?L(-8,0,bd):0); st('bBadge',{opacity:bd>0?1:0});
+ const cc=P(u,T.cardOut+.5,T.cardOut+.8); st('bCap',{opacity:cc}); tf('bCap',0,L(16,0,oC(cc)));
+ confetti(u);
 };
+window.T=T;
 window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))));
 </script></body></html>
