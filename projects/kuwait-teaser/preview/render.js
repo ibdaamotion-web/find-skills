@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
 const [mode, arg] = process.argv.slice(2);
-const DUR = 17.0, FPS = 30;
+const DUR = 17.5, FPS = 30;
 (async () => {
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
