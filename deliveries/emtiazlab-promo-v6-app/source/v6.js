@@ -554,4 +554,81 @@ window.qa=t=>{seek(t);S.updateMatrixWorld(true);const B=[];
   for(let j=i+1;j<B.length;j++){const c=B[j];if(a[1]<c[3]-2&&c[1]<a[3]-2&&a[2]<c[4]-2&&c[2]<a[4]-2)hits.push(a[0]+' X '+c[0])}}
  return {hits,B:B.map(b=>[b[0],...b.slice(1).map(Math.round)])}};
 seek(0);
+if(location.search.includes('cover')){
+ // ---------- 3D pieces ----------
+ const podMat=new THREE.MeshPhysicalMaterial({color:'#132a63',metalness:.35,roughness:.22,clearcoat:1,clearcoatRoughness:.12});
+ const POD=new THREE.Group();
+ const p1=new THREE.Mesh(new THREE.CylinderGeometry(2.45,2.55,.36,128),podMat);
+ const p2=new THREE.Mesh(new THREE.CylinderGeometry(2.05,2.12,.22,128),podMat);p2.position.y=.29;
+ const rimM=new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,.35,.25)});
+ const rim1=new THREE.Mesh(new THREE.TorusGeometry(2.46,.02,10,200),rimM);rim1.rotation.x=Math.PI/2;rim1.position.y=.18;
+ const rim2=new THREE.Mesh(new THREE.TorusGeometry(2.06,.016,10,200),rimM);rim2.rotation.x=Math.PI/2;rim2.position.y=.4;
+ POD.add(p1,p2,rim1,rim2);S.add(POD);
+ function disc(map,rad,d,body,inten){const g=new THREE.Group();const sh=new THREE.Shape();sh.absarc(0,0,rad,0,Math.PI*2,false);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.035,bevelSize:.035,bevelSegments:5,curveSegments:128});geo.translate(0,0,-d);
+  const bm=new THREE.MeshPhysicalMaterial({color:body,roughness:.26,metalness:0,clearcoat:1,clearcoatRoughness:.1});
+  const fm=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,color:new THREE.Color(inten,inten,inten)});
+  const f=new THREE.Mesh(new THREE.CircleGeometry(rad*.99,160),fm);f.position.z=.036;f.renderOrder=2;g.add(new THREE.Mesh(geo,bm),f);g.userData.front=f;S.add(g);return g}
+ const BCV=mkc(900,900);{const g=BCV.getContext('2d');const gr=g.createRadialGradient(330,280,60,450,450,470);gr.addColorStop(0,'#ff7a63');gr.addColorStop(.5,'#e5392d');gr.addColorStop(1,'#9d1a12');
+  g.fillStyle=gr;g.fillRect(0,0,900,900);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=7;g.setLineDash([22,15]);g.beginPath();g.arc(450,450,392,0,Math.PI*2);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fff';g.textAlign='center';g.shadowColor='rgba(80,0,0,.45)';g.shadowBlur=18;g.shadowOffsetY=8;
+  g.direction='ltr';g.font='900 300px Cairo';g.fillText('30%',450,505);g.direction='rtl';g.font='800 132px Cairo';g.fillText('خصم',450,680)}
+ const BADGE=disc(ctex(BCV),1.18,.26,'#b8241b',.97);
+ const icoCal=await loadImg('a/ico_cal.png'),icoTub=IM.tubes;
+ function tileTex(img){const c=mkc(400,400),g=c.getContext('2d');const gr=g.createLinearGradient(0,0,400,400);gr.addColorStop(0,'#27478c');gr.addColorStop(1,'#132a63');g.fillStyle=gr;g.fillRect(0,0,400,400);
+  const s=230,ar=img.width/img.height;g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=24;g.shadowOffsetY=10;g.drawImage(img,200-s*Math.min(1,ar)/2,200-s/Math.max(1,ar)/2,s*Math.min(1,ar),s/Math.max(1,ar));return ctex(c)}
+ const TW=1.25,T1=card(tileTex(icoTub),TW,TW,{r:.3,d:.16,body:'#1b3672',inten:.97}),T2=card(tileTex(icoCal),TW,TW,{r:.3,d:.16,body:'#1b3672',inten:.97});
+ // ---------- DOM overlay ----------
+ const cov=document.createElement('div');cov.id='cov';cov.style.cssText='position:absolute;left:0;top:0;width:720px;height:1280px;pointer-events:none;direction:rtl;font-family:Cairo;color:#fff';
+ document.body.appendChild(cov);
+ const logoURL=LOGO.toDataURL();
+ cov.innerHTML=`
+ <div style="position:absolute;inset:0;background:radial-gradient(ellipse 75% 62% at 50% 52%,rgba(0,0,0,0) 58%,rgba(2,6,24,.5) 100%)"></div>
+ <div id="cTop" style="position:absolute;left:0;right:0;top:52px;display:flex;flex-direction:column;align-items:center;gap:42px">
+  <div id="cLock" style="display:flex;align-items:center;gap:16px">
+   <img src="${logoURL}" style="width:70px;height:70px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.15)">
+   <div style="display:flex;flex-direction:column;line-height:1.15">
+    <span class="ct" style="font-weight:900;font-size:33px">معمل امتياز</span>
+    <span class="ct" style="font-weight:700;font-size:20px;color:#ff7a6c">للتحاليل الطبية – زفتى</span></div></div>
+  <div id="cHL" style="display:flex;flex-direction:column;align-items:center;line-height:1.02;text-shadow:0 8px 28px rgba(0,0,0,.55)">
+   <span class="ct" style="font-weight:900;font-size:92px;text-shadow:0 5px 0 #0c1d4a,0 12px 30px rgba(0,0,0,.55)">احجز تحليلك</span>
+   <span class="ct" style="font-weight:900;font-size:92px;color:#ff4b3e;text-shadow:0 5px 0 #7a130c,0 0 34px rgba(255,60,40,.3),0 12px 30px rgba(0,0,0,.55)">من موبايلك</span></div></div>
+ <div id="cOff" style="position:absolute;width:250px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+  <div style="display:flex;flex-direction:column;line-height:1.18;text-shadow:0 6px 18px rgba(0,0,0,.6)">
+   <span class="ct" style="font-weight:800;font-size:36px">على أول حجز</span><span class="ct" style="font-weight:800;font-size:36px">من التطبيق</span></div>
+  <span class="ct" style="font-weight:800;font-size:25px;color:#e5392d;background:#fff;border-radius:40px;padding:4px 24px 6px;box-shadow:0 8px 22px rgba(0,0,0,.35)">لفترة محدودة</span></div>
+ <div id="cURL" style="position:absolute;left:50%;transform:translateX(-50%);bottom:58px;display:flex;align-items:center;gap:18px;direction:ltr;background:linear-gradient(#ffffff,#e9eef8);border-radius:60px;padding:12px 14px 12px 34px;box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.18)">
+  <span class="ct" style="font-family:Alexandria;font-weight:700;font-size:36px;color:#152954;letter-spacing:.2px">app.emtiazlab.com</span>
+  <span style="width:58px;height:58px;border-radius:50%;background:#e5392d;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(229,57,45,.5)">
+   <svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`;
+ const keepSet=new Set([bg,dust,G1,G2,PH,POD,BADGE,T1,T2]);
+ const proj=(o)=>{o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const cx of [bb.min.x,bb.max.x])for(const cy of [bb.min.y,bb.max.y])for(const cz of [bb.min.z,bb.max.z]){const p=new THREE.Vector3(cx,cy,cz).project(cam);const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}return [x0,y0,x1,y1]};
+ window.coverRender=(P={})=>{
+  seek(P.t??17.5);
+  for(const o of S.children){if(o.isLight)continue;o.visible=keepSet.has(o)}
+  document.getElementById('ov').style.display='none';
+  cam.position.set(0,0,10);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+  const [px,py,pz]=wp(P.phx??300,P.phy??735,P.phz??-3.2);PH.position.set(px,py,pz);PH.rotation.set(P.prx??.06,P.pry??.42,P.prz??-.035);PH.scale.setScalar(1);
+  PH.updateMatrixWorld(true);const pb=new THREE.Box3().setFromObject(PH);
+  POD.scale.setScalar(P.pods??1);POD.position.set(px+(P.podx??.15),pb.min.y-.4*(P.pods??1),pz-(P.podz??.2));POD.rotation.set(0,0,0);
+  const [bx,by,bz]=wp(P.bx??548,P.by??700,P.bz??1.0);BADGE.position.set(bx,by,bz);BADGE.rotation.set(P.brx??.1,P.bry??-.38,P.brz??.08);
+  const [t1x,t1y,t1z]=wp(P.t1x??92,P.t1y??520,P.t1z??-.6);T1.position.set(t1x,t1y,t1z);T1.rotation.set(.18,.55,-.12);setOp(T1,1);
+  const [t2x,t2y,t2z]=wp(P.t2x??640,P.t2y??1010,P.t2z??-1.4);T2.position.set(t2x,t2y,t2z);T2.rotation.set(-.15,-.6,.1);setOp(T2,1);
+  bgU.i1.value=P.i1??.95;bgU.i2.value=P.i2??1.0;bgU.p1.value.set(P.p1x??.82,P.p1y??.42);bgU.p2.value.set(P.p2x??.2,P.p2y??.6);
+  G1.position.set(bx,by,-6);G1.material.opacity=P.g1??.38;G1.scale.setScalar(1);G2.position.set(px-.6,py+.6,-8);G2.material.opacity=P.g2??.42;G2.scale.setScalar(1);
+  RGB.uniforms.amount.value=P.rgb??.0007;BLM.strength=P.blm??.55;
+  phSw.material.map.offset.set(P.sw??.32,0);phSw.material.opacity=P.swo??.2;
+  CP.render();
+  // place the offer block under the badge (flow: badge -> gap -> text)
+  const b=proj(BADGE),off=document.getElementById('cOff');const cx=(b[0]+b[2])/2;off.style.left=Math.round(Math.min(720-24-250,Math.max(24,cx-125)))+'px';off.style.top=Math.round(b[3]+(P.offGap??18))+'px';
+  const T=[];cov.querySelectorAll('.ct').forEach(e=>{const r=e.getBoundingClientRect();T.push(['t:'+e.textContent.trim(),r.left,r.top,r.right,r.bottom])});
+  const u=document.getElementById('cURL').getBoundingClientRect();T.push(['urlpill',u.left,u.top,u.right,u.bottom]);
+  const bd=(()=>{BADGE.updateMatrixWorld(true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<64;i++){const a=i/64*Math.PI*2;for(const z of [.04,-.3]){const p=new THREE.Vector3(Math.cos(a)*1.215,Math.sin(a)*1.215,z).applyMatrix4(BADGE.matrixWorld).project(cam);const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}}return [x0,y0,x1,y1]})();
+  T.push(['3d:badge',...bd],['3d:phone',...proj(PH)],['3d:tile1',...proj(T1)],['3d:tile2',...proj(T2)],['3d:podium',...proj(POD)]);
+  const hits=[];for(let i=0;i<T.length;i++){const a=T[i];if(a[1]<24||a[3]>W-24||a[2]<20||a[4]>H-20)hits.push('edge '+a[0]);
+   for(let j=i+1;j<T.length;j++){const c=T[j];if((a[0].startsWith('3d')&&c[0].startsWith('3d'))||(c[0]==='urlpill'&&a[0].includes('emtiazlab')))continue;if(a[1]<c[3]&&c[1]<a[3]&&a[2]<c[4]&&c[2]<a[4])hits.push(a[0]+' X '+c[0])}}
+  return {hits,boxes:T.map(x=>[x[0],...x.slice(1).map(Math.round)])}};
+}
+
 window.ready=true;
