@@ -554,7 +554,7 @@ window.qa=t=>{seek(t);S.updateMatrixWorld(true);const B=[];
   for(let j=i+1;j<B.length;j++){const c=B[j];if(a[1]<c[3]-2&&c[1]<a[3]-2&&a[2]<c[4]-2&&c[2]<a[4]-2)hits.push(a[0]+' X '+c[0])}}
  return {hits,B:B.map(b=>[b[0],...b.slice(1).map(Math.round)])}};
 seek(0);
-if(location.search.includes('cover')){
+if(location.search.includes('cover')&&!location.search.includes('cover6')){
  // ---------- 3D pieces ----------
  const podMat=new THREE.MeshPhysicalMaterial({color:'#132a63',metalness:.35,roughness:.22,clearcoat:1,clearcoatRoughness:.12});
  const POD=new THREE.Group();
@@ -629,6 +629,82 @@ if(location.search.includes('cover')){
   const hits=[];for(let i=0;i<T.length;i++){const a=T[i];if(a[1]<24||a[3]>W-24||a[2]<20||a[4]>H-20)hits.push('edge '+a[0]);
    for(let j=i+1;j<T.length;j++){const c=T[j];if((a[0].startsWith('3d')&&c[0].startsWith('3d'))||(c[0]==='urlpill'&&a[0].includes('emtiazlab')))continue;if(a[1]<c[3]&&c[1]<a[3]&&a[2]<c[4]&&c[2]<a[4])hits.push(a[0]+' X '+c[0])}}
   return {hits,boxes:T.map(x=>[x[0],...x.slice(1).map(Math.round)])}};
+}
+
+if(location.search.includes('cover6')){
+ const cov=document.createElement('div');cov.id='cov';cov.style.cssText='position:absolute;left:0;top:0;width:720px;height:1280px;pointer-events:none;direction:rtl;font-family:Cairo;color:#fff';
+ document.body.appendChild(cov);const logoURL=LOGO.toDataURL();
+ cov.innerHTML=`
+ <div style="position:absolute;inset:0;background:radial-gradient(ellipse 78% 64% at 50% 56%,rgba(0,0,0,0) 56%,rgba(2,6,24,.55) 100%)"></div>
+ <div style="position:absolute;inset:0;background:radial-gradient(ellipse 62% 17% at 50% 24%,rgba(4,9,32,.5),rgba(4,9,32,0) 100%)"></div>
+ <div id="cTop" style="position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;gap:44px">
+  <div style="display:flex;align-items:center;gap:16px">
+   <img src="${logoURL}" style="width:70px;height:70px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.15)">
+   <div style="display:flex;flex-direction:column;line-height:1.15">
+    <span class="ct" style="font-weight:900;font-size:33px">معمل امتياز</span>
+    <span class="ct" style="font-weight:700;font-size:20px;color:#ff7a6c">للتحاليل الطبية – زفتى</span></div></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+   <span class="ct" style="font-weight:800;font-size:34px;line-height:1.25;background:#e5392d;border-radius:40px;padding:2px 26px 6px;box-shadow:0 10px 26px rgba(229,57,45,.35),0 0 0 2px rgba(255,255,255,.18)">اقفل التليفون!</span>
+   <div style="display:flex;flex-direction:column;align-items:center;line-height:1.02">
+    <span class="ct" style="font-weight:900;font-size:100px;text-shadow:0 5px 0 #0c1d4a,0 12px 30px rgba(0,0,0,.55)">المعمل كله</span>
+    <span class="ct" style="font-weight:900;font-size:100px;color:#ff4b3e;text-shadow:0 5px 0 #7a130c,0 0 34px rgba(255,60,40,.3),0 12px 30px rgba(0,0,0,.55)">جوه موبايلك</span></div></div></div>
+ <div id="cURL" style="position:absolute;left:50%;transform:translateX(-50%);bottom:52px;display:flex;align-items:center;gap:18px;direction:ltr;background:linear-gradient(#ffffff,#e9eef8);border-radius:60px;padding:12px 14px 12px 34px;box-shadow:0 16px 40px rgba(0,0,0,.45),0 0 0 3px rgba(255,255,255,.18)">
+  <span class="ct" style="font-family:Alexandria;font-weight:700;font-size:36px;color:#152954">app.emtiazlab.com</span>
+  <span style="width:58px;height:58px;border-radius:50%;background:#e5392d;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(229,57,45,.5)">
+   <svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>`;
+ const RCV=mkc(1024,1024);{const g=RCV.getContext('2d');const r=srand(31);g.translate(512,512);
+  for(let i=0;i<34;i++){const a=r()*6.283,w=.012+r()*.05,L=380+r()*130;const gr=g.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');
+   g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.arc(0,0,L,a-w,a+w);g.closePath();g.fill()}
+  const cg2=g.createRadialGradient(0,0,0,0,0,300);cg2.addColorStop(0,'rgba(255,255,255,1)');cg2.addColorStop(.25,'rgba(255,255,255,.45)');cg2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg2;g.fillRect(-512,-512,1024,1024)}
+ const RAYS=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:ctex(RCV),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,color:'#9fc3ff',opacity:.5}));S.add(RAYS);
+ const EXTRA=SA.list.map(d=>{const m=d.m.clone();S.add(m);m.visible=false;return {m}});
+ const frontC=new THREE.MeshPhysicalMaterial({color:'#081330',roughness:.05,metalness:.25,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.6,emissive:'#14285a',emissiveIntensity:.45});
+ const proj=o=>{o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const cx of [bb.min.x,bb.max.x])for(const cy of [bb.min.y,bb.max.y])for(const cz of [bb.min.z,bb.max.z]){const p=new THREE.Vector3(cx,cy,cz).project(cam);const sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}return [x0,y0,x1,y1]};
+ const inter=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ window.coverV6=(P={})=>{
+  seek(P.t??6.0);
+  for(const o of S.children){if(o.isLight)continue;o.visible=(o===bg||o===dust||o===G1||o===G2||o===PH||o===SA.grp||o===GP)}SA.grp.visible=true;
+  document.getElementById('ov').style.display='none';
+  cam.position.set(0,0,10);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+  const [px,py,pz]=wp(P.phx??360,P.phy??772,P.phz??-8.2);PH.position.set(px,py,pz);PH.rotation.set(P.prx??.05,P.pry??-.24,P.prz??.06);PH.scale.setScalar(1);
+  const pb=proj(PH),M=P.m??14;
+  const keep=[...cov.querySelectorAll('.ct'),document.getElementById('cURL')].map(e=>{const r=e.getBoundingClientRect();return [r.left-M,r.top-M,r.right+M,r.bottom+M]});
+  const scr=[pb[0]+(P.sxm??46),pb[1]+(P.sym??60),pb[2]-(P.sxm??46),pb[3]-(P.sym??60)];
+  const rr=srand(P.seed??5),cxp=(pb[0]+pb[2])/2,cyp=(pb[1]+pb[3])/2;let shown=0;
+  const zmin=P.zmin??-7.5,zmax=P.zmax??1.2;
+  for(const o of EXTRA)o.m.visible=false;RAYS.visible=false;
+  if(P.mode2){const all=[...SA.list.map(d=>({m:d.m,d})),...EXTRA.map((o,i)=>({m:o.m,d:SA.list[i]}))];const core=[pb[0]+(P.cx0??70),pb[1]+(P.cy0??150),pb[2]-(P.cx0??70),pb[3]-(P.cy1??170)];
+   all.forEach(({m,d},i)=>{m.material=[frontC,sideGlass];const inner=i%3!==2;const a=rr()*6.283;
+    const z=inner?mix(P.izmin??-7.6,P.izmax??-4.5,rr()):mix(P.ozmin??-4.5,P.ozmax??2.2,Math.pow(rr(),1.2));
+    const ex=inner?(P.iex??150)+rr()*(P.isp??130):(P.oex??250)+rr()*(P.osp??300),ey=inner?(P.iey??300)+rr()*(P.isp??130):(P.oey??360)+rr()*(P.osp??300);
+    const [wx,wy,wz]=wp(cxp+Math.cos(a)*ex,cyp-Math.sin(a)*ey,z);m.position.set(wx,wy,wz);m.rotation.set((rr()-.5)*2.8,(rr()-.5)*2.8,rr()*6.283);
+    const sc=inner?mix(P.ismin??.22,P.ismax??.45,rr()):mix(P.osmin??.45,P.osmax??.95,rr());m.scale.set(sc,sc,sc*(P.thick??1));m.visible=true;const b=proj(m);
+    const off=b[2]<-80||b[0]>W+80||b[3]<-80||b[1]>H+80;m.visible=!off&&!keep.some(k=>inter(b,k))&&!inter(b,core);if(m.visible)shown++});
+   const [rx,ry]=wp(cxp,cyp-(P.rayUp??80),-13);RAYS.position.set(rx,ry,-13);RAYS.scale.setScalar(P.raySc??26);RAYS.rotation.z=P.rayRot??.2;RAYS.material.opacity=P.rayO??.5;RAYS.visible=true}
+  for(const d of SA.list){if(P.mode2)break;const m=d.m;m.material=[frontC,sideGlass];
+   if(P.natural){if(!m.visible)continue;m.scale.multiplyScalar(P.nsc??1);m.scale.z*=P.thick??1;const b=proj(m);const off=b[2]<-60||b[0]>W+60||b[3]<-60||b[1]>H+60;
+    m.visible=!off&&!keep.some(k=>inter(b,k))&&!inter(b,scr);if(m.visible)shown++;continue}
+   const a=Math.atan2(d.cy,d.cx)+(rr()-.5)*.6,z=mix(zmin,zmax,Math.pow(rr(),P.zpow??1.4));
+   const ex=(P.ex??230)+rr()*(P.spread??300),ey=(P.ey??330)+rr()*(P.spread??300);
+   const [wx,wy,wz]=wp(cxp+Math.cos(a)*ex,cyp-Math.sin(a)*ey,z);m.position.set(wx,wy,wz);
+   m.rotation.set((rr()-.5)*2.6,(rr()-.5)*2.6,rr()*6.283);m.scale.setScalar(mix(P.smin??.3,P.smax??.72,(z-zmin)/(zmax-zmin)));m.scale.z*=P.thick??1;
+   m.visible=true;const b=proj(m);const off=b[2]<-60||b[0]>W+60||b[3]<-60||b[1]>H+60;
+   m.visible=!off&&!keep.some(k=>inter(b,k))&&!inter(b,scr);if(m.visible)shown++}
+  const v3=new THREE.Vector3();let sp=0;for(let i=0;i<NG;i++){let ok=false;for(let tr=0;tr<6&&!ok;tr++){const a=rr()*6.283,z=mix(-7,1.5,rr()),ex=150+rr()*420,ey=240+rr()*420;
+    const [wx,wy,wz]=wp(cxp+Math.cos(a)*ex,cyp-Math.sin(a)*ey,z);v3.set(wx,wy,wz).project(cam);const sx=(v3.x+1)/2*W,sy=(1-v3.y)/2*H;
+    if(sx<0||sx>W||sy<0||sy>H||keep.some(k=>sx>k[0]&&sx<k[2]&&sy>k[1]&&sy<k[3])||(sx>scr[0]&&sx<scr[2]&&sy>scr[1]&&sy<scr[3]))continue;gP[i*3]=wx;gP[i*3+1]=wy;gP[i*3+2]=wz;ok=true;sp++}
+   if(!ok){gP[i*3]=0;gP[i*3+1]=0;gP[i*3+2]=30}}
+  gGeo.attributes.position.needsUpdate=true;GP.material.opacity=P.gpo??.85;
+  bgU.i1.value=P.i1??.5;bgU.i2.value=P.i2??.55;bgU.p1.value.set(P.p1x??.82,P.p1y??.25);bgU.p2.value.set(P.p2x??.22,P.p2y??.72);
+  G1.position.set(px+2.2,py-2.4,-11);G1.material.opacity=P.g1??.16;G1.scale.setScalar(1);G2.position.set(px,py+.4,-12);G2.material.opacity=P.g2??.3;G2.scale.setScalar(1.15);
+  RGB.uniforms.amount.value=P.rgb??.0008;BLM.strength=P.blm??.6;phSw.material.map.offset.set(P.sw??.3,0);phSw.material.opacity=P.swo??.08;
+  CP.render();
+  const T=[];cov.querySelectorAll('.ct').forEach(e=>{const r=e.getBoundingClientRect();T.push(['t:'+e.textContent.trim(),r.left,r.top,r.right,r.bottom])});
+  const u=document.getElementById('cURL').getBoundingClientRect();T.push(['urlpill',u.left,u.top,u.right,u.bottom],['3d:phone',...pb]);
+  const hits=[];for(let i=0;i<T.length;i++){const a=T[i];if(a[0]!=='3d:phone'&&(a[1]<24||a[3]>W-24||a[2]<20||a[4]>H-20))hits.push('edge '+a[0]);
+   for(let j=i+1;j<T.length;j++){const c=T[j];if(c[0]==='urlpill'&&a[0].includes('emtiazlab'))continue;if(a[1]<c[3]&&c[1]<a[3]&&a[2]<c[4]&&c[2]<a[4])hits.push(a[0]+' X '+c[0])}}
+  return {hits,shown,sparks:sp,boxes:T.map(x=>[x[0],...x.slice(1).map(Math.round)])}};
 }
 
 window.ready=true;

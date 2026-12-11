@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+const [,,out,pj,dsf]=process.argv;
+(async()=>{const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await br.newPage({viewport:{width:720,height:1280},deviceScaleFactor:+(dsf||1)});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:8765/video.html?cover6');await p.waitForFunction(()=>window.ready===true,null,{timeout:300000});
+await p.evaluate(()=>document.fonts.ready);
+const r=await p.evaluate(P=>coverV6(P),(new Function('return ('+(pj||'{}')+')'))());
+await p.waitForTimeout(300);await p.screenshot({path:out});
+console.log(JSON.stringify({hits:r.hits,shown:r.shown,sparks:r.sparks}));if(process.env.BOX)console.log(JSON.stringify(r.boxes));
+await br.close()})();

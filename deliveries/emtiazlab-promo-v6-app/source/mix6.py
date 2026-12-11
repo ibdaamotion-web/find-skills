@@ -2,6 +2,7 @@ import json, wave, sys, numpy as np, scipy.signal as ss
 exec(open('../v4/lib2.py').read())
 D = 52.0; N = int(D * SR); O = 1.5
 NOMUSIC = '--nomusic' in sys.argv
+MUSG = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--musg=')), .34)
 
 def st2(l, r): return np.stack([l, r], 1)
 def ringback():
@@ -157,8 +158,8 @@ for k in range(0, N, 48):
 fx = fx/np.max(np.abs(fx)); v = vo/np.max(np.abs(vo))
 if not NOMUSIC: mus = mus/np.max(np.abs(mus))
 gm = 1-(1-10**(-13/20))*env; gs = 1-(1-10**(-5/20))*env
-mix = mus*.34*gm[:, None] + fx*.62*gs[:, None] + v[:, None]*.95
+mix = mus*MUSG*gm[:, None] + fx*.62*gs[:, None] + v[:, None]*.95
 mix = np.tanh(mix*1.05)/1.05; mix /= np.max(np.abs(mix))*1.05
-out = 'mix6_nomusic.wav' if NOMUSIC else 'mix6.wav'
+out = 'mix6_nomusic.wav' if NOMUSIC else ('mix6.wav' if MUSG == .34 else 'mix6_lowmusic.wav')
 o = wave.open(out, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR); o.writeframes((mix*32767).astype('<i2').tobytes()); o.close()
 print('ok', out, mix.shape)

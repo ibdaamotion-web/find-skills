@@ -7,3 +7,5 @@
 - `mix6.py` (+ `lib2.py`): synthesized SFX + music bed, VO (`vo/vo.mp3` → `vo/vo48.wav`, 48 kHz mono) at +1.5 s, ducking. `--nomusic` gives VO + SFX only.
 - Mux: `ffmpeg -framerate 30 -i fr/%05d.jpg -i mix6.wav -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest out.mp4`
 - `words.json`: word timings of the ElevenLabs VO (faster-whisper), used for every on-screen word.
+- Low-music version: `python3 mix6.py --musg=0.1` → `mix6_lowmusic.wav` (music ≈ −10.6 dB vs the main mix), muxed the same way.
+- Cover: `node cov8.js cover.png "$(cat cov6_params.txt)" 1.5` (page `video.html?cover6`, `coverV6()` at the end of `v6.js`) → 1080×1920 PNG; it returns a text-collision report (empty = clean) and keeps every glass shard off the text.

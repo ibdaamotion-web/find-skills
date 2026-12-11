@@ -1,0 +1,1 @@
+{mode2:true,prz:.1,pry:-.3,phy:788,phz:-8.6,seed:12,rayO:.4,raySc:22,rayUp:0}
