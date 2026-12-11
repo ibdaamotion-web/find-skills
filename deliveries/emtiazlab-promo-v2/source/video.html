@@ -177,18 +177,18 @@ body{font-family:Cairo,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 <div class="scene bgnavy" id="s5">
  <div class="t c" id="s5t" style="top:92px;font-size:32px;font-weight:900"><span style="font-family:Alexandria;color:#f0c040">14</span> عرض في انتظارك</div>
  <div class="shadowfloor" id="s5floor" style="left:140px;top:842px"></div>
- <div class="phone" id="ph5" style="left:125px;top:160px"><div class="screen"><div class="inner"><img id="i5a" src="shots/offers_full.png"><img id="i5b" src="shots/of15.png" style="opacity:0"><div class="hl" id="hl5" style="left:14px;top:2172px;width:178px;height:328px;border-color:#f0c040;opacity:0"></div></div></div><div class="island"></div><div class="glare"></div></div>
+ <div class="phone" id="ph5" style="left:125px;top:160px"><div class="screen"><div class="inner"><img id="i5a" src="shots/offers_full.png"><img id="i5b" src="shots/of05.png" style="opacity:0"><div class="hl" id="hl5" style="left:198px;top:808px;width:178px;height:330px;border-color:#f0c040;opacity:0"></div></div></div><div class="island"></div><div class="glare"></div></div>
  <div id="s5card" class="abs" style="left:40px;top:330px;width:460px;height:330px;border-radius:24px;background:#fff;color:#152954;box-shadow:0 24px 50px rgba(0,0,0,.55);border:2px solid #e3e6ef;overflow:hidden">
   <div class="t c" style="top:22px"><span class="pill" style="background:#2B3163;color:#fff;font-size:15px;padding:2px 16px">خصم مميز</span></div>
-  <div class="t c" style="top:58px;font-size:26px;font-weight:900">باقة المرأة الحامل <span style="font-family:Alexandria;font-weight:800">SUPER</span></div>
+  <div class="t c" style="top:58px;font-size:26px;font-weight:900">باقة الفحص الشامل</div>
   <div id="s5price" class="t c" style="top:108px;height:76px;display:flex;align-items:baseline;justify-content:center;gap:10px;direction:rtl">
-   <span style="font-family:Alexandria;font-weight:900;font-size:58px;color:#152954">900</span>
+   <span style="font-family:Alexandria;font-weight:900;font-size:58px;color:#152954">1200</span>
    <span style="font-family:Alexandria;font-weight:700;font-size:22px;color:#5d6884">بدلًا من</span>
-   <span id="was" style="position:relative;font-family:Alexandria;font-weight:700;font-size:28px;color:#5d6884">1210<i id="strike" style="position:absolute;right:-4px;top:52%;height:4px;width:0;background:#E0302A;border-radius:2px"></i></span>
+   <span id="was" style="position:relative;font-family:Alexandria;font-weight:700;font-size:28px;color:#5d6884">1840<i id="strike" style="position:absolute;right:-4px;top:52%;height:4px;width:0;background:#E0302A;border-radius:2px"></i></span>
    <span style="font-family:Alexandria;font-weight:700;font-size:22px;color:#5d6884">جنيه</span>
   </div>
-  <div id="s5save" class="t c" style="top:200px"><span class="pill" style="background:#e9f7ee;color:#1b6e45;font-family:Alexandria;font-weight:800;font-size:22px;padding:4px 24px;border:1.5px solid #bfe6cd">توفير 310 جنيه</span></div>
-  <div id="s5note" class="t c" style="top:262px;font-size:19px;font-weight:800;color:#a9761b">عرض حصري لفترة محدودة</div>
+  <div id="s5save" class="t c" style="top:200px"><span class="pill" style="background:#e9f7ee;color:#1b6e45;font-family:Alexandria;font-weight:800;font-size:22px;padding:4px 24px;border:1.5px solid #bfe6cd">توفير 640 جنيه</span></div>
+  <div id="s5note" class="t c" style="top:262px;font-size:19px;font-weight:800;color:#a9761b">واحد من 14 عرض جوّه التطبيق</div>
   <div id="s5shine" class="abs" style="top:-40px;bottom:-40px;width:70px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,233,163,.55),rgba(255,255,255,0));transform:skewX(-20deg)"></div>
  </div>
 </div>
@@ -421,7 +421,7 @@ F.s4=t=>{
 // ===== S5 =====
 F.s5=t=>{
  op('s5',P(t,0,.25)); op('s5t',P(t,.1,.35)); tf('s5t',0,0,L(.9,1,oB(P(t,.1,.4))));
- const sc=iO(P(t,.5,3.4)); const maxS=5088/2-844; const y=L(0,maxS,sc);
+ const maxS=5088/2-844; const y=t<2.6?L(0,maxS,iO(P(t,.5,2.6))):L(maxS,560,iO(P(t,2.6,3.4)));
  st('i5a',{transform:`translateY(${-y}px)`}); st('hl5',{transform:`translateY(${-y}px)`,opacity:P(t,3.3,3.5)});
  tf('ph5',0,0,.94);
  op('i5b',P(t,3.8,4.1)); op('hl5',P(t,3.3,3.5)*(1-P(t,3.8,4.0)));
