@@ -76,6 +76,10 @@ for t in [33.8,34.5,35.2,35.7,36.1]: put(sfx,heartb(),t,.9)
 put(sfx,boom(),36.44,1.3); put(sfx,shimmer(1.6),36.5,1.4)
 for t,g in [(36.95,.6),(37.25,.5),(37.55,.4)]: put(sfx,hit(g),t)
 put(sfx,whoosh(.8),37.9,.5)
+
+def glitchs(sec=.12): n=noise(sec); return np.repeat(n[::30],30)[:len(n)]*.3*env(len(n),.001,.06)
+for g in [4.62,9.0,10.2,13.12,15.02,17.75,19.8,21.72,25.92,29.78,33.7,36.44]: put(sfx,glitchs(),g-.05,1); put(sfx,whoosh(.3,.7),g-.2)
+for i in range(8): put(sfx,snap(),33.8+i*.2,1.2); put(sfx,glitchs(.06),33.8+i*.2,.7)
 # ---------- music: khaleeji percussion 100 BPM, sections
 b=60/100
 def doum(): return sweep(110,52,.4)*env(int(.4*SR),.002,.13)*.9
