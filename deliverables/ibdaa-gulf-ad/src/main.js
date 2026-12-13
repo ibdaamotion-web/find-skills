@@ -22,6 +22,7 @@ function tf(e, { x = 0, y = 0, s = 1, sx, sy, r = 0, o = 1, ry = 0, rx = 0 } = {
 function box(e, x, y, w, h) { Object.assign(e.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
 function mix(c1, c2, p) { const a = [1, 3, 5].map(i => parseInt(c1.substr(i, 2), 16)), b = [1, 3, 5].map(i => parseInt(c2.substr(i, 2), 16)); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(',')})`; }
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CUES = []; const cue = (t, type, g = 1) => CUES.push([+t.toFixed(3), type, g]); window.CUES = CUES;
 const env = t => ENV[clamp(Math.floor(t * 30), 0, ENV.length - 1)] || 0;
 
 const ORANGE2 = '#E5470F', ORANGE = '#FF5A20', TEAL = '#13C2B5', INK = '#161514', WHITE = '#FFFDF8', PAPER = '#EDE6D6';
@@ -68,6 +69,7 @@ const HDR = [
   { tin: 101.3, tout: 104.75, flag: TILE(`<div style="width:78px;height:78px">${ICON.photos}</div>`), name: 'كولاج بيتحرك', sub: 'من صورك' },
   { tin: 104.85, tout: 108.6, flag: TILE(`<div style="width:78px;height:78px">${ICON.pen}</div>`), name: 'من الصفر', sub: 'موشن جرافيك كامل' },
 ];
+HDR.forEach(h => { cue(h.tin, 'flip', .5); cue(h.tin + .1, 'swish', .3); });
 // captions [start, end, text, keyword-words, ltr]
 const CAPS = [
   [9.60, 10.32, 'شلونكم؟', ''], [10.71, 12.91, 'تبون إعلان يوصل للناس بالكويت؟', 'بالكويت؟'], [13.32, 16.30, 'إبداع بيتحرك يسوّونه لكم بلهجتنا', 'بلهجتنا'],
@@ -152,6 +154,7 @@ const LINES = CAPS.map(([a, b, text, kw, ltr]) => {
   do { measure.style.fontSize = fs + 'px'; if (measure.offsetHeight <= fs * 1.38 * 2 + 2) break; fs -= 2; } while (fs > 38);
   return { a, b, words, kws, times, fs, ltr: !!ltr };
 });
+LINES.forEach((L, i) => { const pv = LINES[i - 1]; if ((!pv || L.a - pv.b > .55) && L.a > 9.5 && L.a < 108.9) cue(L.a - .06, 'tick', .35); });
 let capIdx = -1, spans = [];
 function drawCaptions(t) {
   const cap = $('cap');
@@ -184,6 +187,9 @@ MAP.forEach(m => {
 const dotEls = {}; for (const c of C) { const g = sv('g', {}, mapFx); const ring = sv('circle', { r: 20, fill: 'none', stroke: ORANGE, 'stroke-width': 4 }, g); const d = sv('circle', { r: 11, fill: TEAL, stroke: WHITE, 'stroke-width': 4 }, g); dotEls[c.code] = { g, ring, d }; }
 const route = sv('path', { fill: 'none', stroke: ORANGE, 'stroke-width': 6, 'stroke-dasharray': '16 12', 'stroke-linecap': 'round' }, mapFx);
 const traveler = sv('circle', { r: 12, fill: ORANGE, stroke: WHITE, 'stroke-width': 4 }, mapFx);
+TRN.forEach(([t0, t1, a, b]) => { const d = t1 - t0;
+  if (a) { cue(t0, 'whoosh', .75); cue(t0 + .22 * d, 'zip', .45); cue(t0 + .66 * d, 'whoosh', .7); cue(t1 - .05, 'pop', .4); }
+  else { C.forEach((c, i) => cue(t0 + (.05 + i * .04) * d + .05, 'pop', .25)); cue(t0 + .3 * d, 'whoom', .6); cue(t0 + .62 * d, 'whoosh', .6); } });
 const CC = [540, 855];
 let cam = { x: 0, y: 0, z: 1 };
 const scr = pt => [CC[0] + (pt[0] - cam.x) * cam.z, CC[1] + (pt[1] - cam.y) * cam.z];
@@ -277,6 +283,85 @@ function popAt(e, t, t0, t1, base = {}, ph = 0) {
   tf(e, { ...base, s: Math.max(0, p) * (1 - out * .6) * (base.s || 1), y: (base.y || 0) + Math.sin(t * 2.2 + ph) * 7 * P(t, t0 + .3, t0 + .6), r: (base.r || 0) + (1 - E.out(P(t, t0, t0 + .4))) * -25, o: P(t, t0, t0 + .08) * (1 - out) });
 }
 
+// ---------------- SHOTS (multi-panel crops that change with every line) ----------------
+const G = 18, LAY = {
+  full: [[0, 0, 840, 990]],
+  split2v: [[429, 0, 411, 990], [0, 0, 411, 990]],
+  split2h: [[0, 0, 840, 486], [0, 504, 840, 486]],
+  tri: [[572, 0, 268, 990], [286, 0, 268, 990], [0, 0, 268, 990]],
+  big3: [[0, 0, 840, 600], [429, 618, 411, 372], [0, 618, 411, 372]],
+  L3: [[320, 0, 520, 990], [0, 0, 302, 486], [0, 504, 302, 486]],
+};
+function cropBg(e, w, h, fx, fy, z) {
+  const sc = Math.max(w / IMW, h / IMH) * z, bw = IMW * sc, bh = IMH * sc;
+  const ox = clamp(w / 2 - fx * bw, w - bw, 0), oy = clamp(h / 2 - fy * bh, h - bh, 0);
+  e.style.backgroundSize = `${bw.toFixed(1)}px ${bh.toFixed(1)}px`; e.style.backgroundPosition = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+}
+function inT(type, p, j) {
+  if (type === 'slide') return { x: 1150 * (1 - p) };
+  if (type === 'rise') return { y: 1250 * (1 - p), r: (j % 2 ? 7 : -7) * (1 - p) };
+  if (type === 'drop') return { y: -1250 * (1 - p), r: (j % 2 ? -7 : 7) * (1 - p) };
+  if (type === 'zoom') return { s: lerp(1.3, 1, p), o: P(p, 0, .35) };
+  if (type === 'unfold') return { sx: Math.max(p, .0001), origin: 'right center' };
+  return {};
+}
+function outT(type, q) {
+  if (type === 'slide') return { x: -1200 * q };
+  if (type === 'rise') return { y: -1350 * q };
+  if (type === 'drop') return { y: 1350 * q };
+  if (type === 'zoom') return { s: lerp(1, .82, q), o: 1 - q };
+  if (type === 'unfold') return { sx: Math.max(1 - q, .0001), origin: 'left center' };
+  return {};
+}
+function combine(e, a, b, extra = {}) {
+  e.style.transformOrigin = b.origin && (b.sx ?? 1) < 1 ? b.origin : (a.origin || 'center');
+  tf(e, { x: (a.x || 0) + (b.x || 0) + (extra.x || 0), y: (a.y || 0) + (b.y || 0) + (extra.y || 0), r: (a.r || 0) + (b.r || 0), s: (a.s ?? 1) * (b.s ?? 1), sx: (a.s ?? 1) * (b.s ?? 1) * (a.sx ?? 1) * (b.sx ?? 1), sy: (a.s ?? 1) * (b.s ?? 1), o: (a.o ?? 1) * (b.o ?? 1) });
+}
+function shots(root, img, list, tEnd, pc) {
+  const clip = el('div', 'A', root); box(clip, R.x - 40, R.y - 40, R.w + 80, R.h + 70); clip.style.overflow = 'hidden';
+  const sets = list.map(sh => {
+    cue(sh.t - .14, 'whoosh', .6);
+    const ps = LAY[sh.l].map((r, j) => {
+      cue(sh.t + j * .07 + .32, 'tap', .28);
+      const e = el('div', 'card A', clip); box(e, 40 + r[0], 40 + r[1], r[2], r[3]);
+      Object.assign(e.style, { borderRadius: '30px', backgroundImage: `url(${IMG(img)})`, backgroundRepeat: 'no-repeat', display: 'none' });
+      return { e, r, c: sh.c[j] };
+    });
+    return { ...sh, ps };
+  });
+  const t0s = list.length ? list[0].t : 1e9;
+  return t => {
+    if (pc) {
+      const o = E.in(P(t, t0s - .02, t0s + .35));
+      if (o > 0) { combine(pc.card, {}, outT('zoom', o)); }
+      pc.card.style.display = o >= 1 ? 'none' : 'block';
+    }
+    sets.forEach((S, k) => {
+      const nx = sets[k + 1], tOut = nx ? nx.t : 1e9, last = !nx;
+      const vis = t >= S.t - .02 && t < tOut + .45;
+      S.ps.forEach((p, j) => {
+        if (!vis) { p.e.style.display = 'none'; return; } p.e.style.display = 'block';
+        const pin = E.expo(P(t, S.t + j * .07, S.t + j * .07 + .6));
+        const pout = nx ? E.in(P(t, tOut + j * .04, tOut + j * .04 + .36)) : 0;
+        const settle = last ? 1 - P(t, tEnd - .4, tEnd) : 1;
+        combine(p.e, inT(S.in, pin, j), nx ? outT(nx.in, pout) : {}, { y: Math.sin(t * 1.4 + j * 1.3) * 6 * pin * settle });
+        let [fx, fy, z] = p.c; const lt = t - S.t;
+        let zz = z * (1 + .08 * P(lt, 0, 4)); fx += .018 * Math.sin(t * .7 + j); fy += .014 * Math.cos(t * .6 + j);
+        if (last && S.l === 'full') { const q = E.io(P(t, tEnd - 1.3, tEnd)); zz = lerp(zz, 1, q); fx = lerp(fx, .5, q); fy = lerp(fy, .5, q); }
+        cropBg(p.e, p.r[2], p.r[3], fx, fy, zz);
+      });
+    });
+  };
+}
+const SHOTS = {
+  kw: [{ t: 10.71, l: 'split2v', in: 'slide', c: [[.72, .55, 1.25], [.22, .65, 1.3]] }, { t: 13.32, l: 'tri', in: 'rise', c: [[.72, .42, 1.5], [.7, .62, 1.4], [.2, .75, 1.6]] }, { t: 16.71, l: 'big3', in: 'zoom', c: [[.68, .55, 1.15], [.25, .62, 1.5], [.3, .3, 1.4]] }, { t: 20.93, l: 'full', in: 'unfold', c: [[.5, .5, 1.15]] }],
+  ae: [{ t: 24.41, l: 'split2h', in: 'slide', c: [[.5, .18, 1.2], [.25, .8, 1.2]] }, { t: 27.68, l: 'L3', in: 'rise', c: [[.5, .4, 1.0], [.85, .5, 1.4], [.2, .78, 1.5]] }, { t: 30.82, l: 'full', in: 'zoom', c: [[.5, .45, 1.15]] }],
+  sa: [{ t: 35.86, l: 'tri', in: 'drop', c: [[.3, .3, 1.3], [.5, .45, 1.3], [.78, .65, 1.3]] }, { t: 38.93, l: 'split2v', in: 'slide', c: [[.3, .4, 1.1], [.75, .6, 1.2]] }, { t: 41.74, l: 'big3', in: 'rise', c: [[.45, .45, 1.0], [.25, .55, 1.6], [.8, .67, 1.6]] }, { t: 44.12, l: 'full', in: 'zoom', c: [[.5, .5, 1.12]] }],
+  qa: [{ t: 48.70, l: 'split2v', in: 'unfold', c: [[.5, .12, 1.2], [.35, .6, 1.3]] }, { t: 51.08, l: 'tri', in: 'slide', c: [[.75, .6, 1.5], [.35, .55, 1.6], [.8, .85, 1.5]] }, { t: 53.04, l: 'split2h', in: 'zoom', c: [[.5, .1, 1.2], [.3, .65, 1.2]] }, { t: 55.83, l: 'full', in: 'rise', c: [[.5, .5, 1.12]] }],
+  bh: [{ t: 59.86, l: 'split2h', in: 'slide', c: [[.25, .2, 1.4], [.55, .45, 1.2]] }, { t: 62.73, l: 'tri', in: 'rise', c: [[.55, .3, 1.6], [.25, .4, 1.8], [.6, .75, 1.6]] }, { t: 66.14, l: 'full', in: 'zoom', c: [[.5, .5, 1.12]] }],
+  om: [{ t: 69.97, l: 'split2v', in: 'slide', c: [[.5, .45, 1.3], [.35, .72, 1.3]] }, { t: 74.27, l: 'L3', in: 'drop', c: [[.5, .3, 1.0], [.5, .45, 1.8], [.35, .72, 1.6]] }, { t: 79.76, l: 'full', in: 'zoom', c: [[.5, .5, 1.12]] }],
+};
+
 // ---------------- HOOK ----------------
 scene(0, 9.55, s => {
   const r = s.root;
@@ -294,6 +379,11 @@ scene(0, 9.55, s => {
   const flags = C.map(c => { const f = flagEl(c.code, 170, 128, r); f.style.left = '835px'; f.style.top = '255px'; return f; });
   const gblk = C.map(c => { const g = el('div', 'A', r); Object.assign(g.style, { left: 0, top: '1425px', width: '1080px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }); el('div', 'big txt', g, c.greet).style.fontSize = '112px'; const n = el('div', 'txt', g, c.name); Object.assign(n.style, { fontWeight: 600, fontSize: '40px', lineHeight: 1.2, paddingBottom: '6px', borderBottom: `5px solid ${TEAL}` }); return g; });
   const flash = el('div', 'L', r); flash.style.background = WHITE;
+  cue(0.02, 'pop', .5); cue(0.05, 'thump', .45);
+  HT.forEach((h, i) => cue(h + .02, 'thump', i === 6 ? .85 : .32)); cue(2.26, 'pop', .45);
+  cue(2.72, 'swish', .5); cue(2.86, 'whoom', .45); cue(2.98, 'pop', .3); cue(3.38, 'pop', .3);
+  GT.forEach(g => { cue(g - .2, 'swish', .55); cue(g + .1, 'thump', .55); cue(g + .12, 'pop', .3); });
+  cue(GEND - .05, 'whooshBig', .8);
   s.update = t => {
     // phase A: logo + question
     const outA = E.in(P(t, 2.72, 2.95));
@@ -328,13 +418,13 @@ scene(0, 9.55, s => {
 function extrasFor(code, r) {
   const X = [];
   if (code === 'kw') {
-    const bs = [[920, 540, 'play', 16.28], [955, 770, 'scissors', 17.8], [920, 1000, 'sparkle', 18.46]].map(([x, y, ic, t0], i) => ({ e: badge(r, x, y, ic), t0, i }));
+    const bs = [[920, 540, 'play', 16.28], [955, 770, 'scissors', 17.8], [920, 1000, 'sparkle', 18.46]].map(([x, y, ic, t0], i) => { cue(t0 + .05, 'pop', .45); return { e: badge(r, x, y, ic), t0, i }; }); cue(21.17, 'thump', .5); cue(21.2, 'pop', .5);
     const st = el('div', 'A', r, `<div style="position:relative;width:290px;height:290px">${ICON.star.replace('<svg', '<svg style="position:absolute;inset:0;width:100%;height:100%"')}<div class="txt" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:${WHITE};font-weight:900;font-size:70px;line-height:1">غير!</div></div>`);
     box(st, 120, 1060, 290, 290);
     X.push(t => { bs.forEach(b => popAt(b.e, t, b.t0, 22.15, {}, b.i)); popAt(st, t, 21.15, 22.2, { r: -12 }); st.style.transform += ` rotate(${Math.sin(t * 3) * 4}deg)`; });
   }
   if (code === 'ae') {
-    const pins = [[370, 790, 'دبي', 25.18], [690, 1040, 'أبوظبي', 25.62]].map(([x, y, n, t0]) => { const g = el('div', 'A', r, `<div class="pill txt" style="position:relative;display:inline-block">${n}</div><div style="width:64px;height:80px;margin:6px auto 0">${ICON.pin}</div>`); Object.assign(g.style, { left: (x - 150) + 'px', top: (y - 170) + 'px', width: '300px', textAlign: 'center' }); return { g, t0 }; });
+    cue(32.9, 'chime', .4); const pins = [[370, 790, 'دبي', 25.18], [690, 1040, 'أبوظبي', 25.62]].map(([x, y, n, t0]) => { cue(t0 + .22, 'pop', .45); const g = el('div', 'A', r, `<div class="pill txt" style="position:relative;display:inline-block">${n}</div><div style="width:64px;height:80px;margin:6px auto 0">${ICON.pin}</div>`); Object.assign(g.style, { left: (x - 150) + 'px', top: (y - 170) + 'px', width: '300px', textAlign: 'center' }); return { g, t0 }; });
     const sp = [[230, 430], [850, 450], [170, 720], [910, 690], [540, 395]].map(([x, y], i) => { const e = el('div', 'A', r, ICON.sparkle); box(e, x - 40, y - 40, 80, 80); return { e, i }; });
     X.push(t => {
       pins.forEach(({ g, t0 }) => { const p = P(t, t0, t0 + .45), out = P(t, 33.2, 33.5); tf(g, { y: -420 * (1 - E.back(p)), o: P(t, t0, t0 + .1) * (1 - out) }); });
@@ -348,7 +438,7 @@ function extrasFor(code, r) {
     const full = ln.getTotalLength ? 420 : 420;
     [[100, 'جدة'], [480, 'الرياض']].forEach(([x, n]) => { sv('circle', { cx: x, cy: 66, r: 14, fill: TEAL, stroke: WHITE, 'stroke-width': 4 }, s); const tx = sv('text', { x, y: 136, 'text-anchor': 'middle', 'font-family': 'Alexandria', 'font-weight': 800, 'font-size': 32, fill: INK, class: 'txt' }, s); tx.textContent = n; });
     const mv = sv('circle', { r: 11, fill: ORANGE, stroke: WHITE, 'stroke-width': 4 }, s);
-    const bb = [[300, 455], [540, 415], [780, 455]].map(([x, y], i) => ({ e: badge(r, x, y, 'bubble', 120), i }));
+    cue(43.88, 'pop', .4); cue(44.1, 'zip', .45); cue(45.0, 'tick', .4); const bb = [[300, 455], [540, 415], [780, 455]].map(([x, y], i) => { cue(45.55 + i * .12, 'pop', .35 + i * .03); return { e: badge(r, x, y, 'bubble', 120), i }; });
     X.push(t => {
       popAt(rc, t, 43.85, 46.4); const q = E.io(P(t, 44.1, 45.0)); const L = ln.getTotalLength();
       ln.setAttribute('stroke-dasharray', `14 11`); ln.style.clipPath = `inset(0 0 0 ${(1 - q) * 100}%)`;
@@ -361,16 +451,16 @@ function extrasFor(code, r) {
     for (let i = 0; i < 26; i++) { [14, 172].forEach(y => { const h = el('div', 'A', strip); box(h, 18 + i * 54, y, 26, 14); h.style.background = WHITE; h.style.borderRadius = '4px'; h.style.opacity = .85; }); }
     const pos = ['20% 30%', '70% 60%', '45% 85%', '85% 20%', '30% 55%', '60% 40%'];
     for (let i = 0; i < 6; i++) { const f = el('div', 'A', strip); box(f, 22 + i * 230, 40, 214, 120); Object.assign(f.style, { backgroundImage: `url(${IMG('f3965dad')})`, backgroundSize: '520px auto', backgroundPosition: pos[i], borderRadius: '8px' }); }
-    const ck = badge(r, 900, 470, 'check', 130);
+    const ck = badge(r, 900, 470, 'check', 130); cue(52.95, 'whoosh', .5); cue(56.6, 'chime', .4); cue(56.6, 'pop', .35);
     X.push(t => { const p = E.expo(P(t, 53.0, 53.6)), out = P(t, 55.5, 55.85); tf(strip, { x: 1200 * (1 - p) - 180 * P(t, 53.0, 55.8), o: 1 - out, r: -2 }); popAt(ck, t, 56.56, 57.6); });
   }
   if (code === 'bh') {
-    const bs = [[300, 455, 'camera', 64.66], [540, 415, 'speaker', 65.3], [780, 455, 'play', 65.6]].map(([x, y, ic, t0], i) => ({ e: badge(r, x, y, ic), t0, i }));
+    const bs = [[300, 455, 'camera', 64.66], [540, 415, 'speaker', 65.3], [780, 455, 'play', 65.6]].map(([x, y, ic, t0], i) => { cue(t0 + .05, 'pop', .45); return { e: badge(r, x, y, ic), t0, i }; }); [0, 2, 4].forEach(k => cue(66.1 + k * .11, 'pop', .18));
     const hs = Array.from({ length: 8 }, (_, i) => { const e = el('div', 'A', r, ICON.heart); const sz = 60 + (i % 3) * 22; box(e, 220 + ((i * 97) % 640), 1250, sz, sz); return { e, i }; });
     X.push(t => { bs.forEach(b => popAt(b.e, t, b.t0, 67.5, {}, b.i)); hs.forEach(({ e, i }) => { const t0 = 66.05 + i * .11, p = P(t, t0, t0 + 1.3); tf(e, { y: -720 * E.out(p), x: Math.sin(p * 6 + i) * 40, s: lerp(.4, 1, E.back(P(t, t0, t0 + .3))), r: Math.sin(p * 5 + i) * 15, o: p > 0 ? (1 - P(p, .7, 1)) : 0 }); }); });
   }
   if (code === 'om') {
-    const big = el('div', 'A', r); box(big, 540 - 110, 860 - 110, 220, 220);
+    cue(76.75, 'pop', .5); cue(76.95, 'chime', .35); const big = el('div', 'A', r); box(big, 540 - 110, 860 - 110, 220, 220);
     Object.assign(big.style, { borderRadius: '50%', background: WHITE, boxShadow: '0 20px 44px rgba(22,21,20,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
     big.innerHTML = `<div style="width:100px;height:100px;margin-left:12px">${ICON.play}</div>`;
     const ring = sv('svg', { width: 520, height: 520, viewBox: '-260 -260 520 520', style: 'position:absolute;left:280px;top:600px;overflow:visible' }, r);
@@ -386,10 +476,15 @@ C.forEach((c, i) => scene(SCN[i][0], SCN[i][1], s => {
   const pc = photoCard(s.root, c.img, R, c.reveal);
   let dust = [];
   if (c.code === 'om') dust = Array.from({ length: 26 }, (_, k) => { const d = el('div', 'A', pc.card); const sz = 6 + (k % 4) * 3; Object.assign(d.style, { width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: k % 3 ? WHITE : ORANGE, opacity: .7 }); return { d, x: (k * 137) % 840, y: (k * 263) % 990, sp: 20 + (k % 5) * 9 }; });
+  const SH = shots(s.root, c.img, SHOTS[c.code], s.t1, pc);
   const X = extrasFor(c.code, s.root);
+  const t0 = s.t0;
+  ({ slices: () => [0, 1, 2, 3, 4, 5].forEach(k => cue(t0 + .05 + (5 - k) * .07 + .28, 'tap', .25)), circle: () => cue(t0 + .02, 'whoom', .55), tri: () => cue(t0 + .02, 'whoosh', .55),
+     blinds: () => [0, 2, 4, 6].forEach(k => cue(t0 + .05 + k * .05 + .2, 'tick', .25)), mosaic: () => [0, 1, 2, 3, 4].forEach(k => cue(t0 + .1 + k * .09 + .2, 'tick', .22)), bands: () => [0, 1, 2].forEach(k => cue(t0 + .05 + k * .1, 'swish', .35)) })[c.reveal]();
   s.update = t => {
     drawReveal(pc, t - s.t0);
     drawCardIdle(pc, t, s.t0, s.t1, c.kb, i);
+    SH(t);
     dust.forEach(o => tf(o.d, { x: ((o.x - t * o.sp) % 840 + 840) % 840, y: o.y + Math.sin(t + o.x) * 20 }));
     X.forEach(f => f(t));
   };
@@ -400,21 +495,26 @@ scene(81.55, 89.55, s => {
   const pc = photoCard(s.root, '28df9c22');
   const w = el('div', 'A txt', s.root, 'الفصحى'); Object.assign(w.style, { left: '200px', top: '650px', width: '500px', textAlign: 'center', fontFamily: 'Amiri', fontWeight: 700, fontSize: '170px', lineHeight: 1.3, color: INK });
   const ul = el('div', 'A', s.root); box(ul, 270, 900, 360, 10); Object.assign(ul.style, { background: TEAL, borderRadius: '10px', transformOrigin: 'right' });
+  const SH = shots(s.root, '28df9c22', [{ t: 85.9, l: 'L3', in: 'slide', c: [[.52, .48, 1.5], [.77, .17, 1.6], [.58, .78, 1.6]] }], s.t1, pc);
+  cue(82.6, 'scribble', .5); cue(83.42, 'zip', .35);
   s.update = t => {
-    drawCardIdle(pc, t, s.t0, s.t1, 'out', 2);
+    drawCardIdle(pc, t, s.t0, s.t1, 'out', 2); SH(t);
+    const wo = E.in(P(t, 85.88, 86.2)); w.style.display = ul.style.display = wo >= 1 ? 'none' : 'block';
     const q = E.io(P(t, 82.6, 83.5)); w.style.clipPath = `inset(-20% 0 -20% ${((1 - q) * 100).toFixed(1)}%)`;
-    const wig = decay(t, 88.26, .35); tf(w, { y: Math.sin(t * 1.3 + 2) * 8 + Math.sin(t * 30) * 10 * wig, r: Math.sin(t * 26) * 3 * wig, o: 1 - P(t, 89.3, 89.55) });
-    tf(ul, { sx: Math.max(.0001, E.out(P(t, 83.4, 83.9))), y: Math.sin(t * 1.3 + 2) * 8, o: 1 - P(t, 89.3, 89.55) });
+    tf(w, { x: -1200 * wo, y: Math.sin(t * 1.3 + 2) * 8, o: 1 - wo });
+    tf(ul, { x: -1200 * wo, sx: Math.max(.0001, E.out(P(t, 83.4, 83.9))), y: Math.sin(t * 1.3 + 2) * 8, o: 1 - wo });
   };
 });
 
 // ---------------- ENGLISH ----------------
 scene(89.55, 96.35, s => {
   const pc = photoCard(s.root, '3f8d8263');
+  const SH = shots(s.root, '3f8d8263', [{ t: 93.56, l: 'split2v', in: 'zoom', c: [[.55, .62, 1.5], [.83, .3, 1.5]] }], s.t1, pc);
+  [0, 1, 2, 3, 4, 5].forEach(i => cue(90.12 + i * .18, 'pop', .3)); cue(94.95, 'chime', .35);
   const LANGS = ['English', 'Français', 'Español', 'Deutsch', 'Türkçe', 'اردو'];
   const chips = LANGS.map((n, i) => { const c = el('div', 'pill txt', s.root, n); c.style.left = 0; c.style.top = 0; if (i === 0) c.style.color = ORANGE; return c; });
   s.update = t => {
-    drawCardIdle(pc, t, s.t0, s.t1, 'out', 3);
+    drawCardIdle(pc, t, s.t0, s.t1, 'out', 3); SH(t);
     chips.forEach((c, i) => {
       const a = -Math.PI / 2 + i * Math.PI / 3 + (t - 89.55) * .28, w = c.offsetWidth, h = c.offsetHeight;
       const x = 540 + Math.cos(a) * 330 - w / 2, y = 855 + Math.sin(a) * 470 - h / 2;
@@ -433,6 +533,7 @@ scene(96.35, 101.25, s => {
   const minis = ['dbeecb9c', '29dffb2d', '6932344a', 'f3965dad', '463025a7'].map(k => { const m = el('div', 'card A', r); box(m, fx - 75, fy - 100, 150, 200); Object.assign(m.style, { backgroundImage: `url(${IMG(k)})`, backgroundSize: 'cover', backgroundPosition: 'center', borderRadius: '18px', border: `6px solid ${WHITE}` }); return m; });
   const front = el('div', 'A', r, `<svg viewBox="0 0 340 190" width="340" height="190"><rect x="0" y="0" width="340" height="190" rx="20" fill="${ORANGE}"/><rect x="40" y="70" width="260" height="10" rx="5" fill="${WHITE}" opacity=".55"/></svg>`); box(front, fx - 170, fy - 65, 340, 190); front.style.transformOrigin = '50% 100%';
   const play = badge(r, 540, 690, 'play', 170);
+  cue(96.62, 'pop', .45); cue(96.7, 'thump', .4); cue(98.0, 'flip', .55); cue(98.4, 'whoosh', .55); [0, 1, 2, 3, 4].forEach(i => cue(98.8 + i * .1, 'tap', .22)); cue(99.95, 'swish', .45); cue(100.37, 'pop', .5); cue(100.42, 'chime', .4);
   s.update = t => {
     drawCardIdle(pc, t, s.t0, s.t1, 'out', 4);
     const fin = E.back(P(t, 96.6, 97.0)), fout = P(t, 100.9, 101.2);
@@ -460,8 +561,10 @@ scene(101.25, 104.8, s => {
     const e = el('div', 'A', r); box(e, x - w / 2 - 14, y - h / 2 - 14, w + 28, h + 28); Object.assign(e.style, { background: WHITE, borderRadius: '14px', padding: '14px', boxShadow: '0 20px 40px rgba(22,21,20,.22)' });
     const im = el('div', '', e); Object.assign(im.style, { width: '100%', height: '100%', borderRadius: '6px', backgroundImage: `url(${IMG(k)})`, backgroundSize: 'cover', backgroundPosition: 'center' });
     const tape = el('div', 'A', e); box(tape, (w + 28) / 2 - 60, -16, 120, 36); Object.assign(tape.style, { background: TEAL, opacity: .85, borderRadius: '4px', transform: `rotate(${i % 2 ? 6 : -5}deg)` });
+    cue(101.4 + i * .15 - .05, 'swish', .3); cue(101.4 + i * .15 + .3, 'paper', .45);
     return { e, rot, i, ang: (i * 60 + 200) * Math.PI / 180 };
   });
+  cue(103.55, 'tick', .4); cue(104.48, 'whoosh', .6);
   s.update = t => {
     pol.forEach(({ e, rot, i, ang }) => {
       const t0 = 101.4 + i * .15, p = E.expo(P(t, t0, t0 + .5)), snap = bell(t, 103.55 + i * .03, .1), mv = P(t, 103.8, 104.1);
@@ -487,6 +590,7 @@ scene(104.8, 109.05, s => {
   const tri = sv('polygon', { fill: ORANGE, 'fill-opacity': 0, stroke: ORANGE, 'stroke-width': 16, 'stroke-linejoin': 'round' }, svg);
   const B0 = [[680, 770, 150], [680, 840, 180], [680, 910, 150]];
   const bars = LBARS.map(b => sv('rect', { fill: b.c, rx: 17 }, svg));
+  cue(105.0, 'zip', .3); cue(105.55, 'zip', .4); cue(105.9, 'zip', .3); cue(106.2, 'zip', .3); [0, 1, 2].forEach(i => cue(106.38 + i * .12, 'pop', .3)); cue(106.62, 'pop', .45); [0, 1, 2].forEach(i => cue(106.8 + i * .08, 'tick', .3)); cue(108.3, 'whoosh', .6); cue(108.98, 'thump', .55); cue(109.0, 'shimmer', .4);
   const len = el => { try { return el.getTotalLength(); } catch (e) { return 1000; } };
   s.update = t => {
     const gout = 1 - P(t, 108.3, 108.8);
@@ -530,6 +634,7 @@ scene(109.05, 117.1, s => {
   const cta = el('div', 'A', r); Object.assign(cta.style, { left: 0, top: '1290px', width: '1080px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '22px' });
   const pill = el('div', 'txt', cta, 'ابعتلنا دلوقتي'); Object.assign(pill.style, { background: ORANGE, color: WHITE, fontWeight: 800, fontSize: '54px', lineHeight: 1.2, padding: '24px 76px', borderRadius: '999px', boxShadow: `0 18px 36px rgba(229,71,15,.35)` });
   const sub = el('div', 'txt', cta, 'واتساب · ماسنجر'); Object.assign(sub.style, { fontWeight: 600, fontSize: '34px', lineHeight: 1.2 });
+  [109.25, 109.78, 110.3, 110.88].forEach(x => cue(x, 'pop', .25)); cue(109.3, 'zip', .3); cue(111.28, 'swish', .45); cue(113.05, 'tick', .3); C.forEach((c, i) => cue(113.55 + i * .1, 'pop', .3)); cue(114.45, 'pop', .5); cue(114.5, 'chime', .45);
   s.update = t => {
     hw.forEach(([sp, t0], i) => { const p = P(t, t0 - .03, t0 + .3); tf(sp, { y: 50 * (1 - E.out(p)), s: lerp(.5, 1, E.back(p)), o: P(t, t0 - .03, t0 + .08) }); });
     const p2 = P(t, 113.05, 113.4); tf(h2, { y: 30 * (1 - E.out(p2)), o: p2 });
@@ -545,6 +650,7 @@ scene(109.05, 117.1, s => {
 });
 
 // ---------------- wipe ----------------
+WIPES.forEach(w => cue(w - .3, 'whooshBig', .7));
 const wipeSvg = $('wipe');
 const wT = sv('polygon', { fill: TEAL }, wipeSvg), wO = sv('polygon', { fill: ORANGE }, wipeSvg);
 function triPts(X) { return `${X},960 ${X + 3400},${960 - 3086} ${X + 3400},${960 + 3086}`; }

@@ -22,6 +22,7 @@ async function open() {
     }
     await b.close(); return;
   }
+  if (mode === 'cues') { const { b, p } = await open(); fs.writeFileSync(process.argv[3], JSON.stringify(await p.evaluate(() => CUES))); await b.close(); return; }
   if (mode === 'check') { // text collision sweep
     const { b, p } = await open(); const dur = await p.evaluate(() => DURATION); let n = 0;
     for (let t = 0; t < dur; t += 0.2) { const h = await p.evaluate(t => { seek(t); return textCheck(); }, t); if (h.length) { n++; console.log(t.toFixed(1), JSON.stringify(h)); } }
