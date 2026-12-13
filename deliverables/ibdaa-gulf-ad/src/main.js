@@ -633,7 +633,7 @@ scene(109.05, 117.1, s => {
   const fl = C.map(c => { const g = el('div', '', frow); Object.assign(g.style, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', willChange: 'transform' }); const f = el('div', 'flag', g, `<img src="../assets/flags/${c.code}.svg">`); Object.assign(f.style, { width: '128px', height: '96px' }); const n = el('div', 'txt', g, c.name); Object.assign(n.style, { fontWeight: 600, fontSize: '30px', lineHeight: 1.2 }); return g; });
   const cta = el('div', 'A', r); Object.assign(cta.style, { left: 0, top: '1290px', width: '1080px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '22px' });
   const pill = el('div', 'txt', cta, 'ابعتلنا دلوقتي'); Object.assign(pill.style, { background: ORANGE, color: WHITE, fontWeight: 800, fontSize: '54px', lineHeight: 1.2, padding: '24px 76px', borderRadius: '999px', boxShadow: `0 18px 36px rgba(229,71,15,.35)` });
-  const sub = el('div', 'txt', cta, 'واتساب · ماسنجر'); Object.assign(sub.style, { fontWeight: 600, fontSize: '34px', lineHeight: 1.2 });
+  const sub = el('div', 'txt', cta, `واتساب <span dir="ltr" style="display:inline-block;font-weight:800">+20 113 080 8848</span>`); Object.assign(sub.style, { fontWeight: 600, fontSize: '34px', lineHeight: 1.2 });
   [109.25, 109.78, 110.3, 110.88].forEach(x => cue(x, 'pop', .25)); cue(109.3, 'zip', .3); cue(111.28, 'swish', .45); cue(113.05, 'tick', .3); C.forEach((c, i) => cue(113.55 + i * .1, 'pop', .3)); cue(114.45, 'pop', .5); cue(114.5, 'chime', .45);
   s.update = t => {
     hw.forEach(([sp, t0], i) => { const p = P(t, t0 - .03, t0 + .3); tf(sp, { y: 50 * (1 - E.out(p)), s: lerp(.5, 1, E.back(p)), o: P(t, t0 - .03, t0 + .08) }); });
