@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+:root{--cream:#F4F1EA;--paper:#EDE6D6;--white:#FFFDF8;--ink:#161514;--orange:#FF5A20;--orange2:#E5470F;--teal:#13C2B5}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Alexandria',sans-serif;color:var(--ink);background:var(--cream)}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.A{position:absolute;left:0;top:0;will-change:transform,opacity}
+#bg{background-color:var(--cream);background-image:radial-gradient(rgba(22,21,20,.09) 2.2px,transparent 2.6px);background-size:48px 48px}
+.card{position:absolute;border-radius:40px;overflow:hidden;background:var(--white);box-shadow:0 34px 70px rgba(22,21,20,.20),0 8px 18px rgba(22,21,20,.10)}
+.frame{position:absolute;border-radius:44px;border:7px solid var(--teal)}
+.piece{position:absolute;background-repeat:no-repeat}
+.badge{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:var(--white);box-shadow:0 18px 36px rgba(22,21,20,.22);display:flex;align-items:center;justify-content:center}
+.badge svg{width:64px;height:64px}
+.pill{position:absolute;white-space:nowrap;background:var(--white);border-radius:999px;padding:14px 30px;font-weight:800;font-size:38px;line-height:1.2;box-shadow:0 14px 30px rgba(22,21,20,.18)}
+.flag{border-radius:14px;overflow:hidden;box-shadow:0 10px 24px rgba(22,21,20,.22);background:#fff}
+.flag img,.flag svg{display:block;width:100%;height:100%;object-fit:cover}
+#cap{position:absolute;left:60px;top:1395px;width:960px;background:var(--white);border-radius:30px;padding:30px 48px 34px 48px;box-shadow:0 18px 40px rgba(22,21,20,.14)}
+#cap:before{content:"";position:absolute;right:0;top:26px;bottom:26px;width:9px;border-radius:9px;background:var(--teal)}
+#capText{font-weight:800;line-height:1.38;text-align:center}
+#capText span{display:inline-block;will-change:transform,opacity}
+.kw{color:var(--orange)}
+#hdr{position:absolute;right:80px;top:150px;display:flex;flex-direction:row;align-items:center;gap:28px}
+#hdrFlag{width:150px;height:112px;flex:none}
+#hdrTxt{display:flex;flex-direction:column;gap:8px}
+#hdrName{font-weight:900;font-size:76px;line-height:1.1;white-space:nowrap}
+#hdrSub{font-weight:600;font-size:32px;line-height:1.2;white-space:nowrap;align-self:flex-start;padding-bottom:6px;border-bottom:5px solid var(--teal)}
+#logo{position:absolute;left:70px;top:172px;display:flex;flex-direction:row-reverse;align-items:center;gap:16px}
+#logo .wm{font-weight:900;font-size:34px;line-height:1}
+.tile{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--white)}
+.big{font-weight:900;text-align:center;line-height:1.25;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="L"></div>
+  <div id="world" class="L">
+    <div id="parts" class="L"></div>
+    <svg id="map" class="L" viewBox="0 0 1080 1920"><g id="mapG"></g><g id="mapFx"></g></svg>
+    <div id="scenes" class="L"></div>
+  </div>
+  <div id="ui" class="L">
+    <div id="logo" class="A"></div>
+    <div id="hdr" class="A"><div id="hdrFlag" class="flag"></div><div id="hdrTxt"><div id="hdrName" class="txt"></div><div id="hdrSub" class="txt"></div></div></div>
+    <div id="cap" class="A"><div id="capText" class="txt"></div></div>
+    <div id="wave" class="L"></div>
+  </div>
+  <svg id="wipe" class="L" viewBox="0 0 1080 1920" style="pointer-events:none"></svg>
+</div>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
