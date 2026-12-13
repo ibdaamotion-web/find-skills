@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#163F82"/><stop offset="1" stop-color="#0A2A5E"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="220" fill="url(#bgg)"/>
+<g transform="translate(242.0,225.79999999999995) scale(2.7)">
+  <defs>
+    <linearGradient id="liqapp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5FD3E0"/>
+      <stop offset="1" stop-color="#14A6B8"/>
+    </linearGradient>
+    <clipPath id="clipapp"><path d="M86,60 V105 L42,188 Q37,198 49,199 H151 Q163,198 158,188 L114,105 V60 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#clipapp)">
+    <path d="M0,142 C35,128 65,156 100,142 S165,128 200,142 V230 H0 Z" fill="url(#liqapp)"/>
+  </g>
+  <path d="M51,174 H80 L88,158 L98,190 L108,150 L116,174 H149" fill="none" stroke="#0A2A5E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82,58 V104 L38,186 Q31,201 48,203 H152 Q169,201 162,186 L118,104 V58" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M68,56 H132" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="100" cy="30" r="8" fill="#5FD3E0"/>
+  <circle cx="117" cy="11" r="5" fill="#5FD3E0"/>
+  <circle cx="86" cy="10" r="3.5" fill="#5FD3E0"/>
+</g></svg>

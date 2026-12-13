@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+<g transform="translate(50,26) scale(4)">
+  <defs>
+    <linearGradient id="liqio" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1FC3D2"/>
+      <stop offset="1" stop-color="#0B7FA8"/>
+    </linearGradient>
+    <clipPath id="clipio"><path d="M86,60 V105 L42,188 Q37,198 49,199 H151 Q163,198 158,188 L114,105 V60 Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#clipio)">
+    <path d="M0,142 C35,128 65,156 100,142 S165,128 200,142 V230 H0 Z" fill="url(#liqio)"/>
+  </g>
+  <path d="M51,174 H80 L88,158 L98,190 L108,150 L116,174 H149" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82,58 V104 L38,186 Q31,201 48,203 H152 Q169,201 162,186 L118,104 V58" fill="none" stroke="#0A2A5E" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M68,56 H132" stroke="#0A2A5E" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="100" cy="30" r="8" fill="#14A6B8"/>
+  <circle cx="117" cy="11" r="5" fill="#14A6B8"/>
+  <circle cx="86" cy="10" r="3.5" fill="#14A6B8"/>
+</g></svg>
