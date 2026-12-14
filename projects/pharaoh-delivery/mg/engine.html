@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:CairoAr;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2)}
+@font-face{font-family:CairoAr;font-weight:600;src:url(fonts/cairo-arabic-600-normal.woff2)}
+@font-face{font-family:CairoLat;font-weight:900;src:url(fonts/cairo-latin-900-normal.woff2)}
+@font-face{font-family:CairoLat;font-weight:600;src:url(fonts/cairo-latin-600-normal.woff2)}
+@font-face{font-family:Hiero;src:url(fonts/hiero.woff2)}
+html,body{margin:0;background:transparent}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ===== Pharaoh Delivery motion-graphics engine (deterministic: frame = f(t)) =====
+const W = 1080, H = 1920, FPS = 30;
+const SAFE = { x0: 80, x1: 1000, y0: 250, y1: 1670 };
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const FONT = (w, s) => `${w} ${s}px CairoAr, CairoLat`;
+const GLYPHS = ['𓋹','𓂀','𓆣','𓇳','𓊽','𓋴','𓃭','𓅓','𓆓','𓎛','𓁹','𓏏','𓇋','𓈖'];
+
+// ---------- math ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eOut = p => 1 - Math.pow(1 - p, 3);
+const eIn = p => p * p * p;
+const eInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const eBack = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- collision registry (automated text check) ----------
+let BOXES = [];
+function reg(label, x0, y0, x1, y1, alpha = 1) { if (alpha > 0.6) BOXES.push({ label, x0, y0, x1, y1 }); }
+window.checkBoxes = function () {
+  const issues = [], G = 12;
+  for (const b of BOXES) {
+    if (b.x0 < SAFE.x0 || b.x1 > SAFE.x1 || b.y0 < SAFE.y0 || b.y1 > SAFE.y1) issues.push(`outside-safe: ${b.label} [${b.x0|0},${b.y0|0},${b.x1|0},${b.y1|0}]`);
+  }
+  for (let i = 0; i < BOXES.length; i++) for (let j = i + 1; j < BOXES.length; j++) {
+    const a = BOXES[i], b = BOXES[j];
+    if (a.x0 < b.x1 + G && b.x0 < a.x1 + G && a.y0 < b.y1 + G && b.y0 < a.y1 + G) issues.push(`overlap: ${a.label} <> ${b.label}`);
+  }
+  return issues;
+};
+
+// ---------- assets ----------
+const IMG = {};
+function loadImg(k, src) { return new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.src = src; }); }
+
+// ---------- gold helpers ----------
+function goldGrad(c, y0, y1, x0 = 0, x1 = 0) {
+  const g = c.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, '#FFF6CF'); g.addColorStop(.3, '#F4CB63'); g.addColorStop(.5, '#B8801E');
+  g.addColorStop(.68, '#EDBB4E'); g.addColorStop(1, '#FFE6A0'); return g;
+}
+function off(w, h) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return [c, c.getContext('2d')]; }
+function shineBand(c, w, h, p) { // diagonal white band sweeping, p 0..1 ; use on source-atop
+  if (p <= 0 || p >= 1) return;
+  const x = lerp(-w * .4, w * 1.4, p);
+  const g = c.createLinearGradient(x - 120, 0, x + 120, h * .6);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,240,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.save(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore();
+}
+
+// Gold text, centered at (x,y). opts: size, weight, maxW, shine(0..1), alpha, scale, dir, label, noReg, glow
+function goldText(txt, x, y, o = {}) {
+  let size = o.size || 96; const weight = o.weight || 900, dir = o.dir || 'rtl';
+  ctx.save(); ctx.font = FONT(weight, size); ctx.direction = dir;
+  let w = ctx.measureText(txt).width;
+  if (o.maxW && w > o.maxW) { size = Math.floor(size * o.maxW / w); ctx.font = FONT(weight, size); w = ctx.measureText(txt).width; }
+  ctx.restore();
+  const pad = 40, h = size * 1.6;
+  const [oc, o2] = off(w + pad * 2, h + pad * 2);
+  o2.font = FONT(weight, size); o2.direction = dir; o2.textAlign = 'center'; o2.textBaseline = 'middle';
+  const cx = oc.width / 2, cy = oc.height / 2 + size * .06;
+  o2.lineJoin = 'round'; o2.lineWidth = Math.max(4, size * .07); o2.strokeStyle = '#2A1800'; o2.strokeText(txt, cx, cy);
+  o2.fillStyle = goldGrad(o2, cy - size * .55, cy + size * .55); o2.fillText(txt, cx, cy);
+  shineBand(o2, oc.width, oc.height, o.shine ?? -1);
+  const a = o.alpha ?? 1, s = o.scale ?? 1;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s);
+  if (o.glow !== false) { ctx.shadowColor = 'rgba(255,190,70,.45)'; ctx.shadowBlur = size * .35; }
+  ctx.drawImage(oc, -oc.width / 2, -oc.height / 2); ctx.restore();
+  const bw = w * s / 2, bh = size * .62 * s;
+  if (!o.noReg) reg(o.label || txt, x - bw, y - bh, x + bw, y + bh, a);
+  return { w: w * s, h: size * 1.24 * s, size };
+}
+function plainText(txt, x, y, o = {}) { // flat colored text (for UI like chat)
+  ctx.save(); ctx.font = FONT(o.weight || 600, o.size || 40); ctx.direction = o.dir || 'rtl';
+  ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = o.color || '#fff';
+  ctx.globalAlpha = o.alpha ?? 1; ctx.fillText(txt, x, y); const w = ctx.measureText(txt).width; ctx.restore(); return w;
+}
+
+// Capsule (black with gold double frame + end diamonds)
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function capsule(cx, cy, w, h, o = {}) {
+  const a = o.alpha ?? 1, s = o.scale ?? 1;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy); ctx.scale(s, s);
+  const x = -w / 2, y = -h / 2, r = h / 2;
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30;
+  rr(ctx, x, y, w, h, r); ctx.fillStyle = o.fill || 'rgba(10,7,3,.9)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 5; ctx.strokeStyle = goldGrad(ctx, y, y + h); ctx.stroke();
+  rr(ctx, x + 10, y + 10, w - 20, h - 20, r - 10); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(240,200,110,.55)'; ctx.stroke();
+  if (o.diamonds !== false) for (const sx of [-1, 1]) {
+    ctx.save(); ctx.translate(sx * (w / 2), 0); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = goldGrad(ctx, -14, 14); ctx.fillRect(-11, -11, 22, 22); ctx.restore();
+  }
+  ctx.restore();
+  if (!o.noReg) reg(o.label || 'capsule', cx - w * s / 2 - 16, cy - h * s / 2, cx + w * s / 2 + 16, cy + h * s / 2, a);
+}
+// Capsule auto-sized around a gold title
+function titleCapsule(txt, cx, cy, o = {}) {
+  const size = o.size || 84, maxW = o.maxW || 680;
+  ctx.save(); ctx.font = FONT(900, size); ctx.direction = 'rtl'; let tw = ctx.measureText(txt).width; ctx.restore();
+  let fs = size; if (tw > maxW) { fs = Math.floor(size * maxW / tw); tw = maxW; }
+  const w = tw + fs * 1.6, h = fs * 1.75;
+  capsule(cx, cy, w, h, { ...o, label: 'cap:' + txt });
+  goldText(txt, cx, cy, { size: fs, alpha: o.alpha, scale: o.scale, shine: o.shine, noReg: true, glow: false });
+  return { w, h };
+}
+
+// ---------- backgrounds ----------
+let MARBLE = null;
+function marble() {
+  if (MARBLE) return MARBLE;
+  const [c, x] = off(W, H); const R = rng(7);
+  const g = x.createRadialGradient(W / 2, H * .45, 50, W / 2, H * .5, H * .75);
+  g.addColorStop(0, '#1d170e'); g.addColorStop(.6, '#0b0906'); g.addColorStop(1, '#030302');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(255,240,210,${R() * .025})`; x.fillRect(R() * W, R() * H, 2, 2); }
+  for (let v = 0; v < 16; v++) { // gold veins
+    let px = R() * W, py = R() * H, ang = R() * Math.PI * 2;
+    x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 40; k++) { ang += (R() - .5) * .9; px += Math.cos(ang) * 40; py += Math.sin(ang) * 40; x.lineTo(px, py); }
+    const al = .05 + R() * .18;
+    x.strokeStyle = `rgba(222,175,80,${al})`; x.lineWidth = .8 + R() * 2.2; x.shadowColor = `rgba(255,190,80,${al})`; x.shadowBlur = 8; x.stroke();
+  }
+  x.shadowBlur = 0;
+  const vg = x.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .7);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.7)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  MARBLE = c; return c;
+}
+function hieroColumns(t, a = 1) { // decorative gold glyph columns on both edges
+  ctx.save(); ctx.globalAlpha = a; ctx.font = '52px Hiero'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const [cx, sd] of [[52, 1], [W - 52, 2]]) {
+    ctx.strokeStyle = 'rgba(220,170,80,.45)'; ctx.lineWidth = 2;
+    for (const dx of [-38, 38]) { ctx.beginPath(); ctx.moveTo(cx + dx, 40); ctx.lineTo(cx + dx, H - 40); ctx.stroke(); }
+    for (let i = 0; i < 19; i++) {
+      const y = 90 + i * 92, sh = .25 + .35 * Math.max(0, Math.sin(t * 2.2 - i * .45 + sd));
+      ctx.fillStyle = `rgba(232,186,90,${sh})`; ctx.fillText(GLYPHS[(i * 3 + sd) % GLYPHS.length], cx, y);
+    }
+  }
+  ctx.restore();
+}
+function bgFull(t) { ctx.drawImage(marble(), 0, 0); hieroColumns(t); dust(t, 70, 11); }
+function dust(t, n, seed, a = 1) { // floating gold dust
+  const R = rng(seed); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const bx = R() * W, by = R() * H, sp = 20 + R() * 50, r = .8 + R() * 2.4, ph = R() * 6.28;
+    const y = (by - t * sp + H * 10) % H, x = bx + Math.sin(t * .8 + ph) * 20;
+    ctx.fillStyle = `rgba(255,200,100,${(.25 + .5 * R()) * a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function flash(a) { if (a <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * .7); g.addColorStop(0, `rgba(255,230,160,${a})`); g.addColorStop(1, 'rgba(255,180,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// sand burst (particles flying out from a point), p 0..1
+function sandBurst(cx, cy, p, n = 160, seed = 3, spread = 520) {
+  if (p <= 0 || p >= 1) return; const R = rng(seed);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const ang = R() * 6.283, d = spread * (.3 + R() * .7) * eOut(p), r = 1 + R() * 3.5;
+    ctx.fillStyle = `rgba(255,${180 + R() * 60 | 0},90,${(1 - p) * .9})`;
+    ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d * .7, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------- logo particles ----------
+let LOGO_PTS = null;
+function logoPoints(img, w, n = 2600) {
+  const h = img.height * w / img.width; const [c, x] = off(w, h); x.drawImage(img, 0, 0, w, h);
+  const d = x.getImageData(0, 0, c.width, c.height).data, pts = [], R = rng(21);
+  let tries = 0; while (pts.length < n && tries < n * 60) {
+    tries++; const px = R() * c.width | 0, py = R() * c.height | 0, k = (py * c.width + px) * 4;
+    if (d[k + 3] > 160) pts.push([px, py, d[k], d[k + 1], d[k + 2], R(), R(), R()]);
+  }
+  return { pts, w, h };
+}
+// draw logo assembling from swirling sand. p: 0..1 assembly; reveal: crossfade to real image
+function logoAssemble(img, cx, cy, w, p, reveal, shine, key) {
+  LOGO_PTS = LOGO_PTS || {}; const L = LOGO_PTS[key] || (LOGO_PTS[key] = logoPoints(img, w));
+  const x0 = cx - L.w / 2, y0 = cy - L.h / 2;
+  if (reveal < 1 && p > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [px, py, r, g, b, a1, a2, a3] of L.pts) {
+      const delay = a1 * .45, q = eInOut(clamp((p - delay) / (1 - .45)));
+      const ang = a2 * 6.283 + (1 - q) * 4, rad = (1 - q) * (500 + a3 * 500);
+      const sx = cx + Math.cos(ang) * rad, sy = cy + Math.sin(ang) * rad * 1.3;
+      const tx = x0 + px, ty = y0 + py;
+      ctx.fillStyle = `rgba(${r},${g},${b},${(.25 + .75 * q) * (1 - reveal)})`;
+      ctx.fillRect(lerp(sx, tx, q), lerp(sy, ty, q), 3, 3);
+    }
+    ctx.restore();
+  }
+  if (reveal > 0) {
+    const [oc, o2] = off(L.w, L.h); o2.drawImage(img, 0, 0, L.w, L.h); shineBand(o2, L.w, L.h, shine);
+    ctx.save(); ctx.globalAlpha = reveal; ctx.shadowColor = 'rgba(255,190,70,.5)'; ctx.shadowBlur = 50;
+    ctx.drawImage(oc, x0, y0); ctx.restore();
+  }
+  reg('logo:' + key, x0 + 20, y0 + 20, x0 + L.w - 20, y0 + L.h - 10, Math.max(reveal, p > .9 ? 1 : 0));
+}
+
+// ---------- icons ----------
+function phoneIcon(c, x, y, s, col) { // handset glyph
+  c.save(); c.translate(x, y); c.scale(s / 100, s / 100); c.fillStyle = col; c.beginPath();
+  c.moveTo(-30, -42); c.quadraticCurveTo(-48, -36, -46, -14); c.quadraticCurveTo(-36, 30, 14, 46);
+  c.quadraticCurveTo(36, 50, 44, 32); c.lineTo(46, 22); c.lineTo(22, 6); c.lineTo(10, 18);
+  c.quadraticCurveTo(-14, 6, -22, -14); c.lineTo(-10, -26); c.lineTo(-22, -48); c.closePath(); c.fill(); c.restore();
+}
+function whatsCircle(x, y, r, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#25D366'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = goldGrad(ctx, y - r, y + r); ctx.stroke(); phoneIcon(ctx, x, y, r * 1.15, '#fff'); ctx.restore();
+}
+function pinIcon(x, y, s, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s / 100, s / 100);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-10, -30, -40, -45, -40, -75); ctx.arc(0, -75, 40, Math.PI, 0); ctx.bezierCurveTo(40, -45, 10, -30, 0, 0);
+  ctx.fillStyle = goldGrad(ctx, -115, 0); ctx.shadowColor = 'rgba(255,190,70,.6)'; ctx.shadowBlur = 20; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.arc(0, -75, 15, 0, 7); ctx.fillStyle = '#120c04'; ctx.fill(); ctx.restore();
+}
+function glyph(g, x, y, size, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.font = `${size}px Hiero`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = goldGrad(ctx, y - size / 2, y + size / 2); ctx.shadowColor = 'rgba(255,190,70,.7)'; ctx.shadowBlur = size * .3;
+  ctx.fillText(g, x, y); ctx.restore();
+}
+
+// ===================== SCENES =====================
+const S = {};
+
+// MG1 — Nemes curtain transition (alpha). Cut under it at 1.0s.
+S.MG1_nemes_transition = { dur: 2, alpha: true, draw(t) {
+  const N = 14, sh = H / N;
+  for (let i = 0; i < N; i++) {
+    const dir = i % 2 ? 1 : -1, d0 = i * .03;
+    const pin = eInOut(prog(t, d0, d0 + .5)), pout = eInOut(prog(t, 1.15 + d0, 1.15 + d0 + .5));
+    const xx = dir * W * (1 - pin) + (-dir) * W * pout;
+    const y = i * sh;
+    ctx.save(); ctx.translate(xx, 0);
+    if (i % 2 == 0) { ctx.fillStyle = goldGrad(ctx, y, y + sh); ctx.fillRect(0, y, W, sh + 1); shineStripe(y, sh, t); }
+    else { ctx.fillStyle = '#0b0805'; ctx.fillRect(0, y, W, sh + 1); ctx.fillStyle = 'rgba(230,180,80,.8)'; ctx.fillRect(0, y + 3, W, 3); ctx.fillRect(0, y + sh - 6, W, 3); }
+    ctx.restore();
+  }
+  const ga = prog(t, .75, .95) * (1 - prog(t, 1.15, 1.35));
+  if (ga > 0) { flash(ga * .5); glyph('𓋹', W / 2, H / 2, 420 * (0.9 + .1 * ga), ga); }
+}};
+function shineStripe(y, sh, t) { const p = (t * 1.3) % 1; const x = lerp(-300, W + 300, p); const g = ctx.createLinearGradient(x - 160, 0, x + 160, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,230,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, y, W, sh); }
+
+// MG2 — 3-window split frame with ticking clock (alpha holes: put footage under each window)
+const WIN = [{ y: 480 }, { y: 820 }, { y: 1160 }].map(w => ({ x: 90, w: 900, h: 300, ...w }));
+S.MG2_split_frame = { dur: 4, alpha: true, draw(t) {
+  ctx.drawImage(marble(), 0, 0); hieroColumns(t, .8);
+  WIN.forEach((w, i) => { // punch holes
+    const p = eBack(prog(t, .15 + i * .18, .65 + i * .18)); if (p <= 0) return;
+    const ww = w.w * p, hh = w.h * p, x = w.x + (w.w - ww) / 2, y = w.y + (w.h - hh) / 2;
+    ctx.save(); ctx.globalCompositeOperation = 'destination-out'; rr(ctx, x, y, ww, hh, 26); ctx.fill(); ctx.restore();
+    rr(ctx, x - 6, y - 6, ww + 12, hh + 12, 30); ctx.lineWidth = 6; ctx.strokeStyle = goldGrad(ctx, y, y + hh); ctx.stroke();
+    rr(ctx, x - 16, y - 16, ww + 32, hh + 32, 36); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,200,110,.5)'; ctx.stroke();
+  });
+  // clock
+  const ca = eOut(prog(t, 0, .5)), cx = W / 2, cy = 350, r = 78;
+  ctx.save(); ctx.globalAlpha = ca; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = '#0d0905'; ctx.fill();
+  ctx.lineWidth = 7; ctx.strokeStyle = goldGrad(ctx, cy - r, cy + r); ctx.stroke();
+  for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 10), cy + Math.sin(a) * (r - 10)); ctx.lineTo(cx + Math.cos(a) * (r - 22), cy + Math.sin(a) * (r - 22)); ctx.lineWidth = 4; ctx.strokeStyle = '#E9B64C'; ctx.stroke(); }
+  const spin = t * t * 2.2; // accelerating
+  for (const [len, sp, lw] of [[r - 26, spin * 6, 5], [r - 40, spin * .5, 7]]) { const a = sp - Math.PI / 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.strokeStyle = '#FFE6A0'; ctx.stroke(); }
+  ctx.restore();
+  // title
+  const tp = prog(t, 2.3, 2.75);
+  if (tp > 0) titleCapsule('والشارع واقف؟', W / 2, 1585, { size: 76, scale: .7 + .3 * eBack(tp), alpha: eOut(tp), shine: prog(t, 2.8, 3.5) });
+}};
+
+// MG3 — Stone doors open, sand assembles the logo, slogan
+function stoneDoor(x, side, t) {
+  ctx.save(); ctx.translate(x, 0);
+  const g = ctx.createLinearGradient(0, 0, W / 2, 0); g.addColorStop(0, side < 0 ? '#14110c' : '#1e1a13'); g.addColorStop(1, side < 0 ? '#1e1a13' : '#14110c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W / 2, H);
+  const R = rng(side < 0 ? 31 : 32); for (let i = 0; i < 2500; i++) { ctx.fillStyle = `rgba(255,255,255,${R() * .035})`; ctx.fillRect(R() * W / 2, R() * H, 2, 2); }
+  ctx.strokeStyle = 'rgba(225,175,80,.8)'; ctx.lineWidth = 4; ctx.strokeRect(30, 60, W / 2 - 60, H - 120);
+  ctx.lineWidth = 1.5; ctx.strokeRect(46, 76, W / 2 - 92, H - 152);
+  ctx.font = '78px Hiero'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let r = 0; r < 15; r++) for (let c = 0; c < 3; c++) {
+    const gx = 120 + c * 150, gy = 170 + r * 112, gl = GLYPHS[(r * 3 + c + (side < 0 ? 0 : 5)) % GLYPHS.length];
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(gl, gx + 3, gy + 3); ctx.fillStyle = 'rgba(214,166,74,.75)'; ctx.fillText(gl, gx, gy);
+  }
+  const ex = side < 0 ? W / 2 - 4 : 0; ctx.fillStyle = goldGrad(ctx, 0, H); ctx.fillRect(ex, 0, 4, H);
+  ctx.restore();
+}
+S.MG3_logo_reveal = { dur: 6, alpha: false, draw(t) {
+  const shake = t > 1.15 && t < 1.6 ? Math.sin(t * 90) * 6 * (1 - prog(t, 1.15, 1.6)) : 0;
+  ctx.save(); ctx.translate(shake, 0);
+  bgFull(t);
+  const p = eInOut(prog(t, 1.2, 2.4));
+  // light from seam
+  const la = prog(t, 1.0, 1.4) * (1 - prog(t, 2.0, 2.6));
+  if (la > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gw = 30 + p * 260; const g = ctx.createLinearGradient(W / 2 - gw, 0, W / 2 + gw, 0); g.addColorStop(0, 'rgba(255,190,80,0)'); g.addColorStop(.5, `rgba(255,235,180,${la * .5})`); g.addColorStop(1, 'rgba(255,190,80,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  logoAssemble(IMG.head, W / 2, 860, 820, prog(t, 1.5, 3.3), eOut(prog(t, 3.1, 3.7)), prog(t, 3.8, 4.7), 'head820');
+  flash(prog(t, 3.1, 3.3) * (1 - prog(t, 3.3, 3.9)) * .8);
+  if (p < 1) { stoneDoor(-W / 2 * p, -1, t); stoneDoor(W / 2 + W / 2 * p, 1, t); }
+  const sp = prog(t, 4.2, 4.7);
+  if (sp > 0) titleCapsule('خدمة ملوك', W / 2, 1335, { size: 84, scale: .7 + .3 * eBack(sp), alpha: eOut(sp), shine: prog(t, 4.9, 5.6) });
+  ctx.restore();
+}};
+
+// MG4 — Phone chat + number typing
+S.MG4_phone_order = { dur: 6.5, alpha: false, draw(t) {
+  bgFull(t);
+  const tp = prog(t, .1, .5); titleCapsule('كلّمنا أو ابعت واتساب', W / 2, 330, { size: 64, alpha: eOut(tp), scale: .8 + .2 * eBack(tp), shine: prog(t, .7, 1.4) });
+  const pp = eBack(prog(t, .2, .8)), px = W / 2, pw = 620, ph = 1060, py = 960 + (1 - pp) * 300;
+  ctx.save(); ctx.globalAlpha = clamp(pp * 1.5); ctx.translate(px, py);
+  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 60; rr(ctx, -pw / 2, -ph / 2, pw, ph, 70); ctx.fillStyle = '#050403'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 8; ctx.strokeStyle = goldGrad(ctx, -ph / 2, ph / 2); ctx.stroke();
+  const sx = -pw / 2 + 22, sy = -ph / 2 + 22, sw = pw - 44, shh = ph - 44;
+  rr(ctx, sx, sy, sw, shh, 52); ctx.fillStyle = '#0f0c08'; ctx.fill(); ctx.save(); ctx.clip();
+  // header
+  ctx.fillStyle = '#17120b'; ctx.fillRect(sx, sy, sw, 150); ctx.fillStyle = 'rgba(230,180,80,.6)'; ctx.fillRect(sx, sy + 150, sw, 2);
+  ctx.beginPath(); ctx.arc(sx + sw - 70, sy + 88, 42, 0, 7); ctx.fillStyle = '#000'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#E9B64C'; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.arc(sx + sw - 70, sy + 88, 40, 0, 7); ctx.clip(); ctx.drawImage(IMG.head, sx + sw - 112, sy + 50, 84, 84 * IMG.head.height / IMG.head.width); ctx.restore();
+  plainText('دليفري فرعون', sx + sw - 130, sy + 72, { size: 34, weight: 900, color: '#F4CB63', align: 'right' });
+  plainText('متصل الآن', sx + sw - 130, sy + 112, { size: 24, color: '#9f9583', align: 'right' });
+  // bubbles
+  const msgs = [[.9, 'عايز بيتزا وكيلو طماطم', 'me'], [2.3, 'تحت أمرك.. في الطريق يا ملك', 'them'], [3.0, 'هتوصلك لحد باب البيت', 'them']];
+  let by = sy + 220;
+  for (const [mt, txt, who] of msgs) {
+    const a = prog(t, mt, mt + .3); if (a <= 0) continue;
+    let fs = 38; ctx.font = FONT(600, fs); ctx.direction = 'rtl'; let tw = ctx.measureText(txt).width; const maxT = sw - 60 - 64; if (tw > maxT) { fs = Math.floor(fs * maxT / tw); tw = maxT; } const bw = tw + 64, bh = 88;
+    const bx = who === 'me' ? sx + sw - 30 - bw : sx + 30, yy = by + (1 - eOut(a)) * 30;
+    ctx.globalAlpha = clamp(pp * 1.5) * a; rr(ctx, bx, yy, bw, bh, 26);
+    ctx.fillStyle = who === 'me' ? '#3a2c10' : '#1d1a15'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = who === 'me' ? '#E9B64C' : 'rgba(233,182,76,.4)'; ctx.stroke();
+    plainText(txt, bx + bw / 2, yy + bh / 2 + 2, { size: fs, color: who === 'me' ? '#FFE6A0' : '#f2ede4' });
+    by += bh + 26;
+  }
+  // typing dots
+  const ta = prog(t, 1.4, 1.6) * (1 - prog(t, 2.2, 2.3));
+  if (ta > 0) { ctx.globalAlpha = ta; rr(ctx, sx + 30, by, 120, 64, 26); ctx.fillStyle = '#1d1a15'; ctx.fill(); for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(sx + 62 + k * 28, by + 32 + Math.sin(t * 12 - k) * 5, 8, 0, 7); ctx.fillStyle = '#E9B64C'; ctx.fill(); } }
+  ctx.globalAlpha = 1;
+  // call button in screen
+  const ca = eBack(prog(t, 3.6, 4.0));
+  if (ca > 0) { ctx.save(); ctx.translate(0, sy + shh - 140); ctx.scale(ca, ca); const pulse = 1 + .06 * Math.sin(t * 8) * prog(t, 4, 4.3);
+    ctx.beginPath(); ctx.arc(0, 0, 60 * pulse, 0, 7); ctx.fillStyle = '#25D366'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = goldGrad(ctx, -60, 60); ctx.stroke(); phoneIcon(ctx, 0, 0, 70, '#fff'); ctx.restore(); }
+  ctx.restore(); ctx.restore();
+  reg('phone', px - pw / 2, py - ph / 2, px + pw / 2, py + ph / 2, pp > .95 ? 1 : 0);
+  // number capsule typing
+  const np = prog(t, 3.9, 4.2);
+  if (np > 0) { const num = '01148609089', n = Math.round(lerp(0, num.length, prog(t, 4.0, 5.0)));
+    capsule(W / 2, 1585, 700, 120, { alpha: eOut(np), label: 'numcap' });
+    whatsCircle(W / 2 + 290, 1585, 44, eOut(np));
+    goldText(num.slice(0, n) || ' ', W / 2 - 30, 1585, { size: 72, dir: 'ltr', noReg: true, glow: false, alpha: eOut(np), shine: prog(t, 5.2, 5.9) }); }
+}};
+
+// MG5 — cartouche section titles (alpha)
+function cartouche(txt, t, dur) {
+  const pin = prog(t, 0, .45), pout = prog(t, dur - .5, dur), a = eOut(pin) * (1 - pout);
+  const s = (.6 + .4 * eBack(pin)) * (1 + .1 * eIn(pout));
+  ctx.save(); ctx.font = FONT(900, 120); ctx.direction = 'rtl'; const rawW = ctx.measureText(txt).width; ctx.restore();
+  const fs = rawW > 560 ? Math.floor(120 * 560 / rawW) : 120, tw = rawW * fs / 120; const w = tw + 220, h = 230, cy = 960;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, cy); ctx.scale(s, s);
+  ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 40; rr(ctx, -w / 2, -h / 2, w, h, h / 2); ctx.fillStyle = 'rgba(10,7,3,.92)'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 8; ctx.strokeStyle = goldGrad(ctx, -h / 2, h / 2); ctx.stroke();
+  rr(ctx, -w / 2 + 16, -h / 2 + 16, w - 32, h - 32, h / 2 - 16); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,200,110,.6)'; ctx.stroke();
+  // cartouche tie bar (left end)
+  ctx.fillStyle = goldGrad(ctx, -h / 2, h / 2); ctx.fillRect(-w / 2 - 40, -h / 2 + 10, 16, h - 20);
+  ctx.restore();
+  glyph('𓋹', W / 2 + (w / 2 - 75) * s, cy, 70 * s, a); glyph('𓋹', W / 2 - (w / 2 - 75) * s, cy, 70 * s, a);
+  goldText(txt, W / 2, cy, { size: fs, scale: s, alpha: a, shine: prog(t, .55, 1.2), glow: false, maxW: 560, label: 'cart:' + txt });
+  reg('cartouche', W / 2 - (w / 2 + 40) * s, cy - h / 2 * s, W / 2 + w / 2 * s, cy + h / 2 * s, a);
+  BOXES = BOXES.filter(b => !b.label.startsWith('cart:'));
+  sandBurst(W / 2, cy, prog(t, .05, .8), 200, 5, 600);
+  sandBurst(W / 2, cy, pout, 260, 9, 700);
+}
+S.MG5a_title_food = { dur: 2.5, alpha: true, draw(t) { cartouche('أكل', t, 2.5); } };
+S.MG5b_title_market_veg = { dur: 2.5, alpha: true, draw(t) { cartouche('سوق خضار وفاكهة', t, 2.5); } };
+S.MG5c_title_supermarket = { dur: 2.5, alpha: true, draw(t) { cartouche('طلبات ماركت', t, 2.5); } };
+
+// MG6 — Coverage map
+S.MG6_coverage_map = { dur: 6.5, alpha: false, draw(t) {
+  ctx.drawImage(marble(), 0, 0); hieroColumns(t, .7); dust(t, 50, 13);
+  const tp = prog(t, .1, .5); titleCapsule('مناطق التغطية', W / 2, 330, { size: 66, alpha: eOut(tp), scale: .8 + .2 * eBack(tp), shine: prog(t, .6, 1.3) });
+  // frame
+  const fp = eOut(prog(t, .2, .9)), fx = 120, fy = 440, fw = 840, fh = 980;
+  ctx.save(); ctx.globalAlpha = fp; rr(ctx, fx, fy, fw, fh, 30); ctx.fillStyle = 'rgba(20,15,8,.75)'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = goldGrad(ctx, fy, fy + fh); ctx.stroke(); rr(ctx, fx + 14, fy + 14, fw - 28, fh - 28, 22); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,200,110,.5)'; ctx.stroke();
+  ctx.save(); rr(ctx, fx + 14, fy + 14, fw - 28, fh - 28, 22); ctx.clip();
+  // faint papyrus grid
+  ctx.strokeStyle = 'rgba(230,180,80,.07)'; ctx.lineWidth = 1; for (let gx = fx; gx < fx + fw; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, fy); ctx.lineTo(gx, fy + fh); ctx.stroke(); } for (let gy = fy; gy < fy + fh; gy += 60) { ctx.beginPath(); ctx.moveTo(fx, gy); ctx.lineTo(fx + fw, gy); ctx.stroke(); }
+  // Nile
+  const np = prog(t, .6, 1.8); const nile = k => [540 + Math.sin(k * 5.2 + .6) * 70 + Math.sin(k * 11) * 18, fy + k * fh];
+  ctx.beginPath(); for (let k = 0; k <= np; k += .01) { const [x, y] = nile(k); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(60,150,200,.35)'; ctx.lineWidth = 46; ctx.stroke();
+  ctx.strokeStyle = goldGrad(ctx, fy, fy + fh); ctx.lineWidth = 6; ctx.shadowColor = 'rgba(255,190,70,.8)'; ctx.shadowBlur = 16; ctx.stroke(); ctx.shadowBlur = 0;
+  const [rx] = nile(.5);
+  // villages (أجوارها)
+  const R = rng(44); for (let i = 0; i < 16; i++) { const ang = R() * 6.28, d = 170 + R() * 230, vx = rx + Math.cos(ang) * d * 1.1, vy = 930 + Math.sin(ang) * d, va = eBack(prog(t, 3.6 + i * .06, 3.9 + i * .06));
+    if (va > 0) { ctx.beginPath(); ctx.arc(vx, vy, 9 * va, 0, 7); ctx.fillStyle = '#E9B64C'; ctx.shadowColor = '#ffbf50'; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0; } }
+  // pulse rings
+  for (let k = 0; k < 3; k++) { const q = ((t - 3.5) * .55 - k * .33); if (q > 0 && t > 3.5) { const qq = q % 1; ctx.beginPath(); ctx.ellipse(rx, 930, 120 + qq * 360, 100 + qq * 320, 0, 0, 7); ctx.strokeStyle = `rgba(240,195,100,${(1 - qq) * .7})`; ctx.lineWidth = 4; ctx.stroke(); } }
+  // bridge + route
+  const zx = rx - 230, mx = rx + 230, py = 930;
+  const bp = prog(t, 2.6, 3.0); if (bp > 0) { ctx.fillStyle = `rgba(230,190,110,${bp})`; ctx.fillRect(rx - 60, py - 7, 120, 14); }
+  const rp = eInOut(prog(t, 2.8, 4.0)); if (rp > 0) { ctx.setLineDash([18, 14]); ctx.beginPath(); ctx.moveTo(zx, py); ctx.lineTo(lerp(zx, mx, rp), py); ctx.strokeStyle = '#FFE6A0'; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]);
+    if (rp < 1) { const mxx = lerp(zx, mx, rp); ctx.beginPath(); ctx.arc(mxx, py, 16, 0, 7); ctx.fillStyle = '#fff3c4'; ctx.shadowColor = '#ffcf60'; ctx.shadowBlur = 30; ctx.fill(); ctx.shadowBlur = 0; } }
+  ctx.restore(); ctx.restore();
+  // pins + labels (outside clip so they pop)
+  const zp = eBack(prog(t, 1.8, 2.2)), mp = eBack(prog(t, 2.25, 2.65));
+  if (zp > 0) { pinIcon(zx, py, 70 * zp, clamp(zp)); titleCapsule('زفتى', zx, py - 150, { size: 54, alpha: clamp(zp), scale: zp, diamonds: false }); }
+  if (mp > 0) { pinIcon(mx, py, 70 * mp, clamp(mp)); titleCapsule('ميت غمر', mx, py - 150, { size: 54, alpha: clamp(mp), scale: mp, diamonds: false }); }
+  const ap = prog(t, 4.0, 4.4); if (ap > 0) titleCapsule('وأجوارها', rx, 1290, { size: 54, alpha: eOut(ap), scale: .8 + .2 * eBack(ap), diamonds: false });
+  const bt = prog(t, 4.5, 4.9); if (bt > 0) titleCapsule('زفتى · أجوارها · ميت غمر', W / 2, 1565, { size: 60, alpha: eOut(bt), scale: .8 + .2 * eBack(bt), shine: prog(t, 5.1, 5.8) });
+  ctx.save(); ctx.globalAlpha = np * .6 * fp; plainText('النيل', rx + 95, fy + 110, { size: 34, color: '#E9B64C' }); ctx.restore();
+}};
+
+// MG7 — End card (opaque + alpha variants)
+function endCard(t, withBg) {
+  if (withBg) bgFull(t);
+  const tp = prog(t, .9, 1.4); if (tp > 0) goldText('دليفري فرعون', W / 2, 335, { size: 120, alpha: eOut(tp), scale: .8 + .2 * eBack(tp), shine: (t - 1.5) % 3 / 1.2 });
+  logoAssemble(IMG.head, W / 2, 700, 600, prog(t, 0, 1.3), eOut(prog(t, 1.1, 1.6)), ((t - 2) % 3) / 1.2, 'head600');
+  const sp = prog(t, 1.6, 2.0); if (sp > 0) titleCapsule('خدمة ملوك', W / 2, 1065, { size: 70, alpha: eOut(sp), scale: .7 + .3 * eBack(sp) });
+  const np = prog(t, 2.1, 2.5);
+  if (np > 0) { const num = '01148609089', n = Math.round(lerp(0, num.length, prog(t, 2.2, 3.0)));
+    capsule(W / 2, 1225, 820, 140, { alpha: eOut(np), scale: .8 + .2 * eBack(np), label: 'numcap' });
+    whatsCircle(W / 2 + 340, 1225, 50, eOut(np));
+    goldText(num.slice(0, n) || ' ', W / 2 - 40, 1225, { size: 88, dir: 'ltr', noReg: true, glow: false, alpha: eOut(np), shine: ((t - 3.2) % 3) / 1.2 }); }
+  const bp = prog(t, 2.9, 3.3);
+  if (bp > 0) { const pulse = 1 + .05 * Math.sin((t - 3.3) * 6) * prog(t, 3.3, 3.6), s = (.6 + .4 * eBack(bp)) * pulse, a = eOut(bp), cy = 1380;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, cy); ctx.scale(s, s); ctx.shadowColor = 'rgba(255,190,70,.6)'; ctx.shadowBlur = 40;
+    rr(ctx, -210, -55, 420, 110, 55); ctx.fillStyle = goldGrad(ctx, -55, 55); ctx.fill(); ctx.shadowBlur = 0; ctx.lineWidth = 3; ctx.strokeStyle = '#3b2700'; ctx.stroke();
+    ctx.font = FONT(900, 60); ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1a1000'; ctx.fillText('اطلب الآن', 25, 4); phoneIcon(ctx, -150, 0, 60, '#1a1000'); ctx.restore();
+    reg('btn', W / 2 - 210 * s, cy - 55 * s, W / 2 + 210 * s, cy + 55 * s, a); }
+  const ap = prog(t, 3.4, 3.8);
+  if (ap > 0) { const a = eOut(ap), y = 1520; goldText('زفتى · أجوارها · ميت غمر', W / 2, y, { size: 54, alpha: a, glow: false, label: 'areas' });
+    ctx.save(); ctx.font = FONT(900, 54); ctx.direction = 'rtl'; const tw = ctx.measureText('زفتى · أجوارها · ميت غمر').width; ctx.restore();
+    pinIcon(W / 2 + tw / 2 + 45, y + 26, 48, a); pinIcon(W / 2 - tw / 2 - 45, y + 26, 48, a); }
+  sandBurst(W / 2, 1380, prog(t, 2.9, 3.6), 120, 17, 420);
+}
+S.MG7_end_card = { dur: 10, alpha: false, draw(t) { endCard(t, true); } };
+S.MG7_end_card_alpha = { dur: 10, alpha: true, draw(t) { endCard(t, false); } };
+
+// Badges (alpha) — bottom corner, slide in from right
+function badge(t, txt, kind) {
+  const pin = eOut(prog(t, 0, .5)), pout = eIn(prog(t, 3.4, 3.9)), x = (1 - pin + pout) * 700, a = clamp(pin * 1.4) * (1 - pout), cy = 1540;
+  ctx.save(); ctx.translate(x, 0);
+  const ex = 900, r = 80;
+  ctx.save(); ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(ex, cy, r, 0, 7); ctx.fillStyle = '#0c0905'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = goldGrad(ctx, cy - r, cy + r); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ex, cy, r - 14, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(240,200,110,.6)'; ctx.stroke();
+  ctx.strokeStyle = goldGrad(ctx, cy - 40, cy + 40); ctx.fillStyle = goldGrad(ctx, cy - 40, cy + 40); ctx.lineWidth = 6; ctx.lineCap = 'round';
+  if (kind === 'fast') { ctx.beginPath(); ctx.arc(ex + 8, cy, 30, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ex + 8, cy); ctx.lineTo(ex + 8, cy - 18); ctx.moveTo(ex + 8, cy); ctx.lineTo(ex + 22, cy + 8); ctx.stroke();
+    for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(ex - 30 - k * 4, cy - 14 + k * 14); ctx.lineTo(ex - 52 - k * 4, cy - 20 + k * 14); ctx.stroke(); } }
+  else { ctx.beginPath(); ctx.moveTo(ex, cy - 38); ctx.lineTo(ex + 32, cy - 26); ctx.quadraticCurveTo(ex + 30, cy + 20, ex, cy + 40); ctx.quadraticCurveTo(ex - 30, cy + 20, ex - 32, cy - 26); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex - 13, cy + 2); ctx.lineTo(ex - 2, cy + 14); ctx.lineTo(ex + 16, cy - 10); ctx.stroke(); }
+  ctx.restore(); ctx.restore();
+  ctx.save(); ctx.font = FONT(900, 56); ctx.direction = 'rtl'; const tw = ctx.measureText(txt).width; ctx.restore();
+  const cw = tw + 56 * 1.6; titleCapsule(txt, ex - r - 30 - cw / 2 + x, cy, { size: 56, alpha: a, shine: prog(t, .7, 1.4), diamonds: false });
+  reg('badge-emblem', ex - r + x, cy - r, ex + r + x, cy + r, a);
+}
+S.BADGE_fast_delivery = { dur: 4, alpha: true, draw(t) { badge(t, 'توصيل سريع', 'fast'); } };
+S.BADGE_safe_order = { dur: 4, alpha: true, draw(t) { badge(t, 'طلبك في أمان', 'safe'); } };
+
+// Title pack (alpha) — lower-middle capsule titles
+const TITLES = { T01: 'الزحمة؟', T02: 'ده كان زمان!', T03: 'جعان؟', T04: 'الطبخة ناقصة؟', T05: 'مع فرعون.. مفيش زحمة', T06: 'لحد باب البيت', T07: 'ولحد البلكونة كمان', T08: 'خدمة ملوك' };
+for (const [k, txt] of Object.entries(TITLES)) S['TITLE_' + k] = { dur: 3, alpha: true, draw(t) {
+  const pin = prog(t, 0, .4), pout = prog(t, 2.6, 3), big = txt.length < 9;
+  titleCapsule(txt, W / 2, 1450, { size: big ? 110 : 80, maxW: 680, alpha: eOut(pin) * (1 - eOut(pout)), scale: (.6 + .4 * eBack(pin)) * (1 + .08 * pout), shine: prog(t, .5, 1.2) });
+  sandBurst(W / 2, 1450, prog(t, 0, .7), 140, 23, 520);
+} };
+
+// ===== API =====
+window.SCENES = Object.fromEntries(Object.entries(S).map(([k, v]) => [k, { dur: v.dur, alpha: v.alpha }]));
+window.renderFrame = function (name, t) { BOXES = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1; S[name].draw(t); };
+window.ready = (async () => {
+  await Promise.all([loadImg('head', '../assets/logo_head.png')]);
+  await Promise.all(['900 40px CairoAr', '600 40px CairoAr', '900 40px CairoLat', '600 40px CairoLat', '40px Hiero'].map(f => document.fonts.load(f, 'دليفري 0123 𓋹')));
+  marble(); return true;
+})();
+</script></body></html>
