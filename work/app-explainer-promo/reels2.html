@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="ar" dir="ltr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4F1EA;--paper:#EDE6D6;--white:#FFFDF8;--ink:#161514;--orange:#FF5A20;--orange2:#E5470F;--teal:#13C2B5;--muted:#6B655C}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Alexandria',sans-serif;color:var(--ink);background:var(--cream)}
+html{overflow:hidden;width:1080px;height:1920px}
+#world{position:absolute;inset:0}
+#bg{position:absolute;inset:-80px;background:var(--cream);background-image:radial-gradient(rgba(22,21,20,.13) 1.4px,transparent 1.6px);background-size:34px 34px}
+.ring{position:absolute;left:50%;top:990px;border:4px solid var(--teal);border-radius:50%;transform:translate(-50%,-50%)}
+#ring1{width:860px;height:860px;border-style:dashed;opacity:.5}
+#ring2{width:1040px;height:1040px;opacity:.25}
+#big3d{position:absolute;left:0;right:0;top:990px;transform:translateY(-50%);text-align:center;font-weight:900;font-size:560px;line-height:1;color:transparent;-webkit-text-stroke:6px var(--orange);direction:ltr}
+/* phone */
+#stage{position:absolute;left:0;right:0;top:550px;height:880px;perspective:1600px;display:flex;justify-content:center}
+#rig{position:relative;height:880px;width:494px;transform-style:preserve-3d}
+#frame{position:absolute;inset:-26px -30px;border:5px solid var(--teal);border-radius:76px}
+.face{position:absolute;inset:0;border-radius:62px;background:var(--white);backface-visibility:hidden;box-shadow:0 40px 80px rgba(22,21,20,.25),0 0 0 2px rgba(22,21,20,.06)}
+#front{padding:16px}
+#screen{position:relative;width:100%;height:100%;border-radius:48px;overflow:hidden;background:#05060a}
+#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#crt{position:absolute;inset:0;background:#fff;opacity:0}
+#notch{position:absolute;top:30px;left:50%;transform:translateX(-50%);width:120px;height:32px;border-radius:16px;background:var(--ink)}
+#back{transform:rotateY(180deg);display:grid;place-items:center}
+#back svg{width:260px}
+.btn{position:absolute;right:-7px;width:7px;border-radius:4px;background:#d9d3c6}
+/* zones */
+.zone{position:absolute;left:56px;right:56px}
+#top{top:200px;height:310px}
+#bot{top:1490px;height:140px}
+.stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.big{font-weight:900;font-size:104px;line-height:1.4;white-space:nowrap}
+.mid{font-weight:800;font-size:62px;line-height:1.4;color:#3b3732;white-space:nowrap}
+.o{color:var(--orange)}
+.big span,.mid span,.big b{display:inline-block;position:relative}
+.strike:after{content:"";position:absolute;right:-8px;left:-8px;top:54%;height:12px;border-radius:6px;background:var(--ink);transform:scaleX(var(--k,0));transform-origin:right}
+.under:after{content:"";position:absolute;right:0;left:0;bottom:6px;height:12px;border-radius:6px;background:var(--teal);transform:scaleX(var(--k,0));transform-origin:right}
+.tri{display:inline-block;width:0;height:0;border-style:solid;border-width:34px 56px 34px 0;border-color:transparent var(--orange) transparent transparent;margin-right:18px;vertical-align:middle}
+.row{display:flex;gap:22px;align-items:center;justify-content:center}
+.step{font-weight:900;font-size:58px;padding:14px 34px;border-radius:999px;background:var(--white);box-shadow:0 10px 24px rgba(22,21,20,.12);line-height:1.4}
+.step.last{background:var(--orange);color:var(--white)}
+.arr{font-weight:900;font-size:54px;color:var(--teal)}
+.tick{font-weight:900;font-size:76px;line-height:1.4;display:flex;align-items:center;gap:12px}
+.tick i{width:54px;height:54px;border-radius:16px;border:5px solid var(--teal);display:grid;place-items:center;font-style:normal}
+.tick i:after{content:"";width:18px;height:10px;border-left:5px solid var(--teal);border-bottom:5px solid var(--teal);transform:rotate(-45deg) translate(2px,-3px)}
+.chips{position:absolute;inset:0;display:flex;gap:18px;align-items:center;justify-content:center}
+.chip{font-weight:800;font-size:38px;line-height:1.4;padding:18px 30px;border-radius:24px;background:var(--white);box-shadow:0 10px 24px rgba(22,21,20,.12);display:flex;align-items:center;gap:14px;white-space:nowrap}
+.chip:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--teal)}
+.cta{position:absolute;inset:0;border-radius:32px;background:var(--orange);box-shadow:0 12px 0 var(--orange2);display:flex;align-items:center;justify-content:space-between;padding:0 44px;color:var(--white)}
+.cta b{font-weight:900;font-size:50px;line-height:1.4}
+#num{font-weight:900;font-size:50px;direction:ltr;letter-spacing:2px;line-height:1.4}
+.logo{display:flex;align-items:center;gap:26px}
+.logo svg{height:120px;overflow:visible}
+.word{font-weight:900;font-size:100px;line-height:1.4;display:flex;gap:24px}
+.word b{color:var(--orange)}
+/* end card */
+#endc{position:absolute;inset:0;background:var(--cream);background-image:radial-gradient(rgba(22,21,20,.13) 1.4px,transparent 1.6px);background-size:34px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+#endc .logo{flex-direction:column;gap:30px}
+#endc .logo svg{height:230px}
+#endc .word{font-size:120px}
+.tag{font-weight:800;font-size:58px;color:#3b3732;display:flex;gap:20px;line-height:1.4}
+.pill{font-weight:900;font-size:54px;direction:ltr;background:var(--ink);color:var(--white);padding:20px 50px;border-radius:999px;letter-spacing:2px;line-height:1.4}
+#fx{position:absolute;inset:0;pointer-events:none}
+</style></head><body>
+<div id="world" dir="rtl">
+ <div id="bg"></div>
+ <div class="ring" id="ring2"></div><div class="ring" id="ring1"></div>
+ <div id="big3d">3D</div>
+ <div id="stage"><div id="rig">
+  <div id="frame"></div>
+  <div class="face" id="back"><svg viewBox="0 0 520 320"><polygon points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg></div>
+  <div class="face" id="front"><div id="screen"><img id="scr" src="frames_app/0001.jpg"><div id="crt"></div></div><div id="notch"></div></div>
+  <div class="btn" style="top:200px;height:90px"></div><div class="btn" style="top:320px;height:140px"></div>
+ </div></div>
+
+ <div class="zone" id="top">
+  <div class="stamp" data-out="1.94"><div class="big" data-at="0">عملت <span class="o">أبلكيشن…</span></div><div class="mid" data-at="1.26">وصرفت عليه</div></div>
+  <div class="stamp" data-out="3.56"><div class="big" data-at="1.94">قفلوه في <span class="o">ثانية!</span></div></div>
+  <div class="stamp" data-out="6.88"><div class="mid" data-at="3.56">العيب مش فيه</div><div class="big" data-at="5.14">محدش <span class="o under" data-k="6.2">شرحه</span> صح</div></div>
+  <div class="stamp" data-out="8.08"><div class="big" data-at="6.88">الناس <span class="strike" data-k="7.75">مبتقراش</span></div></div>
+  <div class="stamp" data-out="9.14"><div class="big" data-at="8.08"><span class="tri"></span>الناس <span class="o">بتتفرج</span></div></div>
+  <div class="stamp" data-out="11.3"><div class="logo" data-at="9.14" data-fx="logo"><svg viewBox="0 0 520 320"><polygon class="lt" points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect class="lb" x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect class="lb" x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect class="lb" x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg><div class="word"><span data-at="10.45" data-fx="up">إبداع</span><b data-at="10.8" data-fx="up">بيتحرك</b></div></div></div>
+  <div class="stamp" data-out="14.74"><div class="mid" data-at="11.3">شاشات تطبيقك</div><div class="big" data-at="12.76">فيديو <span class="o" data-at="13.18">3D</span></div></div>
+  <div class="stamp" data-out="17.4"><div class="big" data-at="14.74">بنشرحه <span class="o">صح</span></div></div>
+  <div class="stamp" data-out="22.54"><div class="row"><div class="step" data-at="18.26" data-fx="pop">يفتح</div><div class="arr" data-at="19.4" data-fx="pop">←</div><div class="step" data-at="19.64" data-fx="pop">يختار</div><div class="arr" data-at="20.8" data-fx="pop">←</div><div class="step last" data-at="21.04" data-fx="pop">يخلّص</div></div></div>
+  <div class="stamp" data-out="27.3"><div class="big" data-at="22.54">موبايل <span class="o">بيتحرك</span></div></div>
+  <div class="stamp" data-out="28.6"><div class="big" data-at="27.3">بهوية <span class="o">براندك</span></div></div>
+  <div class="stamp" data-out="34.12"><div class="big" data-at="29.66">قصير <span class="o">وواضح</span></div></div>
+  <div class="stamp" data-out="36.02"><div class="row" style="gap:40px"><div class="tick" data-at="34.34" data-fx="pop"><i></i>تفهم</div><div class="tick" data-at="34.76" data-fx="pop"><i></i>تنزّل</div><div class="tick" data-at="35.42" data-fx="pop"><i></i>تستخدم</div></div></div>
+  <div class="stamp" data-out="37.52"><div class="big" data-at="36.02">نموذج من <span class="o">شغلنا</span></div></div>
+  <div class="stamp" data-out="99"><div class="big" data-at="37.52">عندك أبلكيشن؟</div></div>
+ </div>
+
+ <div class="zone" id="bot">
+  <div class="chips" data-out="17.4"><div class="chip" data-at="15.08" data-fx="rise">كل شاشة</div><div class="chip" data-at="15.66" data-fx="rise">كل زرار</div><div class="chip" data-at="16.26" data-fx="rise">كل خطوة</div></div>
+  <div class="chips" data-out="27.3"><div class="chip" data-at="24.14" data-fx="rise">أنيميشن ناعم</div><div class="chip" data-at="25.02" data-fx="rise">فويس أوفر</div><div class="chip" data-at="25.96" data-fx="rise">مؤثرات</div></div>
+  <div class="chips" data-out="34.12"><div class="chip" data-at="31.4" data-fx="rise">ريلز</div><div class="chip" data-at="31.92" data-fx="rise">ستوري</div><div class="chip" data-at="32.48" data-fx="rise">فيد</div><div class="chip" data-at="32.94" data-fx="rise">إعلانات</div></div>
+  <div class="cta" data-at="39.3" data-fx="rise" data-out="99"><b>كلّمنا دلوقتي</b><div id="num">011 30 80 88 48</div></div>
+ </div>
+</div>
+
+<div id="endc" dir="rtl">
+ <div class="logo" data-at="41.4" data-fx="logo"><svg viewBox="0 0 520 320"><polygon class="lt" points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect class="lb" x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect class="lb" x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect class="lb" x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg>
+  <div class="word"><span data-at="41.3" data-fx="up">إبداع</span><b data-at="42.12" data-fx="up">بيتحرك</b></div></div>
+ <div class="tag"><span data-at="42.56" data-fx="up">من</span><span data-at="43.04" data-fx="up">الفكرة</span><span data-at="43.5" data-fx="up">للحركة</span></div>
+ <div class="pill" data-at="43.9" data-fx="pop">011 30 80 88 48</div>
+</div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<script src="reels2.js"></script>
+</body></html>
