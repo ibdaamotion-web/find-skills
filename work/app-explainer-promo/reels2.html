@@ -8,12 +8,12 @@ html{overflow:hidden;width:1080px;height:1920px}
 #world{position:absolute;inset:0}
 #bg{position:absolute;inset:-80px;background:var(--cream);background-image:radial-gradient(rgba(22,21,20,.13) 1.4px,transparent 1.6px);background-size:34px 34px}
 .ring{position:absolute;left:50%;top:990px;border:4px solid var(--teal);border-radius:50%;transform:translate(-50%,-50%)}
-#ring1{width:860px;height:860px;border-style:dashed;opacity:.5}
-#ring2{width:1040px;height:1040px;opacity:.25}
+#ring1{width:980px;height:980px;border-style:dashed;opacity:.5}
+#ring2{width:1180px;height:1180px;opacity:.25}
 #big3d{position:absolute;left:0;right:0;top:990px;transform:translateY(-50%);text-align:center;font-weight:900;font-size:560px;line-height:1;color:transparent;-webkit-text-stroke:6px var(--orange);direction:ltr}
 /* phone */
-#stage{position:absolute;left:0;right:0;top:550px;height:880px;perspective:1600px;display:flex;justify-content:center}
-#rig{position:relative;height:880px;width:494px;transform-style:preserve-3d}
+#stage{position:absolute;left:0;right:0;top:470px;height:1040px;perspective:2400px;display:flex;justify-content:center}
+#rig{position:relative;height:1040px;width:597px;transform-style:preserve-3d}
 #frame{position:absolute;inset:-26px -30px;border:5px solid var(--teal);border-radius:76px}
 .face{position:absolute;inset:0;border-radius:62px;background:var(--white);backface-visibility:hidden;box-shadow:0 40px 80px rgba(22,21,20,.25),0 0 0 2px rgba(22,21,20,.06)}
 #front{padding:16px}
@@ -26,10 +26,10 @@ html{overflow:hidden;width:1080px;height:1920px}
 .btn{position:absolute;right:-7px;width:7px;border-radius:4px;background:#d9d3c6}
 /* zones */
 .zone{position:absolute;left:56px;right:56px}
-#top{top:200px;height:310px}
-#bot{top:1490px;height:140px}
-.stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-.big{font-weight:900;font-size:104px;line-height:1.4;white-space:nowrap}
+#top{top:165px;height:270px}
+#bot{top:1560px;height:110px}
+.stamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.big{font-weight:900;font-size:94px;line-height:1.4;white-space:nowrap;transform-origin:50% 0%}
 .mid{font-weight:800;font-size:62px;line-height:1.4;color:#3b3732;white-space:nowrap}
 .o{color:var(--orange)}
 .big span,.mid span,.big b{display:inline-block;position:relative}
@@ -74,13 +74,13 @@ html{overflow:hidden;width:1080px;height:1920px}
  </div></div>
 
  <div class="zone" id="top">
-  <div class="stamp" data-out="1.94"><div class="big" data-at="0">عملت <span class="o">أبلكيشن…</span></div><div class="mid" data-at="1.26">وصرفت عليه</div></div>
+  <div class="stamp" data-out="1.94"><div class="big" data-at="0">عملت <span class="o">أبلكيشن…</span></div><div class="mid" data-at="1.26" data-fx="up">وصرفت عليه</div></div>
   <div class="stamp" data-out="3.56"><div class="big" data-at="1.94">قفلوه في <span class="o">ثانية!</span></div></div>
-  <div class="stamp" data-out="6.88"><div class="mid" data-at="3.56">العيب مش فيه</div><div class="big" data-at="5.14">محدش <span class="o under" data-k="6.2">شرحه</span> صح</div></div>
+  <div class="stamp" data-out="6.88"><div class="mid" data-at="3.56" data-fx="up">العيب مش فيه</div><div class="big" data-at="5.14">محدش <span class="o under" data-k="6.2">شرحه</span> صح</div></div>
   <div class="stamp" data-out="8.08"><div class="big" data-at="6.88">الناس <span class="strike" data-k="7.75">مبتقراش</span></div></div>
   <div class="stamp" data-out="9.14"><div class="big" data-at="8.08"><span class="tri"></span>الناس <span class="o">بتتفرج</span></div></div>
   <div class="stamp" data-out="11.3"><div class="logo" data-at="9.14" data-fx="logo"><svg viewBox="0 0 520 320"><polygon class="lt" points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect class="lb" x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect class="lb" x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect class="lb" x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg><div class="word"><span data-at="10.45" data-fx="up">إبداع</span><b data-at="10.8" data-fx="up">بيتحرك</b></div></div></div>
-  <div class="stamp" data-out="14.74"><div class="mid" data-at="11.3">شاشات تطبيقك</div><div class="big" data-at="12.76">فيديو <span class="o" data-at="13.18">3D</span></div></div>
+  <div class="stamp" data-out="14.74"><div class="mid" data-at="11.3" data-fx="up">شاشات تطبيقك</div><div class="big" data-at="12.76">فيديو <span class="o" data-at="13.18" data-fx="pop">3D</span></div></div>
   <div class="stamp" data-out="17.4"><div class="big" data-at="14.74">بنشرحه <span class="o">صح</span></div></div>
   <div class="stamp" data-out="22.54"><div class="row"><div class="step" data-at="18.26" data-fx="pop">يفتح</div><div class="arr" data-at="19.4" data-fx="pop">←</div><div class="step" data-at="19.64" data-fx="pop">يختار</div><div class="arr" data-at="20.8" data-fx="pop">←</div><div class="step last" data-at="21.04" data-fx="pop">يخلّص</div></div></div>
   <div class="stamp" data-out="27.3"><div class="big" data-at="22.54">موبايل <span class="o">بيتحرك</span></div></div>

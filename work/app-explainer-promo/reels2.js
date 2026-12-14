@@ -13,7 +13,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 const BURSTS = [
   { t: 0.10, x: 540, y: 990, n: 90, big: 1 },          // opening blast: phone bursts out
-  { t: 9.14 + D, x: 540, y: 355, n: 40, big: .55 },    // logo impact
+  { t: 9.14 + D, x: 540, y: 300, n: 40, big: .55 },    // logo impact
   { t: 13.18 + D, x: 540, y: 990, n: 55, big: .75 },   // "3D" impact
   { t: 41.24 + D, x: 540, y: 900, n: 90, big: 1 },     // end card blast
 ];
@@ -81,9 +81,9 @@ const K = [
   [V(4.2), { s: 1, ry: -8, rx: 0, rz: -2, y: 0 }],
   [V(6.9), { s: 1, ry: 10, rx: 2, rz: 2, y: 0 }],
   [V(9.0), { s: .97, ry: -6, rx: 3, rz: 0, y: 10 }],
-  [V(12.6), { s: 1, ry: 0, rx: 0, rz: 0, y: 0 }],
-  [V(13.5), { s: 1.02, ry: 360, rx: 0, rz: 0, y: 0 }],   // full spin (back shows the logo)
-  [V(15.0), { s: 1, ry: 348, rx: 2, rz: -2, y: 0 }],
+  [V(12.6), { s: 1, ry: 0, rx: 0, rz: 0, y: 30 }],
+  [V(13.5), { s: .93, ry: 360, rx: 0, rz: 0, y: 45 }],   // full spin (back shows the logo)
+  [V(15.0), { s: .98, ry: 350, rx: 2, rz: -1.5, y: 0 }],
   [V(18.0), { s: 1.04, ry: 360, rx: 6, rz: 0, y: 0 }],
   [V(22.4), { s: 1.04, ry: 360, rx: 4, rz: 0, y: 0 }],
   [V(23.0), { s: 1, ry: 376, rx: 0, rz: 6, y: 0 }],
@@ -112,7 +112,7 @@ const outs = $$('[data-out]').map(e => ({ e, out: +e.dataset.out + D, first: Mat
 const ks = $$('[data-k]').map(e => ({ e, at: +e.dataset.k + D }));
 function animEl(o, t) {
   const { e, at, fx } = o, x = p(t, at, fx === 'logo' ? .9 : .32);
-  if (fx === 'slam') { const k = x === 0 ? 0 : oB(x); e.style.opacity = cl(x * 4); e.style.transform = `scale(${lerp(1.9, 1, k)})`; e.style.filter = `blur(${(1 - cl(x * 2)) * 10}px)`; }
+  if (fx === 'slam') { const k = x === 0 ? 0 : oB(x); e.style.opacity = cl(x * 4); e.style.transform = `scale(${lerp(1.1, 1, k)})`; e.style.filter = `blur(${(1 - cl(x * 2)) * 10}px)`; }
   else if (fx === 'up') { const k = oC(p(t, at, .45)); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 50}px)`; }
   else if (fx === 'pop') { const k = x === 0 ? 0 : oB(x); e.style.opacity = cl(x * 4); e.style.transform = `scale(${Math.max(0, k)})`; }
   else if (fx === 'rise') { const k = oB(p(t, at, .4)); e.style.opacity = cl(p(t, at, .12)); e.style.transform = `translateY(${(1 - k) * 160}px)`; }
@@ -153,7 +153,7 @@ window.render = function (t) {
   // stamps / chips
   els.forEach(o => animEl(o, t));
   outs.forEach(({ e, out, first }) => {
-    const k = oC(p(t, out - .04, .22));
+    const k = oC(p(t, out - .2, .17));
     e.style.visibility = t < first - .01 || k >= 1 ? 'hidden' : 'visible';
     e.style.opacity = 1 - k; e.style.translate = `0 ${-k * 60}px`;
   });
