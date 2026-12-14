@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="ar" dir="ltr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@800;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4F1EA;--white:#FFFDF8;--ink:#161514;--orange:#FF5A20;--orange2:#E5470F;--teal:#13C2B5}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:'Alexandria',sans-serif;color:var(--ink);background:var(--cream);background-image:radial-gradient(rgba(22,21,20,.13) 1.4px,transparent 1.6px);background-size:34px 34px;background-position:17px 17px;position:relative}
+#fx{position:absolute;inset:0}
+.ring{position:absolute;left:50%;top:1200px;border-radius:50%;transform:translate(-50%,-50%)}
+.r1{width:920px;height:920px;border:4px dashed var(--teal);opacity:.55}
+.r2{width:1240px;height:1240px;border:4px solid var(--teal);opacity:.25}
+.r3{width:760px;height:760px;border:14px solid var(--orange);opacity:.18}
+#head{position:absolute;left:60px;right:60px;top:300px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.brand{display:flex;align-items:center;gap:16px;direction:rtl}
+.brand svg{height:58px}
+.wm{font-weight:900;font-size:44px;line-height:1.4}.wm b{color:var(--orange)}
+h1{font-weight:900;font-size:128px;line-height:1.3;text-align:center;direction:rtl}
+h1 .o{color:var(--orange)}
+#stage{position:absolute;left:0;right:0;top:770px;height:820px;perspective:2400px;display:flex;justify-content:center}
+#rig{position:relative;height:820px;width:466px;transform:rotateY(-16deg) rotateX(6deg) rotateZ(5deg);transform-style:preserve-3d}
+#frame{position:absolute;inset:-24px -28px;border:5px solid var(--teal);border-radius:70px;transform:translateZ(-60px) rotate(-9deg)}
+.ph{position:absolute;inset:0;border-radius:56px;background:var(--white);padding:15px;box-shadow:-40px 50px 90px rgba(22,21,20,.3),0 0 0 2px rgba(22,21,20,.06)}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:43px;display:block}
+.notch{position:absolute;top:28px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:15px;background:var(--ink)}
+.play{position:absolute;left:50%;top:1197px;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,90,32,.25),0 20px 40px rgba(229,71,15,.45)}
+.play:after{content:"";margin-left:12px;border-style:solid;border-width:32px 0 32px 52px;border-color:transparent transparent transparent var(--white)}
+</style></head><body>
+<div class="ring r1"></div><div class="ring r3"></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="stage"><div id="rig"><div id="frame"></div><div class="ph"><img src="cover-screen.jpg"></div><div class="notch"></div></div></div>
+<div class="play"></div>
+<div id="head">
+ <div class="brand"><svg viewBox="0 0 520 320"><polygon points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg><div class="wm">إبداع <b>بيتحرك</b></div></div>
+ <h1>أبلكيشنك<br>يتشرح <span class="o">3D</span></h1>
+</div>
+<script>
+// frozen explosion debris around the phone, kept out of the headline area
+const cx=document.getElementById('fx').getContext('2d');let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+const C=['#FF5A20','#13C2B5','#161514','#FF5A20','#13C2B5'];const X=540,Y=1180;
+cx.lineCap='round';
+for(let i=0;i<36;i++){const a=i/36*Math.PI*2,r0=560+r()*60,r1=r0+90+r()*80;const y0=Y+Math.sin(a)*r0;if(y0<800)continue;
+ cx.strokeStyle=i%2?'rgba(22,21,20,.35)':'rgba(255,90,32,.6)';cx.lineWidth=7;cx.beginPath();cx.moveTo(X+Math.cos(a)*r0,y0);cx.lineTo(X+Math.cos(a)*r1,Y+Math.sin(a)*r1);cx.stroke();}
+for(let k=0;k<120;k++){const a=r()*Math.PI*2,d=330+r()*520,x=X+Math.cos(a)*d,y=Y+Math.sin(a)*d*1.15;
+ if(y<790||y>1760||x<20||x>1060)continue;if(Math.abs(x-540)<300&&y>740&&y<1620)continue;
+ const sz=12+r()*30;cx.save();cx.translate(x,y);cx.rotate(r()*6);cx.fillStyle=C[k%5];cx.globalAlpha=.85;
+ if(k%3==0){cx.beginPath();cx.moveTo(-sz*.6,0);cx.lineTo(sz*.5,-sz*.55);cx.lineTo(sz*.5,sz*.55);cx.closePath();cx.fill();}
+ else if(k%3==1){cx.beginPath();cx.roundRect(-sz*.7,-sz*.2,sz*1.4,sz*.4,sz*.2);cx.fill();}
+ else{cx.beginPath();cx.arc(0,0,sz*.3,0,7);cx.fill();}cx.restore();}
+</script></body></html>
