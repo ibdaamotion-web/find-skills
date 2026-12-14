@@ -458,7 +458,8 @@ function badge(t, txt, kind) {
   ctx.restore(); ctx.restore();
   ctx.save(); ctx.font = FONT(900, 56); ctx.direction = 'rtl'; const tw = ctx.measureText(txt).width; ctx.restore();
   const cw = tw + 56 * 1.6; titleCapsule(txt, ex - r - 30 - cw / 2 + x, cy, { size: 56, alpha: a, shine: prog(t, .7, 1.4), diamonds: false });
-  reg('badge-emblem', ex - r + x, cy - r, ex + r + x, cy + r, a);
+  const settled = pin >= 1 && pout <= 0 ? 1 : 0; BOXES = BOXES.filter(bx => settled || !bx.label.startsWith('cap:'));
+  reg('badge-emblem', ex - r + x, cy - r, ex + r + x, cy + r, settled);
 }
 S.BADGE_fast_delivery = { dur: 4, alpha: true, draw(t) { badge(t, 'توصيل سريع', 'fast'); } };
 S.BADGE_safe_order = { dur: 4, alpha: true, draw(t) { badge(t, 'طلبك في أمان', 'safe'); } };

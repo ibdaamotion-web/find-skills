@@ -34,7 +34,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
         if (!ff.stdin.write(Buffer.from(png.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
       }
       ff.stdin.end(); await new Promise(r => ff.on('close', r));
-      if (alpha) await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(ROOT, 'assets/poster_story.jpg'), '-i', outFile, '-filter_complex', '[0]scale=1080:1920,boxblur=18,eq=brightness=-0.15[bg];[bg][1]overlay=shortest=1,format=yuv420p', '-r', String(FPS), '-c:v', 'libx264', '-crf', '20', path.join(OUT, 'preview', name + '_preview.mp4')].map(String));
+      if (alpha) await run('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', path.join(ROOT, 'assets/poster_story.jpg'), '-i', outFile, '-filter_complex', '[0]scale=1080:1920,boxblur=18,eq=brightness=-0.15[bg];[bg][1]overlay=shortest=1,format=yuv420p', '-r', String(FPS), '-c:v', 'libx264', '-crf', '20', path.join(OUT, 'preview', name + '_preview.mp4')].map(String));
     }
     report[name] = [...issues]; console.log(name, issues.size ? `TEXT ISSUES: ${[...issues].join(' | ')}` : 'text check OK');
   }
