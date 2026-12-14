@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4F1EA;--paper:#EDE6D6;--white:#FFFDF8;--ink:#161514;--orange:#FF5A20;--orange2:#E5470F;--teal:#13C2B5;--muted:#6B655C}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;font-family:'Alexandria',sans-serif;color:var(--ink);background:var(--cream);
+ background-image:radial-gradient(rgba(22,21,20,.13) 1.4px,transparent 1.6px);background-size:34px 34px;background-position:17px 17px;
+ padding:56px;display:flex;flex-direction:column;gap:36px;overflow:hidden}
+header{height:80px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{height:56px;width:auto}
+.wordmark{font-weight:900;font-size:40px;line-height:1.4}.wordmark b{color:var(--orange)}
+.badge{font-weight:800;font-size:22px;color:var(--white);background:var(--ink);padding:12px 26px;border-radius:999px}
+main{flex:1;display:flex;gap:40px;align-items:stretch;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:18px 0}
+.kicker{font-weight:800;font-size:24px;color:var(--teal);display:flex;align-items:center;gap:12px}
+.kicker:before{content:"";width:34px;height:6px;border-radius:3px;background:var(--teal)}
+h1{font-weight:900;font-size:62px;line-height:1.18;margin-top:22px}
+h1 em{font-style:normal;color:var(--orange)}
+.desc{font-weight:600;font-size:23px;line-height:1.7;color:#3b3732}
+ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+li{display:flex;align-items:center;gap:16px;font-weight:800;font-size:23px;background:var(--white);border-radius:20px;padding:16px 20px;box-shadow:0 6px 18px rgba(22,21,20,.07)}
+li i{flex:none;width:40px;height:40px;border-radius:12px;border:3px solid var(--teal);display:grid;place-items:center}
+li i:after{content:"";width:12px;height:7px;border-left:3.5px solid var(--teal);border-bottom:3.5px solid var(--teal);transform:rotate(-45deg) translate(1px,-2px)}
+.client{font-weight:600;font-size:20px;color:var(--muted)}
+.client b{font-weight:800;color:var(--ink)}
+.stage{position:relative;flex:none;width:510px;padding:40px 0;display:flex;justify-content:center;align-items:center}
+.frame{position:absolute;inset:30px 4px;border:5px solid var(--teal);border-radius:66px;transform:rotate(-5deg)}
+.phone{position:relative;height:100%;aspect-ratio:624/1112;padding:14px;background:var(--white);border-radius:58px;
+ box-shadow:0 30px 60px rgba(22,21,20,.22),0 0 0 2px rgba(22,21,20,.06)}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;border-radius:46px}
+.notch{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:120px;height:30px;border-radius:15px;background:var(--ink)}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;
+ background:rgba(22,21,20,.82);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.play:after{content:"";margin-left:10px;border-style:solid;border-width:26px 0 26px 42px;border-color:transparent transparent transparent var(--white)}
+.chip{position:absolute;bottom:90px;right:-4px;background:var(--ink);color:var(--white);font-weight:800;font-size:20px;padding:12px 22px;border-radius:16px;box-shadow:0 10px 24px rgba(22,21,20,.25)}
+.chip span{color:var(--teal)}
+footer{height:110px;flex:none;background:var(--orange);border-radius:28px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;color:var(--white);box-shadow:0 10px 0 var(--orange2)}
+.cta{font-weight:900;font-size:34px}
+.contact{font-weight:600;font-size:22px;direction:ltr}
+</style></head><body>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 520 320"><polygon points="30,160 270,28 270,292" fill="#FF5A20" stroke="#FF5A20" stroke-width="28" stroke-linejoin="round"/><rect x="360" y="92" width="136" height="40" rx="20" fill="#13C2B5"/><rect x="360" y="140" width="156" height="40" rx="20" fill="#FF5A20"/><rect x="360" y="188" width="136" height="40" rx="20" fill="#13C2B5"/></svg>
+  <div class="wordmark">إبداع <b>بيتحرك</b></div>
+ </div>
+ <div class="badge">خدمة جديدة</div>
+</header>
+<main>
+ <div class="col">
+  <div>
+   <div class="kicker">فيديوهات شرح التطبيقات</div>
+   <h1>أبلكيشنك<br>يتشرح<br>بموشن <em>3D</em></h1>
+  </div>
+  <p class="desc">بنحوّل شاشات تطبيقك لفيديو 3D يشرح كل خطوة للناس ببساطة واحترافية.</p>
+  <ul>
+   <li><i></i>شرح كل شاشة وخطوة</li>
+   <li><i></i>موبايل وأنيميشن 3D</li>
+   <li><i></i>تعليق صوتي ومؤثرات</li>
+   <li><i></i>ريلز · ستوري · فيد</li>
+  </ul>
+  <div class="client">من شغلنا: <b>معمل امتياز</b></div>
+ </div>
+ <div class="stage">
+  <div class="frame"></div>
+  <div class="phone"><img src="shot.png"><div class="play"></div></div>
+  <div class="chip"><span>▶</span> فيديو 52 ثانية</div>
+ </div>
+</main>
+<footer><div class="cta">عندك أبلكيشن؟ كلمنا نحرّكهولك</div><div class="contact">fb.com/ibdaamotion</div></footer>
+</body></html>
