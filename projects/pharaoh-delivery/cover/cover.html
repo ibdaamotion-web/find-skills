@@ -4,19 +4,21 @@
 @font-face{font-family:CairoL;font-weight:900;src:url(../mg/fonts/cairo-latin-900-normal.woff2)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Cairo,CairoL;direction:rtl}
-.bg{position:absolute;inset:0;background:url(bg.jpg) center/cover;filter:contrast(1.08) saturate(1.05)}
-.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.75) 22%,rgba(0,0,0,0) 36%,rgba(0,0,0,0) 58%,rgba(0,0,0,.85) 72%,rgba(0,0,0,.97) 100%)}
+.bg{position:absolute;inset:0;background:url(bg_zoom.jpg) center/cover;}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 20%,rgba(0,0,0,0) 32%,rgba(0,0,0,0) 66%,rgba(0,0,0,.7) 80%,rgba(0,0,0,.92) 100%)}
 .frame{position:absolute;inset:28px;border:3px solid #c9a24a;border-radius:18px;box-shadow:inset 0 0 0 10px rgba(0,0,0,.35),inset 0 0 0 12px rgba(201,162,74,.5)}
 .gold{background:linear-gradient(180deg,#fff3c4 0%,#f3cf6e 35%,#c08a25 60%,#f5d77f 80%,#9a6a14 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 10px rgba(0,0,0,.9))}
-.top{position:absolute;top:290px;left:80px;right:80px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.k{font-size:150px;font-weight:900;line-height:1.15}
-.s{font-size:76px;font-weight:900;line-height:1.3;color:#fff;text-shadow:0 4px 14px #000}
+.top{position:absolute;top:260px;left:80px;right:80px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.k{position:relative;font-size:170px;font-weight:900;line-height:1.15}
+.s{font-size:84px;font-weight:900;line-height:1.3;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 6px 18px #000,0 0 30px rgba(0,0,0,.8)}
+.x{position:absolute;left:-10px;right:-10px;top:52%;height:16px;background:#e3262f;border-radius:8px;transform:rotate(-8deg);box-shadow:0 4px 12px #000}
 .s b{color:#f3cf6e}
-.bot{position:absolute;bottom:300px;left:80px;right:80px;display:flex;flex-direction:column;align-items:center;gap:30px}
-.bot img{height:250px}
+.bot{position:absolute;bottom:260px;left:80px;right:80px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.bot img{height:230px;filter:drop-shadow(0 0 24px rgba(255,200,90,.55))}
 .pill{border:3px solid #d8b25a;border-radius:60px;padding:6px 44px 12px;background:rgba(0,0,0,.65);font-size:58px;font-weight:900;line-height:1.3}
+.svc{font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:1.5px #000;paint-order:stroke;text-shadow:0 3px 10px #000}
 </style></head><body>
-<div class="bg"></div><div class="shade"></div><div class="frame"></div>
-<div class="top"><div class="k gold" data-t>الزحمة؟</div><div class="s" data-t>فرعون <b>بيطير</b> فوقها!</div></div>
-<div class="bot"><img src="../assets/logo_head.png" data-t><div class="pill"><span class="gold" data-t>خدمة ملوك</span></div></div>
+<div class="bg"></div><div class="shade"></div><div class="frame"></div><div style="position:absolute;left:0;right:0;top:1120px;height:700px;background:radial-gradient(ellipse at center,rgba(0,0,0,.8) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 72%)"></div>
+<div class="top"><div class="k" data-t><span class="gold">الزحمة</span><i class="x"></i></div><div class="s" data-t>فرعون <b>بيطير</b> فوقها!</div></div>
+<div class="bot"><img src="../assets/logo_head.png" data-t><div class="pill"><span class="gold" data-t>خدمة ملوك</span></div><div class="svc" data-t>أكل • خضار وفاكهة • طلبات ماركت</div></div>
 </body></html>
