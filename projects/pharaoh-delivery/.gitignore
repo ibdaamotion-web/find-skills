@@ -1,3 +1,6 @@
 mg/out/
 *.zip
-MG_showreel.mp4
+*.mp4
+footage/raw/
+footage/selects/
+edit/out/
