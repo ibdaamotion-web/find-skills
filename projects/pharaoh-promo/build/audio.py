@@ -4,7 +4,7 @@ from scipy import signal
 from scipy.io import wavfile
 
 SR = 48000
-DUR = 141.3
+DUR = 136.5
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 
@@ -249,7 +249,7 @@ def build_music():
     prog = [[0, 4, 7], [1, 5, 8], [0, 4, 7], [-2, 1, 5]]
     # 1) drone whole piece with sections
     dr = saw_pad([D2 / 2, D2], DUR, 260, 0.004)
-    dr *= np.interp(np.arange(N) / SR, [0, 3, 125.7, 136, 141.3], [0.2, 0.55, 0.55, 0.8, 0])
+    dr *= np.interp(np.arange(N) / SR, [0, 3, 125.7, 131, 136.5], [0.2, 0.55, 0.55, 0.8, 0])
     add(norm(dr) * 0.35, 0)
     # 2) pad chords from 13.5
     t0 = 13.5; k = 0
@@ -261,7 +261,7 @@ def build_music():
         add(norm(p * e) * g, t0, pan=-0.2); add(norm(p * e) * g, t0 + 0.012, pan=0.2)
         t0 += d; k += 1
     # 3) choir swells at majestic + finale
-    for at, d, ch in [(13.4, 8.6, [0, 7, 12]), (116.5, 9.2, [0, 4, 7, 12]), (125.6, 15.5, [0, 7, 12, 16])]:
+    for at, d, ch in [(13.4, 8.6, [0, 7, 12]), (116.5, 9.2, [0, 4, 7, 12]), (125.6, 10.8, [0, 7, 12, 16])]:
         c = choir([H(s) for s in ch], d); tt = t_(d)
         e = np.minimum(1, tt / 1.2) * np.clip((d - tt) / 2.0, 0, 1)
         add(norm(reverb(c * e, 2.2, .45)) * 0.22, at)
@@ -308,7 +308,7 @@ def build_music():
     while b < 125.6:
         add(tk, b, 0.4 + 0.3 * (b - 116.5) / 9); b += BEAT
     # finale hits
-    for at in [125.7, 135.3]:
+    for at in [125.7, 130.45]:
         add(taiko(3.5, 48), at, 0.9)
     m = np.stack([L, R], 1); m = np.tanh(m * 1.2)
     return m / np.abs(m).max() * 0.9
@@ -333,9 +333,14 @@ def build_sfx():
     add(lens(), 11.7, 0.9)                             # lens iris click (S1 3.0)
     add(explosion(3.6), 13.15, 1.0)                    # sand explosion (S1 4.5)
     add(whoosh(2.8, 150, 2500), 13.6, 0.4)             # sand vortex forms mask
-    add(shimmer(3.0, 50), 15.4, 0.35)                  # logo reveal
-    add(boom(1.8, 80, 40, 0.1), 15.6, 0.55)
-    add(shimmer(2.0, 25, 2500, 8000), 20.9, 0.3)       # mask eyes glow
+    add(riser(2.2, 120, 2000) * 0.7, 17.3, 0.35)       # sand starts swirling up
+    add(whoosh(2.0, 200, 2200), 17.5, 0.45)            # sand grains fly into logo
+    add(sizzle(2.0) * 0.5, 17.6, 0.25)                 # fine sand hiss
+    add(boom(1.8, 80, 40, 0.1), 19.55, 0.55)           # logo locks in
+    add(shimmer(2.5, 45), 19.55, 0.4)
+    add(shimmer(1.2, 20, 3000, 9000), 19.9, 0.3)       # shine sweep
+    add(whoosh(1.0, 2500, 400), 21.3, 0.5)             # logo blows away as sand
+    add(sizzle(1.0) * 0.5, 21.35, 0.3)
     # hieroglyph
     add(whoosh(0.8, 3000, 300), 21.8, 0.45)
     add(stone(3.0) * 0.6, 23.0, 0.35)                  # light sweeps, wall grinds
@@ -355,10 +360,11 @@ def build_sfx():
     add(whoosh(0.7, 2500, 500), 59.3, 0.35)
     add(pour(2.4), 59.5, 0.4)                           # latte
     add(clinks(1.5, 6), 62.1, 0.45)                     # iced coffee
-    # collage 1 cells (step)
-    st = (70.4 - 64.5 - 2.2) / 6
-    for i in range(6): add(shutter(), 64.85 + i * st, 0.5, pan=(-.3 if i % 2 else .3))
-    add(shimmer(1.5, 20), 67.8, 0.25)
+    # living photos + montage 1 + grid 1
+    add(steam := whoosh(1.2, 1500, 300), 56.2, 0.35)
+    for at in [59.4, 62.0, 64.5, 65.3, 66.3]: add(whoosh(0.5, 3000, 600), at - 0.15, 0.4); add(shutter(), at, 0.45)
+    for i in range(6): add(whoosh(0.35, 1500, 4000) * .7, 67.65 + i * 0.09, 0.25, pan=(-.4 if i % 2 else .4))
+    add(boom(1.2, 90, 45, 0.1), 67.6, 0.45); add(shimmer(1.8, 25), 68.1, 0.3)
     # product
     add(whoosh(0.8, 2500, 300), 70.3, 0.4)
     add(strobe(), 70.9, 0.6)                            # strobe pop at S7 1.0
@@ -367,10 +373,10 @@ def build_sfx():
     add(shutter(), 76.4, 0.4)
     # showroom drone
     add(drone_fly(4.0), 78.9, 0.55); add(drone_fly(3.0), 83.5, 0.3)
-    # collage 2
-    st = (94.6 - 88.5 - 2.2) / 6
-    for i in range(6): add(shutter(), 88.85 + i * st, 0.5, pan=(-.3 if i % 2 else .3))
-    add(shimmer(1.5, 20), 92.0, 0.3)
+    # montage 2 + grid 2
+    for at in [88.5, 89.25, 90.0, 90.55, 91.1, 91.65]: add(whoosh(0.45, 3000, 600), at - 0.12, 0.38); add(shutter(), at, 0.45)
+    for i in range(6): add(whoosh(0.35, 1500, 4000) * .7, 92.25 + i * 0.09, 0.25, pan=(-.4 if i % 2 else .4))
+    add(boom(1.2, 90, 45, 0.1), 92.2, 0.45); add(shimmer(1.8, 25), 92.7, 0.3)
     # editing
     add(whoosh(0.8, 3000, 300), 94.5, 0.4)
     add(keys(9.0, 30), 95.0, 0.35)
@@ -390,8 +396,7 @@ def build_sfx():
     add(shimmer(3.0, 50), 125.7, 0.45); add(boom(2.2, 75, 32, 0.1), 125.7, 0.6)
     for i in range(4): add(shutter() * .6, 127.1 + i * .25, 0.3)
     add(boom(1.0, 120, 60, 0.3), 128.3, 0.35)
-    for at in [130.0, 131.3, 132.8, 134.2]: add(clinks(0.6, 2), at, 0.18)
-    add(shimmer(3.0, 50), 135.3, 0.4)
+    add(shimmer(3.0, 50), 130.45, 0.4)
     s = np.stack([L, R], 1)
     return s / np.abs(s).max() * 0.95
 
