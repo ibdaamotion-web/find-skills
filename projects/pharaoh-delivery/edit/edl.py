@@ -40,7 +40,7 @@ CUTS = [  # (kind, src, abs_start, opts)
     ("clip", "V08b_vendor_bag", T(5, 46.9), {"ss": 0.5}),
     ("clip", "V09a_supermarket", 55.1, {"ss": 0.4, "ov": [("MG5c_title_supermarket", 0.0)], "tr": True}),
     ("still", "I7", T(6, 52.12), {"zoom": "pan"}),
-    ("clip", "V09b_pack_bag", T(6, 55.12), {"ss": 0.3, "blur": (590, 0, 490, 540)}),
+    ("clip", "V09b_pack_bag", T(6, 55.12), {"ss": 0.3, "blur": (600, 0, 480, 560)}),
     ("clip", "V10_nile", 62.7, {"ss": 0.5, "tr": True}),
     ("mg", "MG6_coverage_map", T(7, 59.88), {"ss": 1.2}),
     ("clip", "V11_market_ride", 69.0, {"ss": 0.3, "ov": [("BADGE_fast_delivery", 0.1)]}),

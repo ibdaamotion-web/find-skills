@@ -17,7 +17,7 @@ for n, (t, kind, src, dur, o) in enumerate(items):
     if kind == "clip" and "blur" in o:   # hide a logo in the background (x,y,w,h)
         x, y, w, h = o["blur"]
         ff("-ss", str(o.get("ss", 0)), "-i", f"{SEL}/{src}.mp4", "-filter_complex",
-           f"[0:v]fps={FPS},{pad},split[a][b];[b]crop={w}:{h}:{x}:{y},boxblur=28:3[bl];[a][bl]overlay={x}:{y},{G},format=yuv420p[v]",
+           f"[0:v]fps={FPS},{pad},split[a][b];[b]crop={w}:{h}:{x}:{y},boxblur=22:2,format=rgba,geq=r=r(X\,Y):g=g(X\,Y):b=b(X\,Y):a=255*min(1\,X/90)*min(1\,(H-Y)/90)[bl];[a][bl]overlay={x}:{y},{G},format=yuv420p[v]",
            "-map", "[v]", "-frames:v", str(N), *ENC, f)
     elif kind == "clip":
         ff("-ss", str(o.get("ss", 0)), "-i", f"{SEL}/{src}.mp4", "-vf", f"fps={FPS},{pad},{G},format=yuv420p", "-frames:v", str(N), *ENC, f)
