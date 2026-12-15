@@ -1,0 +1,5 @@
+build/*.mp4
+build/*.wav
+build/seg/
+build/list.txt
+qc/ov_*.png
