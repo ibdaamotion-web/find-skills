@@ -9,9 +9,11 @@ SR = 48000; OUT = f"{P}/edit/out"; STEM = f"{OUT}/stems"; os.makedirs(STEM, exis
 items, vos, ovs, TOTAL = timeline()
 L = int((TOTAL + 1.0) * SR)
 R = np.random.default_rng(7)
-start = {src: t for t, k, src, d, o in items}            # item start by name
+start = {src: t - (o.get('ss', 0) if k == 'mg' else 0) for t, k, src, d, o in items}  # MG cues use the MG's own clock
 ovstart = {n: t for n, t in ovs}
-def at(name, off=0.0): return (start.get(name, ovstart.get(name)) or 0) + off
+def at(name, off=0.0):
+    b = start.get(name, ovstart.get(name))
+    return None if b is None else b + off
 
 # ---------------- dsp helpers ----------------
 def t_(d): return np.arange(int(d * SR)) / SR
@@ -113,6 +115,7 @@ def fridge(d=2.0):
 # ---------------- place helpers ----------------
 sfx = np.zeros((L, 2))
 def place(buf, x, t, gain_db=0.0, pan=0.0):
+    if t is None: return
     s = int(t * SR); x = x * 10 ** (gain_db / 20)
     if s >= L: return
     n = min(len(x), L - s); lg, rg = np.sqrt((1 - pan) / 2), np.sqrt((1 + pan) / 2)
@@ -120,12 +123,11 @@ def place(buf, x, t, gain_db=0.0, pan=0.0):
 
 # ---------------- SFX cue sheet ----------------
 c = place
-c(sfx, horns(8.0), at("V01c_face"), -10)
-c(sfx, riser(2.2), at("V01c_face"), -14)
-c(sfx, engine(2.2, 40, 150), at("V01a_turn", 1.2), -6)
-c(sfx, boom(), at("V01b_burst", 0.9), -2)
-c(sfx, whoosh(1.0), at("V01b_burst", 0.7), -8)
-c(sfx, metal_mech(1.6), at("V02c_wings_close"), -5)
+c(sfx, boom(3.0), at("V01b_burst", 0.02), 0)
+c(sfx, horns(4.0), at("V01b_burst"), -14)
+c(sfx, engine(1.3, 90, 160), at("V01b_burst"), -9)
+c(sfx, whoosh(1.0), at("V01b_burst", 0.9), -7)
+c(sfx, metal_mech(1.4), at("V02a_wings_takeoff"), -5)
 c(sfx, flaps(3.0, 2.2), at("V02a_wings_takeoff", 1.0), -9)
 c(sfx, whoosh(2.2), at("V02a_wings_takeoff", 1.6), -6, -.3)
 c(sfx, wind(4.5), at("V02b_flight_over_jam"), -12)
@@ -165,7 +167,7 @@ c(sfx, whoosh(.9), at("V11_market_ride_alt", .3), -10, -.5)
 c(sfx, shimmer(1.0, 15), at("BADGE_fast_delivery", .7), -13); c(sfx, shimmer(1.0, 15), at("BADGE_safe_order", .7), -13)
 c(sfx, latch(), at("V12_box_open", .15), -6)
 c(sfx, doorbell(), at("V13a_door", .05), -9)
-c(sfx, flaps(5.0, 1.6), at("V14_balcony"), -13); c(sfx, shimmer(1.5), at("V14_balcony", 3.0), -13)
+c(sfx, flaps(2.9, 1.6), at("V14_balcony"), -13); c(sfx, shimmer(1.2), at("V14_balcony", 1.2), -13)
 c(sfx, whoosh(2.0), at("V15b_flyaway", .2), -6); c(sfx, flaps(2.0, 2.4), at("V15b_flyaway", .1), -10)
 c(sfx, shimmer(2.0), at("V16_endcard_bg", .3), -10); c(sfx, whoosh(2.4), at("V16_endcard_bg", .2), -10)
 c(sfx, shimmer(1.4), at("MG7_end_card", 1.1), -9)
@@ -250,7 +252,7 @@ music = norm(mus, .5) * mus_g; fx = norm(sfx, .7) * sfx_g; voice = norm(vo, .9)
 mix = voice * 1.0 + music * 1.5 + fx * .7
 mix = np.tanh(mix * 1.1) / 1.1
 def wav(name, x):
-    p = f"{STEM}/{name}.wav" if name != "mix" else f"{OUT}/mix.wav"
+    p = f"{STEM}/{name}_v2.wav" if name != "mix" else f"{OUT}/mix_v2.wav"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", p],
                    input=x.astype(np.float32).tobytes(), check=True)
 wav("vo", voice); wav("music_temp", music); wav("sfx", fx); wav("mix", mix)

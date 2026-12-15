@@ -6,61 +6,54 @@ P = "/home/user/find-skills/projects/pharaoh-delivery"
 SEL, MG, ST = f"{P}/footage/selects", f"{P}/mg/out", f"{P}/stills_client"
 
 TRACK = [
-    # ===== HOOK =====
-    ("clip", "V01c_face", 2.2, {"vo": [(0, 0.5)], "ov": [("TITLE_T01", 0.3)]}),
-    ("clip", "V01a_turn", 2.8, {}),
-    ("clip", "V01b_burst", 3.2, {}),
-    ("clip", "V02c_wings_close", 1.5, {}),
-    ("clip", "V02a_wings_takeoff", 5.0, {"vo": [(1, 0.6)], "ov": [("TITLE_T02", 0.4)]}),
-    ("clip", "V02b_flight_over_jam", 4.5, {"ss": 0.5, "ov": [("TITLE_T05", 0.9), ("MG1_nemes_transition", 3.5)]}),
+    # ===== COLD-OPEN HOOK: action from frame 1 =====
+    ("clip", "V01b_burst", 1.3, {"ss": 1.0, "vo": [(0, 0.15)], "ov": [("TITLE_T01", 0.0)], "tr": True}),
+    ("clip", "V02a_wings_takeoff", 3.3, {"ss": 1.2, "ov": [("TITLE_T05", 0.9)]}),
+    ("clip", "V02b_flight_over_jam", 3.0, {"ss": 0.5, "vo": [(1, 0.3)], "ov": [("MG1_nemes_transition", 2.0)]}),
     # ===== PROBLEM =====
-    ("clip", "V03a_hungry", 3.0, {"ss": 0.5, "vo": [(2, 0.3)], "ov": [("TITLE_T03", 0.3)]}),
-    ("clip", "V03b_fridge", 2.2, {"ss": 0.6}),
-    ("clip", "V04a_mom_cooking", 2.6, {"ss": 0.8, "vo": [(3, 0.2)], "ov": [("TITLE_T04", 0.2)]}),
-    ("clip", "V04b_mom_phone", 2.2, {}),
+    ("clip", "V03a_hungry", 2.6, {"ss": 0.5, "vo": [(2, 0.3)], "ov": [("TITLE_T03", 0.2)]}),
+    ("clip", "V03b_fridge", 1.6, {"ss": 0.8}),
+    ("clip", "V04a_mom_cooking", 2.2, {"ss": 0.8, "vo": [(3, 0.1)], "ov": [("TITLE_T04", 0.1)]}),
+    ("clip", "V04b_mom_phone", 1.6, {}),
     ("split", "MG2_split_frame", 4.0, {"wins": ["V03b_fridge", "V04b_mom_phone", "V02b_flight_over_jam"], "vo": [(4, 2.2)]}),
     # ===== BRAND =====
-    ("mg", "MG3_logo_reveal", 6.0, {"vo": [(5, 0.4), (6, 4.1)]}),
-    ("clip", "V05a_hero_walk", 3.2, {"ss": 0.6}),
-    ("clip", "V05b_hero_close", 3.0, {"ss": 0.5}),
-    ("clip", "V06c_mask_side", 2.2, {}),
+    ("mg", "MG3_logo_reveal", 4.6, {"ss": 0.8, "vo": [(5, 0.0), (6, 3.4)], "tr": True}),
+    ("clip", "V05a_hero_walk", 2.6, {"ss": 0.8}),
+    ("clip", "V01c_face", 1.8, {"ss": 0.2}),
+    ("clip", "V05b_hero_close", 2.4, {"ss": 0.8}),
     # ===== ORDER =====
-    ("mg", "MG4_phone_order", 6.0, {"vo": [(7, 0.4), (8, 4.4)]}),
-    ("clip", "V06a_phone_notify", 2.4, {"ss": 0.3}),
-    ("clip", "V06b_ride_off", 3.0, {"ss": 0.6}),
+    ("mg", "MG4_phone_order", 5.0, {"ss": 0.5, "vo": [(7, 0.2), (8, 3.4)], "tr": True}),
+    ("clip", "V06a_phone_notify", 2.0, {"ss": 0.3}),
+    ("clip", "V06b_ride_off", 2.4, {"ss": 0.6}),
     # ===== FOOD =====
-    ("clip", "V07a_restaurant", 3.0, {"vo": [(9, 0.5)], "ov": [("MG5a_title_food", 0.0)]}),
+    ("clip", "V07a_restaurant", 2.6, {"vo": [(9, 0.4)], "ov": [("MG5a_title_food", 0.0)], "tr": True}),
     ("still", "I1", 0.86, {"zoom": "in", "vo": [(10, -0.32)]}),
     ("still", "I2", 0.78, {"zoom": "out"}),
     ("still", "I3", 0.52, {"zoom": "in"}),
     ("still", "I4", 1.44, {"zoom": "out"}),
     ("still", "I5", 1.30, {"zoom": "in"}),
-    ("clip", "V07b_box_close", 4.5, {"ss": 0.4, "vo": [(11, 0.1)]}),
+    ("clip", "V07b_box_close", 3.6, {"ss": 1.0, "vo": [(11, 0.0)]}),
     # ===== MARKET =====
-    ("clip", "V08a_market_pick", 3.5, {"ss": 0.3, "vo": [(12, 0.8)], "ov": [("MG5b_title_market_veg", 0.0)]}),
-    ("still", "I6", 1.8, {"zoom": "in"}),
-    ("clip", "V08b_vendor_bag", 3.5, {"ss": 0.8}),
+    ("clip", "V08a_market_pick", 3.0, {"ss": 0.3, "vo": [(12, 0.8)], "ov": [("MG5b_title_market_veg", 0.0)], "tr": True}),
+    ("still", "I6", 1.4, {"zoom": "in"}),
+    ("clip", "V08b_vendor_bag", 3.0, {"ss": 1.0}),
     # ===== SUPERMARKET =====
-    ("clip", "V09a_supermarket", 3.4, {"ss": 0.4, "vo": [(13, 0.5)], "ov": [("MG5c_title_supermarket", 0.0)]}),
-    ("still", "I7", 3.0, {"zoom": "pan"}),
-    ("clip", "V09b_pack_bag", 3.0, {"ss": 0.3}),
-    # ===== COVERAGE =====
-    ("clip", "V10_nile", 4.5, {"ss": 0.3}),
-    ("mg", "MG6_coverage_map", 6.0, {"vo": [(14, 0.9)]}),
-    ("clip", "V10_nile_alt", 3.0, {"ss": 1.0}),
-    ("clip", "V11_market_ride", 4.5, {"ss": 0.3, "vo": [(15, 0.4)], "ov": [("BADGE_fast_delivery", 0.2)]}),
-    ("clip", "V11_market_ride_alt", 3.0, {"ss": 1.5}),
-    ("clip", "V12_box_open", 3.6, {"ss": 0.6, "vo": [(16, 0.2)], "ov": [("BADGE_safe_order", 0.1)]}),
-    # ===== DELIVERY =====
-    ("clip", "V13a_door", 2.4, {"vo": [(17, 0.6)], "ov": [("TITLE_T06", 0.5)]}),
-    ("clip", "V13b_thumbs", 4.0, {"ss": 0.3}),
-    ("clip", "V14_balcony", 6.0, {"vo": [(18, 1.2)], "ov": [("TITLE_T07", 1.0)]}),
-    ("clip", "V14b_mom_smile", 3.0, {"ss": 0.5}),
-    ("clip", "V15a_bow", 3.0, {"ss": 0.5}),
-    ("clip", "V15b_flyaway", 5.0, {"ss": 0.3, "ov": [("TITLE_T08", 0.4)]}),
+    ("clip", "V09a_supermarket", 3.0, {"ss": 0.4, "vo": [(13, 0.4)], "ov": [("MG5c_title_supermarket", 0.0)], "tr": True}),
+    ("still", "I7", 2.6, {"zoom": "pan"}),
+    ("clip", "V09b_pack_bag", 2.6, {"ss": 0.3}),
+    # ===== COVERAGE / SPEED / SAFE =====
+    ("clip", "V10_nile", 3.5, {"ss": 0.5, "tr": True}),
+    ("mg", "MG6_coverage_map", 4.8, {"ss": 1.2, "vo": [(14, 0.1)]}),
+    ("clip", "V11_market_ride", 3.6, {"ss": 0.3, "vo": [(15, 0.2)], "ov": [("BADGE_fast_delivery", 0.1)]}),
+    ("clip", "V12_box_open", 3.2, {"ss": 0.6, "vo": [(16, 0.2)], "ov": [("BADGE_safe_order", 0.0)]}),
+    # ===== DELIVERY (no close-ups of the woman) =====
+    ("clip", "V13a_door", 2.4, {"vo": [(17, 0.5)], "ov": [("TITLE_T06", 0.4)], "tr": True}),
+    ("clip", "V13b_thumbs", 3.4, {"ss": 0.3}),
+    ("clip", "V14_balcony", 2.9, {"vo": [(18, 0.2)], "ov": [("TITLE_T07", 0.1)]}),
+    ("clip", "V15b_flyaway", 4.2, {"ss": 0.8, "ov": [("TITLE_T08", 0.6)]}),
     # ===== CTA =====
-    ("clip", "V16_endcard_bg", 3.0, {}),
-    ("mg", "MG7_end_card", 11.5, {"hold": 1.5, "vo": [(19, 0.9), (20, 4.3)]}),
+    ("clip", "V16_endcard_bg", 2.5, {"tr": True}),
+    ("mg", "MG7_end_card", 11.0, {"hold": 1.5, "vo": [(19, 0.9), (20, 4.3)]}),
 ]
 
 # voice-over pieces cut from audio/vo_full.wav: (src_start, src_end, label)
