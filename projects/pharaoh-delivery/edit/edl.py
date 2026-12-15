@@ -5,75 +5,63 @@ FPS = 30
 P = "/home/user/find-skills/projects/pharaoh-delivery"
 SEL, MG, ST = f"{P}/footage/selects", f"{P}/mg/out", f"{P}/stills_client"
 
-TRACK = [
-    # ===== COLD-OPEN HOOK: action from frame 1 =====
-    ("clip", "V01b_burst", 1.3, {"ss": 1.0, "vo": [(0, 0.15)], "ov": [("TITLE_T01", 0.0)], "tr": True}),
-    ("clip", "V02a_wings_takeoff", 3.3, {"ss": 1.2, "ov": [("TITLE_T05", 0.9)]}),
-    ("clip", "V02b_flight_over_jam", 3.0, {"ss": 0.5, "vo": [(1, 0.3)], "ov": [("MG1_nemes_transition", 2.0)]}),
-    # ===== PROBLEM =====
-    ("clip", "V03a_hungry", 2.6, {"ss": 0.5, "vo": [(2, 0.3)], "ov": [("TITLE_T03", 0.2)]}),
-    ("clip", "V03b_fridge", 1.6, {"ss": 0.8}),
-    ("clip", "V04a_mom_cooking", 2.2, {"ss": 0.8, "vo": [(3, 0.1)], "ov": [("TITLE_T04", 0.1)]}),
-    ("clip", "V04b_mom_phone", 1.6, {}),
-    ("split", "MG2_split_frame", 4.0, {"wins": ["V03b_fridge", "V04b_mom_phone", "V02b_flight_over_jam"], "vo": [(4, 2.2)]}),
-    # ===== BRAND =====
-    ("mg", "MG3_logo_reveal", 4.6, {"ss": 0.8, "vo": [(5, 0.0), (6, 3.4)], "tr": True}),
-    ("clip", "V05a_hero_walk", 2.6, {"ss": 0.8}),
-    ("clip", "V01c_face", 1.8, {"ss": 0.2}),
-    ("clip", "V05b_hero_close", 2.4, {"ss": 0.8}),
-    # ===== ORDER =====
-    ("mg", "MG4_phone_order", 5.0, {"ss": 0.5, "vo": [(7, 0.2), (8, 3.4)], "tr": True}),
-    ("clip", "V06a_phone_notify", 2.0, {"ss": 0.3}),
-    ("clip", "V06b_ride_off", 2.4, {"ss": 0.6}),
-    # ===== FOOD =====
-    ("clip", "V07a_restaurant", 2.6, {"vo": [(9, 0.4)], "ov": [("MG5a_title_food", 0.0)], "tr": True}),
-    ("still", "I1", 0.86, {"zoom": "in", "vo": [(10, -0.32)]}),
-    ("still", "I2", 0.78, {"zoom": "out"}),
-    ("still", "I3", 0.52, {"zoom": "in"}),
-    ("still", "I4", 1.44, {"zoom": "out"}),
-    ("still", "I5", 1.30, {"zoom": "in"}),
-    ("clip", "V07b_box_close", 3.6, {"ss": 1.0, "vo": [(11, 0.0)]}),
-    # ===== MARKET =====
-    ("clip", "V08a_market_pick", 3.0, {"ss": 0.3, "vo": [(12, 0.8)], "ov": [("MG5b_title_market_veg", 0.0)], "tr": True}),
-    ("still", "I6", 1.4, {"zoom": "in"}),
-    ("clip", "V08b_vendor_bag", 3.0, {"ss": 1.0}),
-    # ===== SUPERMARKET =====
-    ("clip", "V09a_supermarket", 3.0, {"ss": 0.4, "vo": [(13, 0.4)], "ov": [("MG5c_title_supermarket", 0.0)], "tr": True}),
-    ("still", "I7", 2.6, {"zoom": "pan"}),
-    ("clip", "V09b_pack_bag", 2.6, {"ss": 0.3}),
-    # ===== COVERAGE / SPEED / SAFE =====
-    ("clip", "V10_nile", 3.5, {"ss": 0.5, "tr": True}),
-    ("mg", "MG6_coverage_map", 4.8, {"ss": 1.2, "vo": [(14, 0.1)]}),
-    ("clip", "V11_market_ride", 3.6, {"ss": 0.3, "vo": [(15, 0.2)], "ov": [("BADGE_fast_delivery", 0.1)]}),
-    ("clip", "V12_box_open", 3.2, {"ss": 0.6, "vo": [(16, 0.2)], "ov": [("BADGE_safe_order", 0.0)]}),
-    # ===== DELIVERY (no close-ups of the woman) =====
-    ("clip", "V13a_door", 2.4, {"vo": [(17, 0.5)], "ov": [("TITLE_T06", 0.4)], "tr": True}),
-    ("clip", "V13b_thumbs", 3.4, {"ss": 0.3}),
-    ("clip", "V14_balcony", 2.9, {"vo": [(18, 0.2)], "ov": [("TITLE_T07", 0.1)]}),
-    ("clip", "V15b_flyaway", 4.2, {"ss": 0.8, "ov": [("TITLE_T08", 0.6)]}),
-    # ===== CTA =====
-    ("clip", "V16_endcard_bg", 2.5, {"tr": True}),
-    ("mg", "MG7_end_card", 11.0, {"hold": 1.5, "vo": [(19, 0.9), (20, 4.3)]}),
+# ---- v3: cut on the words of audio/vo3_full.wav ----
+VO_FILE = f"{P}/audio/vo3_full.wav"
+# sections: (src_start, src_end, shift) -> placed at src_start + 0.2 + shift
+VOSEC = [(0.0, 6.2, 0.0), (6.3, 17.7, 0.8), (17.7, 25.9, 2.0), (25.9, 33.9, 2.6), (33.9, 43.9, 3.4),
+         (43.9, 50.35, 4.0), (50.35, 57.2, 4.6), (57.2, 72.1, 5.4), (72.1, 80.1, 5.4), (80.1, 90.92, 6.4)]
+def T(sec, w): return round(w + 0.2 + VOSEC[sec][2], 3)   # word time in VO -> timeline
+END = 99.5
+CUTS = [  # (kind, src, abs_start, opts)
+    ("clip", "V01b_burst", 0.0, {"ss": 1.0, "ov": [("TITLE_T01", 0.0)]}),
+    ("clip", "V02a_wings_takeoff", T(0, 1.24), {"ss": 1.0}),
+    ("clip", "V02b_flight_over_jam", T(0, 3.02), {"ss": 0.5, "ov": [("TITLE_T05", 0.5)]}),
+    ("clip", "V02c_wings_close", 5.4, {"ss": 0.3}),
+    ("clip", "V03a_hungry", 7.3, {"ss": 0.5, "ov": [("TITLE_T03", 0.4)], "tr": True}),
+    ("clip", "V03b_fridge", T(1, 9.12), {"ss": 0.6}),
+    ("clip", "V04a_mom_cooking", T(1, 11.46), {"ss": 0.8, "ov": [("TITLE_T04", 0.0)]}),
+    ("clip", "V04b_mom_phone", T(1, 13.9), {}),
+    ("split", "MG2_split_frame", T(1, 15.16), {"ss": 0.6, "wins": ["V03b_fridge", "V04b_mom_phone", "V02b_flight_over_jam"]}),
+    ("mg", "MG3_logo_reveal", 19.8, {"ss": 0.8, "tr": True}),
+    ("clip", "V01c_face", T(2, 22.38), {"ss": 0.2}),
+    ("clip", "V05b_hero_close", T(2, 23.44), {"ss": 0.5}),
+    ("mg", "MG4_phone_order", 28.6, {"ss": 0.5, "tr": True}),
+    ("clip", "V06a_phone_notify", T(3, 30.4), {"ss": 0.3}),
+    ("clip", "V06b_ride_off", T(3, 32.1), {"ss": 0.6}),
+    ("clip", "V07a_restaurant", 37.4, {"ov": [("MG5a_title_food", 0.0)], "tr": True}),
+    ("still", "I1", T(4, 36.46), {"zoom": "in"}),
+    ("still", "I2", T(4, 37.08), {"zoom": "out"}),
+    ("still", "I3", T(4, 37.54), {"zoom": "in"}),
+    ("still", "I4", T(4, 38.16), {"zoom": "out"}),
+    ("still", "I5", T(4, 39.1), {"zoom": "in"}),
+    ("clip", "V07b_box_close", T(4, 39.94), {"ss": 1.0}),
+    ("clip", "V08a_market_pick", 48.0, {"ss": 0.3, "ov": [("MG5b_title_market_veg", 0.0)], "tr": True}),
+    ("still", "I6", T(5, 45.76), {"zoom": "in"}),
+    ("clip", "V08b_vendor_bag", T(5, 46.9), {"ss": 0.5}),
+    ("clip", "V09a_supermarket", 55.1, {"ss": 0.4, "ov": [("MG5c_title_supermarket", 0.0)], "tr": True}),
+    ("still", "I7", T(6, 52.12), {"zoom": "pan"}),
+    ("clip", "V09b_pack_bag", T(6, 55.12), {"ss": 0.3, "blur": (590, 0, 490, 540)}),
+    ("clip", "V10_nile", 62.7, {"ss": 0.5, "tr": True}),
+    ("mg", "MG6_coverage_map", T(7, 59.88), {"ss": 1.2}),
+    ("clip", "V11_market_ride", 69.0, {"ss": 0.3, "ov": [("BADGE_fast_delivery", 0.1)]}),
+    ("clip", "V11_market_ride_alt", 71.0, {"ss": 0.5}),
+    ("clip", "V12_box_open", T(7, 67.18), {"ss": 0.0, "ov": [("BADGE_safe_order", 0.0)]}),
+    ("clip", "V13a_door", 77.5, {"ov": [("TITLE_T06", 0.2)], "tr": True}),
+    ("clip", "V13b_thumbs", T(8, 73.56), {"ss": 1.4}),
+    ("clip", "V14_balcony", T(8, 74.92), {"ov": [("TITLE_T07", 0.1)]}),
+    ("clip", "V15b_flyaway", T(8, 77.3), {"ss": 0.8, "ov": [("TITLE_T08", 0.3)]}),
+    ("clip", "V16_endcard_bg", 85.4, {"tr": True}),
+    ("mg", "MG7_end_card", 86.6, {"hold": 3.0}),
 ]
-
-# voice-over pieces cut from audio/vo_full.wav: (src_start, src_end, label)
-VO = [
-    (0.20, 1.10, "الزحمة؟"), (1.20, 2.40, "ده كان زمان"), (2.45, 4.60, "جعان ومش قادر تنزل"),
-    (4.60, 7.50, "الطبخة ناقصة.. والضيوف"), (7.50, 8.60, "والشارع واقف"),
-    (8.85, 12.20, "متشلش هم.. دليفري فرعون وصل"), (12.20, 16.30, "خدمة ملوك.. زي الملوك"),
-    (16.40, 19.40, "مكالمة أو واتساب"), (19.40, 21.86, "قول طلبك"), (21.86, 23.20, "عايز تاكل"),
-    (23.40, 27.75, "بيتزا برجر شاورما فراخ كشري"), (27.75, 32.10, "من أي مطعم"), (32.10, 37.55, "خضار وفاكهة"),
-    (37.55, 45.45, "طلبات الماركت"), (45.45, 48.10, "زفتى وأجوارها وميت غمر"), (48.10, 51.25, "وسط الزحمة"),
-    (51.25, 54.00, "طلبك في أمان"), (54.00, 55.85, "لحد باب البيت"), (55.85, 58.60, "لحد البلكونة كمان"),
-    (58.60, 61.80, "دليفري فرعون خدمة ملوك"), (61.80, 67.88, "اطلب دلوقتي + الرقم"),
-]
+CUTS[2][3]["ov"].append(("MG1_nemes_transition", round(7.3 - 1.0 - CUTS[2][2], 3)))
+TRACK = [(k, s, round((CUTS[i + 1][2] if i + 1 < len(CUTS) else END) - st, 3), o) for i, (k, s, st, o) in enumerate(CUTS)]
 
 def timeline():
     """Absolute start of each track item, VO placements and overlay placements."""
     t, items, vos, ovs = 0.0, [], [], []
     for kind, src, dur, o in TRACK:
         items.append((t, kind, src, dur, o))
-        for i, off in o.get("vo", []): vos.append((VO[i][0], VO[i][1], round(t + off, 3), VO[i][2]))
         for name, off in o.get("ov", []): ovs.append((name, round(t + off, 3)))
         t += dur
+    vos = [(a, b, round(a + 0.2 + sh, 3), f"sec{i+1}") for i, (a, b, sh) in enumerate(VOSEC)]
     return items, vos, ovs, t

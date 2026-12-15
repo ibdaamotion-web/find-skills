@@ -3,7 +3,7 @@ import subprocess, os, json, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from edl import *
 
-OUT = f"{P}/edit/out"; SEG = f"{OUT}/seg2"; os.makedirs(SEG, exist_ok=True)
+OUT = f"{P}/edit/out"; SEG = f"{OUT}/seg3"; os.makedirs(SEG, exist_ok=True)
 ENC = ["-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p", "-r", str(FPS)]
 def ff(*a): subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *a], check=True)
 
@@ -14,7 +14,12 @@ for n, (t, kind, src, dur, o) in enumerate(items):
     if os.path.exists(f) and "--force" not in sys.argv: continue
     pad = f"tpad=stop_mode=clone:stop_duration={o.get('hold', 0) + 3}"
     G = "eq=contrast=1.07:saturation=1.06:gamma=0.98,colorbalance=rs=.03:bs=-.04:rm=.03:bm=-.03:rh=.02:bh=-.03,vignette=PI/5,noise=alls=5:allf=t"
-    if kind == "clip":
+    if kind == "clip" and "blur" in o:   # hide a logo in the background (x,y,w,h)
+        x, y, w, h = o["blur"]
+        ff("-ss", str(o.get("ss", 0)), "-i", f"{SEL}/{src}.mp4", "-filter_complex",
+           f"[0:v]fps={FPS},{pad},split[a][b];[b]crop={w}:{h}:{x}:{y},boxblur=28:3[bl];[a][bl]overlay={x}:{y},{G},format=yuv420p[v]",
+           "-map", "[v]", "-frames:v", str(N), *ENC, f)
+    elif kind == "clip":
         ff("-ss", str(o.get("ss", 0)), "-i", f"{SEL}/{src}.mp4", "-vf", f"fps={FPS},{pad},{G},format=yuv420p", "-frames:v", str(N), *ENC, f)
     elif kind == "mg":
         ff("-ss", str(o.get("ss", 0)), "-i", f"{MG}/{src}.mp4", "-vf", f"fps={FPS},{pad},format=yuv420p", "-frames:v", str(N), *ENC, f)
@@ -38,7 +43,7 @@ for n, (t, kind, src, dur, o) in enumerate(items):
     print(f"{t:7.2f}s  {kind:5s} {src} ({dur}s)")
 
 lst = f"{OUT}/concat.txt"; open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
-ff("-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", f"{OUT}/base_v2.mp4")
+ff("-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", f"{OUT}/base_v3.mp4")
 
 # gold flash on section changes
 FL = f"{OUT}/flash.mov"
@@ -46,12 +51,12 @@ if not os.path.exists(FL):
     ff("-f", "lavfi", "-i", "color=c=0xFFD98A:s=1080x1920:r=30:d=0.4", "-vf", "format=rgba,colorchannelmixer=aa=0.75,fade=in:st=0:d=0.08:alpha=1,fade=out:st=0.12:d=0.28:alpha=1", "-c:v", "png", FL)
 ovs = ovs + [("__flash", max(0, t - 0.06)) for t, k, s_, d, o in items if o.get("tr") and t > 0]
 # alpha overlays
-ins, fc, lay = ["-i", f"{OUT}/base_v2.mp4"], [], "[0:v]"
+ins, fc, lay = ["-i", f"{OUT}/base_v3.mp4"], [], "[0:v]"
 for i, (name, start) in enumerate(ovs, 1):
     ins += ["-i", FL if name == "__flash" else f"{MG}/{name}.mov"]
     fc.append(f"[{i}:v]format=rgba,setpts=PTS-STARTPTS+{start}/TB[o{i}]")
     fc.append(f"{lay}[o{i}]overlay=0:0:eof_action=pass[x{i}]"); lay = f"[x{i}]"
 fc.append(f"{lay}format=yuv420p[v]")
-ff(*ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(FPS), "-movflags", "+faststart", f"{OUT}/picture_v2.mp4")
+ff(*ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(FPS), "-movflags", "+faststart", f"{OUT}/picture_v3.mp4")
 json.dump({"total": total, "vo": vos, "overlays": ovs, "items": [(t, k, s, d) for t, k, s, d, _ in items]}, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False, indent=1)
 print("TOTAL", round(total, 2), "s")

@@ -4,3 +4,4 @@ mg/out/
 footage/raw/
 footage/selects/
 edit/out/
+__pycache__/

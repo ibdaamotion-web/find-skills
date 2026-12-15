@@ -233,7 +233,7 @@ place(mus, riser(2.5), sec["peak"][0] - 2.5, -12)
 
 # ---------------- VO ----------------
 vo_src = f"{OUT}/vo_proc.wav"
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{P}/audio/vo_full.wav", "-af",
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{P}/audio/vo3_full.wav", "-af",
                 "highpass=f=80,lowpass=f=14000,acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=4,aresample=48000",
                 "-ac", "1", vo_src], check=True)
 v = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", vo_src, "-f", "f32le", "-"], capture_output=True).stdout
@@ -252,7 +252,7 @@ music = norm(mus, .5) * mus_g; fx = norm(sfx, .7) * sfx_g; voice = norm(vo, .9)
 mix = voice * 1.0 + music * 1.5 + fx * .7
 mix = np.tanh(mix * 1.1) / 1.1
 def wav(name, x):
-    p = f"{STEM}/{name}_v2.wav" if name != "mix" else f"{OUT}/mix_v2.wav"
+    p = f"{STEM}/{name}_v3.wav" if name != "mix" else f"{OUT}/mix_v3.wav"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", p],
                    input=x.astype(np.float32).tobytes(), check=True)
 wav("vo", voice); wav("music_temp", music); wav("sfx", fx); wav("mix", mix)
