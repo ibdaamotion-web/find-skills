@@ -3,3 +3,4 @@ build/*.wav
 build/seg/
 build/list.txt
 qc/ov_*.png
+final/*.mp4
