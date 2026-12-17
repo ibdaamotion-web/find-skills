@@ -1,0 +1,7 @@
+/* Reel cover overlay (cover.html). Flow layout: one centered column, fixed gaps. */
+.cv{position:absolute;left:0;width:1080px;display:flex;flex-direction:column;align-items:center;direction:rtl}
+.cv>*{flex:none;white-space:nowrap;font-family:Cairo,sans-serif}
+.cpill{font-weight:800;font-size:40px;line-height:1;color:#fff;padding:15px 38px 21px;border-radius:999px;
+  background:linear-gradient(180deg,#ff4a56,#d61f2d);box-shadow:0 12px 30px rgba(150,8,22,.45),inset 0 2px 0 rgba(255,255,255,.28)}
+.ch1{font-weight:900;font-size:112px;line-height:1.24;color:#fff;text-shadow:0 10px 30px rgba(0,6,30,.6)}
+.ch2{font-weight:900;font-size:186px;line-height:1.02;color:#ff3b48;text-shadow:0 12px 40px rgba(110,0,14,.55)}

@@ -5,3 +5,5 @@ build/ui/page_guide.png
 out/*.mp4
 out/*.wav
 out/seg_*
+out/*.png
+out/*_qc.json

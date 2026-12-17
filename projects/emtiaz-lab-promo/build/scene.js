@@ -927,6 +927,8 @@ cue(T.CTA + 0.1, 'pushin', { dur: T.C1 - T.CTA - 0.25 }); cue(T.LOGO2 - 0.25, 'p
 SFX.sort((a, b) => a.t - b.t);
 
 window.T = T; window.SFX = SFX; window.layoutBoxes = layoutBoxes;
+// handles for the static cover page (cover.html / cover.js)
+window.__S = { THREE, scene, camera, cam0, renderer, phone, CARDS, CHIPS, pin, heart, pointer, bgMat, screenMat, urlMat, scrTex, urlTex, drawScreen, drawURL, mkPose, camRel, ppu, ov, ITEMS, icon, mkCanvas, rrect, cardCanvas, redL, keyL, dust, bursts, flare, streak, drop, pipette, floor, sheenMat, bodyMat, W, H, PW, PH, PD, SW, SH, SCW, SCH, V3, IMG, LOGO2, ringGeo, chipGeo, chipMats, iconGeo, D_CHIP, E, clamp, lerp, PLANE, VS, FS_CARD, MAXANI, dropGeo, pinMat, glowTex, T };
 window.renderAt = t => { window.__t = t; renderAt(t); };
 renderAt(0.0);
 window.READY = true;
