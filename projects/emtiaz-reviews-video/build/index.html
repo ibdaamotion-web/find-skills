@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Emtiaz Lab — customer reviews</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;background:#05091a;overflow:hidden}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#ov{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;overflow:hidden;direction:rtl}
+.flow{position:absolute;left:0;width:1080px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.krow{display:flex;flex-direction:row;align-items:center;justify-content:center;flex:none;direction:rtl}
+.t{position:relative;white-space:nowrap;visibility:hidden;flex:none;transform-origin:50% 60%}
+.kw{font-family:Cairo,sans-serif;font-weight:900;font-size:100px;line-height:1.3;color:#fff;text-shadow:0 8px 28px rgba(0,6,30,.55)}
+.kw.em{color:#ff3b48;text-shadow:0 8px 30px rgba(120,0,15,.5)}
+.kw.dim{font-weight:800;font-size:64px;color:#c9d6f2}
+.kw.xl{font-size:132px}
+.kdot{width:30px;height:30px;border-radius:50%;background:#ff3b48;box-shadow:0 0 26px rgba(255,59,72,.85)}
+.slot{flex:none;visibility:hidden}
+.e-title{font-family:Cairo,sans-serif;font-weight:900;font-size:104px;line-height:1.28;color:#fff;text-shadow:0 8px 28px rgba(0,6,30,.55)}
+.e-sub{font-family:Cairo,sans-serif;font-weight:800;font-size:58px;line-height:1.35;color:#c9d6f2}
+.slogan{font-family:Cairo,sans-serif;font-weight:800;font-size:62px;line-height:1.35;color:#fff}
+.slogan.em{color:#ff3b48}
+.pill{display:flex;align-items:center;gap:14px;font-family:Cairo,sans-serif;font-weight:800;font-size:42px;line-height:1;padding:15px 32px 19px;border-radius:999px;background:#fff;color:#152954;box-shadow:0 12px 30px rgba(0,4,20,.45)}
+.pill.red{background:linear-gradient(180deg,#ff4a56,#d61f2d);color:#fff;box-shadow:0 12px 30px rgba(150,8,22,.45)}
+.pill img{width:42px;height:42px;flex:none}
+.ltr{direction:ltr}
+</style>
+</head>
+<body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<div id="ov"></div>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
