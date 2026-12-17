@@ -290,17 +290,71 @@ LINES.forEach((ln, i) => {
 HEROES.forEach(h => { h.tOut = LS(h.comp.last + 1) - 0.38; });
 const CTA_HEART_Y = parseFloat(FLOWS[L_CTA].el.style.top) + FLOWS[L_CTA].h + 80 + 210;
 
-// steps (how to send your review)
-const STEPS = { el: mk('div', 'flow'), items: [] };
-ov.appendChild(STEPS.el); STEPS.el.style.gap = '30px';
-const stepData = [[IC_VIDEO, 'سجّل فيديو ١٠ ثواني', 'من موبايلك في أي مكان', 0], [IC_MSG, 'قول تجربتك بصراحة', 'رأيك الحقيقي يفرق', 4], [IC_SEND, 'ابعتهولنا على واتساب المعمل', '01141130500', 8]];
-stepData.forEach(([ic, a, b, w], n) => {
-  const s = mk('div', 't step'), num = mk('div', 'num', '١٢٣'[n]), ico = mk('div', 'ico'), im = mk('img'), tx = mk('div', 'txt');
-  im.src = ic.src; ico.appendChild(im); tx.append(mk('div', 'a', a), mk('div', 'b' + (n === 2 ? ' ltr' : ''), b));
-  if (n === 2) tx.lastChild.style.textAlign = 'right';
-  s.append(num, ico, tx); STEPS.el.appendChild(s); STEPS.items.push({ el: s, w });
-});
-{ const fa = FLOWS[L_ASK]; STEPS.el.style.top = (330 + fa.h + 60) + 'px'; }
+// "record your review" scene: a phone camera that records 10 s, then sends the clip to the lab on WhatsApp
+const CAM = {};
+{
+  const ph = mk('div', 'cam'); ov.appendChild(ph); CAM.el = ph;
+  const top = parseFloat(FLOWS[L_ASK].el.style.top) + FLOWS[L_ASK].h + 56; CAM.top = top;
+  ph.style.top = top + 'px'; ph.style.height = Math.min(1000, 1640 - top) + 'px';
+  const cv = mkCanvas(560, 1000), g = cv.getContext('2d'), im = PIMG.reception, sc = Math.max(560 / im.width, 1000 / im.height);
+  g.drawImage(im, (560 - im.width * sc) / 2, (1000 - im.height * sc) / 2, im.width * sc, im.height * sc);
+  cv.className = 'shot'; ph.appendChild(cv); CAM.shot = cv;
+  const vf = mk('div', 'vf'); ['tl', 'tr', 'bl', 'br'].forEach(c => vf.appendChild(mk('i', c))); ph.appendChild(vf); CAM.vf = vf;
+  const bar = mk('div', 'cbar'), rec = mk('div', 'rec'), dot = mk('b'); rec.append(dot, mk('span', null, 'REC')); const tm = mk('div', 'tm', '00:00');
+  bar.append(tm, rec); ph.appendChild(bar); CAM.dot = dot; CAM.tm = tm; CAM.bar = bar;
+  const meter = mk('div', 'meter'); CAM.bars = [...Array(7)].map(() => { const b = mk('i'); meter.appendChild(b); return b; }); ph.appendChild(meter); CAM.meter = meter;
+  const cap = mk('div', 'ccap'); ph.appendChild(cap); CAM.cap = cap;
+  CAM.caps = ['سجّل فيديو ١٠ ثواني', 'احكي تجربتك بصراحة'].map(x => { const e = mk('span', 'cc', x); cap.appendChild(e); return e; });
+  const btn = mk('div', 'rbtn'), ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ring.setAttribute('viewBox', '0 0 140 140');
+  ring.innerHTML = '<circle cx="70" cy="70" r="64" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="7"/><circle class="pg" cx="70" cy="70" r="64" fill="none" stroke="#ff3b48" stroke-width="7" stroke-linecap="round" stroke-dasharray="402.1" stroke-dashoffset="402.1" transform="rotate(-90 70 70)"/>';
+  const core = mk('b'); btn.append(ring, core); ph.appendChild(btn); CAM.core = core; CAM.pg = ring.querySelector('.pg'); CAM.btn = btn;
+  const fl = mk('div', 'cflash'); ph.appendChild(fl); CAM.flash = fl;
+  // chat screen
+  const ch = mk('div', 'chat'), hd = mk('div', 'chd'), av = mkCanvas(120, 120), ag = av.getContext('2d');
+  ag.fillStyle = '#fff'; ag.beginPath(); ag.arc(60, 60, 60, 0, 7); ag.fill(); ag.drawImage(LOGO, 14, 14, 92, 92); av.className = 'av';
+  const nm = mk('div', 'nm'); nm.append(mk('div', 'n1', 'معمل امتياز'), mk('div', 'n2 ltr', '01141130500')); hd.append(av, nm); ch.appendChild(hd);
+  const body = mk('div', 'cbody'), msg = mk('div', 'vmsg'), th = mkCanvas(330, 420), tg = th.getContext('2d');
+  tg.drawImage(cv, 0, 150, 560, 714, 0, 0, 330, 420); th.className = 'th'; const play = mk('div', 'play'), dur = mk('div', 'dur ltr', '0:10'), tk = mk('div', 'tk', '✓✓');
+  msg.append(th, play, dur, tk); body.appendChild(msg); ch.appendChild(body);
+  const send = mk('div', 'csend', 'رأيك وصلنا ❤'); ch.appendChild(send);
+  ph.appendChild(ch); CAM.chat = ch; CAM.msg = msg; CAM.tk = tk; CAM.sent = send; CAM.nm = nm;
+  // shrink captions that would overflow
+  for (const e of CAM.caps) { const w = e.getBoundingClientRect().width; if (w > 470) e.style.fontSize = (42 * 470 / w).toFixed(1) + 'px'; }
+}
+CAM.t = { in: LS(L_ASK) + 0.55, rec: WS(L_STEPS, 0) - 0.05, talk: WS(L_STEPS, 4) - 0.05, stop: WS(L_STEPS, 8) - 0.3, chat: WS(L_STEPS, 8) - 0.05, out: LS(L_CTA) - 0.34 };
+CAM.t.msg = CAM.t.chat + 0.4; CAM.t.read = CAM.t.msg + 0.75; CAM.t.thx = WS(L_STEPS, 10);
+function updCam(t) {
+  const T_ = CAM.t, on = t > T_.in && t < T_.out + 0.5; CAM.el.style.visibility = on ? 'visible' : 'hidden'; if (!on) { CAM.live = false; return; }
+  const sp = spring(t - T_.in, 1.8, 0.55), ex = E.in(inv(T_.out, T_.out + 0.45, t));
+  CAM.el.style.opacity = (clamp((t - T_.in) / 0.15) * (1 - ex)).toFixed(3);
+  CAM.el.style.transform = `translateY(${((1 - clamp(sp)) * 380 + ex * 260).toFixed(1)}px) rotate(${((1 - sp) * -6).toFixed(2)}deg) scale(${(0.85 + 0.15 * sp).toFixed(4)})`;
+  CAM.live = sp > 0.98 && t < T_.out;
+  const recOn = t >= T_.rec && t < T_.stop, secs = clamp(inv(T_.rec, T_.stop, t)) * 10;
+  CAM.shot.style.transform = `scale(${(1.08 + 0.04 * clamp((t - T_.in) / 5)).toFixed(4)})`;
+  CAM.dot.style.opacity = recOn ? (Math.floor((t - T_.rec) * 2.4) % 2 ? 0.25 : 1) : 0.25;
+  CAM.bar.classList.toggle('on', recOn);
+  CAM.tm.textContent = '00:' + String(Math.min(10, Math.floor(secs + 1e-6))).padStart(2, '0');
+  CAM.pg.setAttribute('stroke-dashoffset', (402.1 * (1 - clamp(inv(T_.rec, T_.stop, t)))).toFixed(1));
+  const pr = clamp((t - T_.rec) / 0.18), back = clamp((t - T_.stop) / 0.18), m = recOn ? pr : (t >= T_.stop ? 1 - back : 0);
+  CAM.core.style.borderRadius = lerp(50, 18, m) + '%'; CAM.core.style.transform = `scale(${lerp(1, 0.55, m).toFixed(3)})`;
+  CAM.btn.style.transform = `scale(${(1 - 0.12 * Math.exp(-(((t - T_.rec) / 0.06) ** 2)) - 0.12 * Math.exp(-(((t - T_.stop) / 0.06) ** 2))).toFixed(3)})`;
+  const tk = clamp((t - T_.talk) / 0.3) * (1 - clamp((t - T_.stop) / 0.2));
+  CAM.meter.style.opacity = tk.toFixed(3);
+  CAM.bars.forEach((b, i) => { const h = 0.25 + 0.75 * Math.abs(Math.sin(t * (7 + i * 1.7) + i * 1.3) * Math.sin(t * 3.1 + i)); b.style.transform = `scaleY(${(h * tk).toFixed(3)})`; });
+  // captions: pop in, swap
+  CAM.caps.forEach((e, i) => { const a = i ? T_.talk : T_.rec, b = i ? T_.stop : T_.talk, u = t - a;
+    const vis = u > 0 && t < b + 0.2, o = clamp(u / 0.12) * (1 - clamp((t - b) / 0.2)), s_ = 0.7 + 0.3 * spring(u, 2.4, 0.5);
+    e.style.opacity = vis ? o.toFixed(3) : 0; e.style.transform = `translate(-50%, ${((1 - clamp(u / 0.2)) * 20).toFixed(1)}px) scale(${s_.toFixed(3)})`;
+    e._settled = vis && u > 0.5 && t < b; });
+  CAM.flash.style.opacity = (t > T_.rec ? 0.7 * Math.exp(-(t - T_.rec) / 0.07) : 0) + (t > T_.stop ? 0.85 * Math.exp(-(t - T_.stop) / 0.09) : 0);
+  // chat slides up over the camera
+  const cu = E.out(clamp((t - T_.chat) / 0.45)); CAM.chat.style.transform = `translateY(${((1 - cu) * 102).toFixed(2)}%)`;
+  const mu = t - T_.msg, ms = spring(mu, 2.2, 0.55);
+  CAM.msg.style.opacity = clamp(mu / 0.1).toFixed(3); CAM.msg.style.transform = `translate(${((1 - clamp(ms)) * 160).toFixed(1)}px, ${((1 - clamp(ms)) * 60).toFixed(1)}px) scale(${(0.5 + 0.5 * ms).toFixed(3)})`;
+  CAM.tk.style.color = t > T_.read ? '#34b7f1' : '#9aa6b8'; CAM.tk.style.opacity = clamp((t - T_.msg - 0.35) / 0.1);
+  const su = t - T_.thx; CAM.sent.style.opacity = clamp(su / 0.12).toFixed(3); CAM.sent.style.transform = `translateX(-50%) scale(${(0.6 + 0.4 * spring(su, 2.4, 0.5)).toFixed(3)})`;
+  CAM.sent._settled = su > 0.5 && t < T_.out;
+}
 
 // end card
 const END = { el: mk('div', 'flow') };
@@ -324,7 +378,7 @@ const T = {
   DRAW0: -0.15, DRAW1: 0.45, DOTS: 0.42, IMPACT: WS(L_IMPACT, 0) - 0.14, END0: LS(L_END) - 0.6, LOGO: LS(L_END) + 0.05,
   CONTACT: LE(L_END + 1) + 0.1, DUR: TL.dur,
 };
-T.DROP0 = T.IMPACT - 0.55; T.SUCK = T.DROP0 - 0.05;
+T.DROP0 = T.IMPACT - 0.55; T.SUCK = T.DROP0 - 0.05; T.BOOM0 = 0.74;   // opening: logo, then it blows up into the comments
 const lineOut = i => Math.max(LE(i) + 0.08, (i + 1 < NL ? LS(i + 1) : T.DUR) - 0.34);
 FLOWS.forEach((fl, i) => {
   if (!fl) return;
@@ -334,7 +388,7 @@ FLOWS.forEach((fl, i) => {
   if (i === L_RING) out = T.END0 - 0.1;
   fl.words.forEach(w => { w.it = reg(w.el, { in: WS(i, w.k) - 0.04, out, a: (w.em || i === 0) ? 'slam' : 'pop', em: w.em }); });
 });
-STEPS.items.forEach(s => reg(s.el, { in: WS(L_STEPS, s.w) - 0.06, out: lineOut(L_STEPS), a: 'pop', settle: 0.6 }));
+
 reg(eTitle, { in: WS(L_END, 0) - 0.04 }); reg(eSub, { in: WS(L_END, 2) - 0.04 }); reg(ePin, { in: WS(L_END, 4) - 0.04, a: 'slam' });
 reg(sl1a, { in: WS(L_END + 1, 0) - 0.04 }); reg(sl1b, { in: WS(L_END + 1, 1) - 0.04, a: 'slam' }); reg(sl2, { in: WS(L_END + 1, 2) - 0.04 });
 reg(p1, { in: T.CONTACT }); reg(p2, { in: T.CONTACT + 0.12 }); reg(web, { in: T.CONTACT + 0.24, a: 'slam' });
@@ -410,7 +464,7 @@ function wreathPose(k, t) {
 function heroPose(h, t) { return camPose(540, h.cy, 7, h.wpx, 0.02 * Math.sin(t * 0.7 + h.k), 0.045 * Math.sin(t * 0.5 + h.k * 1.3), 0); }
 // hook: comments stream out of the ring like a portal and rush past the camera (directions skip the text below the ring)
 const STREAM = CARDS.map((c, k) => { const R = rng(300 + k * 13), j = (k * 7) % NC;
-  return { t0: -0.3 + k * 0.07, dur: 0.95, th: -Math.PI / 2 + 1.4 + ((j + 0.2 + 0.6 * R()) / NC) * (2 * Math.PI - 2.8), rw: 1.3 + 1.0 * R(), rz: (R() - 0.5) * 0.5 }; });
+  return { t0: T.BOOM0 + k * 0.034, dur: 0.78, th: -Math.PI / 2 + 1.4 + ((j + 0.2 + 0.6 * R()) / NC) * (2 * Math.PI - 2.8), rw: 1.3 + 1.0 * R(), rz: (R() - 0.5) * 0.5 }; });
 function streamPose(k, t) {
   const S = STREAM[k], u = clamp((t - S.t0) / S.dur);
   if (t < S.t0) return { p: camRel(camera, 540, RING_Y, 9), q: camera.quaternion.clone(), s: 0.001, b: 1 };
@@ -463,7 +517,7 @@ SCHED.forEach((es, k) => es.forEach(e => {
   if (e.st === 'hero' || e.st === 'notif') { SHEEN[k].push([landOf(e) - 0.05, 1]); FLARES.push({ k, t: landOf(e) - 0.08, big: e.st === 'hero' }); }
   else if (e.st === 'wall') SHEEN[k].push([landOf(e), 0.55]);
 }));
-const KICKS = [T.IMPACT, ...FLARES.filter(f => f.big).map(f => f.t)];
+const KICKS = [T.BOOM0, T.IMPACT, ...FLARES.filter(f => f.big).map(f => f.t)];
 
 function mixPose(a, b, u, arc) {
   const p = a.p.clone().lerp(b.p, u);
@@ -482,15 +536,15 @@ function cardPose(k, t) { const s = SCHED[k]; let i = 0; while (i + 1 < s.length
 function updCamera(t) {
   camera.position.set(0.55 * Math.sin(t * 0.12) + 0.08 * Math.sin(t * 0.37), 0.3 * Math.sin(t * 0.09 + 1.1), 13);
   for (const tk of KICKS) { const k = (t - tk) / 0.09; if (k > 0 && k < 8) camera.position.z -= 0.28 * k * Math.exp(1 - k); }
-  const sh = t > T.IMPACT ? 0.12 * Math.exp(-6 * (t - T.IMPACT)) : 0;
+  const sh = (t > T.IMPACT ? 0.12 * Math.exp(-6 * (t - T.IMPACT)) : 0) + (t > T.BOOM0 && t < T.IMPACT ? 0.16 * Math.exp(-6 * (t - T.BOOM0)) : 0);
   camera.position.x += sh * Math.sin(t * 91.7); camera.position.y += sh * Math.cos(t * 77.3);
   camera.lookAt(0, 0.6, 0); camera.updateMatrixWorld();
 }
 function updBg(t) {
   const U = bgMat.uniforms; U.uT.value = t;
   U.uDark.value = 0.35 * (1 - E.inOut(inv(0, 0.3, t)));
-  U.uRed.value = 0.35 * Math.exp(-5 * Math.max(0, t)) + (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
-  U.uFlash.value = t >= T.IMPACT ? 0.22 * Math.exp(-14 * (t - T.IMPACT)) : 0;
+  U.uRed.value = (t >= T.BOOM0 ? 0.6 * Math.exp(-3 * (t - T.BOOM0)) : 0) + (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
+  U.uFlash.value = (t >= T.IMPACT ? 0.22 * Math.exp(-14 * (t - T.IMPACT)) : 0) + (t >= T.BOOM0 ? 0.35 * Math.exp(-12 * (t - T.BOOM0)) : 0);
   // photo layer: crossfade between the current and previous cue
   let i = 0; while (i + 1 < PH.length && PH[i + 1][0] <= t) i++;
   const [tb, nb] = PH[i], [ta, na] = i ? PH[i - 1] : PH[0], u = E.inOut(inv(tb, tb + 0.5, t)), P = bgMat.uniforms;
@@ -563,6 +617,17 @@ function updBigHeart(t) {
 }
 const LOGO_CARD = (() => { const c = mkCanvas(760, 760), g = c.getContext('2d'); g.beginPath(); rrPath(g, 760, 760, 120); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.drawImage(LOGO, 40, 40, 680, 680);
   const f = { cv: c, w: 760, h: 760, body: 760, path: p => rrPath(p, 760, 760, 120) }; return makeCard(f, backCanvas(f, 0.6), 1.6); })();
+// the film opens on the logo inside the ring; at BOOM0 it blasts toward the viewer and the comments pour out
+const HOOK_LOGO = (() => { const c = mkCanvas(760, 760), g = c.getContext('2d'); g.beginPath(); rrPath(g, 760, 760, 120); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.drawImage(LOGO, 40, 40, 680, 680);
+  const f = { cv: c, w: 760, h: 760, body: 760, path: p => rrPath(p, 760, 760, 120) }; return makeCard(f, backCanvas(f, 0.6), 1.6); })();
+function updHookLogo(t) {
+  const L = HOOK_LOGO, x = (t - T.BOOM0) / 0.28; L.g.visible = x < 1; if (!L.g.visible) return;
+  const sp = spring(t + 0.12, 2.0, 0.5), D = lerp(9, 2.2, x > 0 ? E.in(clamp(x)) : 0);
+  camRel(camera, 540, RING_Y, D, L.g.position);
+  L.g.quaternion.copy(camera.quaternion).multiply(Qe(0.4 * clamp(x), -Math.PI * (1 - clamp(sp)) + 0.6 * clamp(x), 0.3 * clamp(x)));
+  L.g.scale.setScalar(Math.max(1e-3, 300 / ppu(9) / 1.6 * sp * (1 + 0.06 * clamp((t - 0.25) / 0.45))));
+  L.setB(1); const u = (t - 0.3) / 0.45; L.setSheen(clamp(u), u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 0.5 : 0);
+}
 function updEnd(t) {
   const r = logoSlot.getBoundingClientRect(); LOGO_C = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
   const on = t >= LS(L_RING) - 0.45; endRing.g.visible = on;
@@ -595,7 +660,7 @@ function updParticles(t) {
   }
   burst.geo.attributes.position.needsUpdate = true; burst.geo.attributes.aAlpha.needsUpdate = true;
 }
-addBurst(T.IMPACT, 540, RING_Y, 0, 200, 9);
+addBurst(T.IMPACT, 540, RING_Y, 0, 200, 9); addBurst(T.BOOM0, 540, RING_Y, 320, 480, 9);
 addBurst(WS(L_CTA, 1), 540, CTA_HEART_Y, 200, 320, 7.5);
 addBurst(T.LOGO + 0.15, 540, 515, 320, 480, 8.5);
 
@@ -603,7 +668,7 @@ function renderAt(t) {
   window.__t = t;
   updCamera(t); updBg(t);
   for (const it of ITEMS) animItem(it, t);
-  updEnd(t); updHook(t); updCards(t); updFlares(t); updBigHeart(t); updParticles(t);
+  updEnd(t); updHook(t); updHookLogo(t); updCam(t); updCards(t); updFlares(t); updBigHeart(t); updParticles(t);
   renderer.render(scene, camera);
 }
 
@@ -622,6 +687,8 @@ function layoutBoxes() {
     out.push({ id: 't' + i + ':' + it.el.textContent.slice(0, 18), kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: !!it.settled });
   }
   CARDS.forEach(c => { if (c.live && c.settled) out.push(Object.assign({ id: `card:${c.state}:${c.id}`, kind: 'card', settled: true }, projRect(c.g, CW / 2, c.hU / 2))); });
+  if (CAM.live) for (const e of [...CAM.caps, CAM.sent]) if (e._settled) { const r = e.getBoundingClientRect(); out.push({ id: 'cam:' + e.textContent.slice(0, 12), kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: true }); }
+  if (CAM.live && window.__t > CAM.t.chat + 0.5) { const r = CAM.nm.getBoundingClientRect(); out.push({ id: 'cam:name', kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: true }); }
   if (LOGO_CARD.g.visible && window.__t > T.LOGO + 0.8) out.push(Object.assign({ id: 'logo', kind: 'card', settled: true }, projRect(LOGO_CARD.g, 0.8, 0.8)));
   if (bigHeart.visible && window.__t > WS(L_CTA, 1) + 0.8) out.push(Object.assign({ id: 'heart', kind: 'decor', settled: true }, projRect(bigHeart, 0.45, 0.42)));
   return out;
@@ -631,7 +698,7 @@ function layoutBoxes() {
 const SFX = [];
 const cue = (t, type, o = {}) => SFX.push(Object.assign({ t: +t.toFixed(3), type }, o));
 cue(0, 'drone', { dur: T.IMPACT }); cue(T.DRAW0, 'draw', { dur: T.DRAW1 - T.DRAW0 }); DOT_A.forEach((_, i) => cue(T.DOTS + i * 0.08 + 0.03, 'dot', { i }));
-cue(0.02, 'open'); STREAM.forEach(S => cue(S.t0 + 0.72 * S.dur, 'flyby', { g: 0.32, p: +(0.8 * Math.cos(S.th)).toFixed(2) })); cue(T.SUCK, 'suck', { dur: 0.5, g: 1.3 });
+cue(0.0, 'whoosh', { dur: 0.45, g: 0.8 }); cue(0.28, 'logo'); cue(0.42, 'glint', { g: 0.6 }); cue(T.BOOM0 - 0.3, 'suck', { dur: 0.3, g: 1.0 }); cue(T.BOOM0, 'impact'); cue(T.BOOM0, 'open'); STREAM.forEach(S => cue(S.t0 + 0.72 * S.dur, 'flyby', { g: 0.32, p: +(0.8 * Math.cos(S.th)).toFixed(2) })); cue(T.SUCK, 'suck', { dur: 0.5, g: 1.3 });
 cue(T.DROP0, 'riser', { dur: T.IMPACT - T.DROP0 }); cue(T.DROP0, 'drip'); cue(T.IMPACT, 'impact');
 CARDS.forEach((c, k) => { if (k % 3 === 0) cue(T.IMPACT + k * 0.012 + 0.05, 'scatter', { g: 0.5 }); });
 // cards: every flight gets a whoosh sized to the flight, every landing a thump, every sweep a glint
@@ -653,7 +720,10 @@ for (const k of WH.order) { let prev = null; for (let t = WH.t0; t < WH.t1; t +=
 CARDS.forEach((_, k) => cue(HEART0 + k * HEART_DT + 0.05, 'heart', { g: 0.5, i: k }));
 // words
 for (const it of ITEMS) cue(it.in + 0.02, it.a === 'slam' ? 'hit' : 'tick', { g: it.a === 'slam' ? (it.em === false ? 0.38 : 0.55) : 0.28 });
-STEPS.items.forEach((s, i) => cue(WS(L_STEPS, s.w) + 0.06, 'step', { g: 0.8, i }));
+{ const C = CAM.t; cue(C.in, 'whoosh', { dur: 0.5, g: 0.7 }); cue(C.rec, 'shutter'); cue(C.rec + 0.08, 'step', { i: 0 });
+  for (let n = 1; n <= 10; n++) cue(lerp(C.rec, C.stop, n / 10), 'tick', { g: 0.22 });
+  cue(C.stop, 'shutter'); cue(C.chat, 'whoosh', { dur: 0.45, g: 0.5 }); cue(C.msg, 'send', { dur: 0.4, g: 0.9 }); cue(C.msg + 0.3, 'pop', { g: 0.7 });
+  cue(C.read, 'step', { i: 1 }); cue(C.thx, 'heart', { g: 0.8 }); }
 // photos change behind the story
 PH.forEach(([t, n], i) => { if (i && n !== PH[i - 1][1]) cue(t - 0.1, 'air', { dur: 0.7, g: 0.6 }); });
 // big heart: pop, then a heartbeat on every pulse

@@ -277,6 +277,13 @@ def s_flyby(g=1.0):       # a card rushing past the camera
     d = 0.34; u = np.linspace(0, 1, int(d * SR)); f = rng.uniform(0.85, 1.2)
     return tvbp(noise(d), 600 * f, 3600 * f, 1.0, 16) * np.sin(np.pi * u ** 1.8) ** 2 * 0.3 * g
 
+def s_shutter(g=1.0):     # camera shutter: two mechanical clicks + a short body
+    x = np.zeros(int(0.35 * SR))
+    for k0, a in [(0.0, 1.0), (0.055, 0.7)]:
+        d = 0.05; c = filt(noise(d), 'bandpass', [1500, 7500]) * edec(d, 0.004) + sweep(900, 300, d) * edec(d, 0.01) * 0.5
+        i = int(k0 * SR); x[i:i + len(c)] += c * a
+    return reverb(att(x, 0.0005) * 0.55 * g, 0.5, 8000, 0.12)
+
 # ---------- place cues ----------
 sfx = np.zeros((N + SR * 4, 2))
 def place(x, t, g=1.0, p=0.0):
@@ -290,6 +297,7 @@ for c in CUES['SFX']:
     t, ty, g, d = c['t'], c['type'], c.get('g', 1.0), c.get('dur', 0.5)
     if ty == 'drone': place(s_drone(d), t, 0.9)
     elif ty == 'open': place(s_open(g), t)
+    elif ty == 'shutter': place(s_shutter(g), t)
     elif ty == 'flyby': place(s_flyby(g), t, 1.0, c.get('p', 0.0))
     elif ty == 'draw': place(s_draw(d), t)
     elif ty == 'dot': place(s_dot(c.get('i', 0)), t, 1.0, -0.4 + 0.27 * c.get('i', 0))
