@@ -378,7 +378,7 @@ const T = {
   DRAW0: -0.15, DRAW1: 0.45, DOTS: 0.42, IMPACT: WS(L_IMPACT, 0) - 0.14, END0: LS(L_END) - 0.6, LOGO: LS(L_END) + 0.05,
   CONTACT: LE(L_END + 1) + 0.1, DUR: TL.dur,
 };
-T.DROP0 = T.IMPACT - 0.55; T.SUCK = T.DROP0 - 0.05; T.BOOM0 = 0.74;   // opening: logo, then it blows up into the comments
+T.DROP0 = T.IMPACT - 0.55; T.SUCK = T.DROP0 - 0.05; T.BOOM0 = 0.74; T.SLAM = 0.16;   // opening: logo, then it blows up into the comments
 const lineOut = i => Math.max(LE(i) + 0.08, (i + 1 < NL ? LS(i + 1) : T.DUR) - 0.34);
 FLOWS.forEach((fl, i) => {
   if (!fl) return;
@@ -517,7 +517,7 @@ SCHED.forEach((es, k) => es.forEach(e => {
   if (e.st === 'hero' || e.st === 'notif') { SHEEN[k].push([landOf(e) - 0.05, 1]); FLARES.push({ k, t: landOf(e) - 0.08, big: e.st === 'hero' }); }
   else if (e.st === 'wall') SHEEN[k].push([landOf(e), 0.55]);
 }));
-const KICKS = [T.BOOM0, T.IMPACT, ...FLARES.filter(f => f.big).map(f => f.t)];
+const KICKS = [T.SLAM, T.BOOM0, T.IMPACT, ...FLARES.filter(f => f.big).map(f => f.t)];
 
 function mixPose(a, b, u, arc) {
   const p = a.p.clone().lerp(b.p, u);
@@ -536,15 +536,15 @@ function cardPose(k, t) { const s = SCHED[k]; let i = 0; while (i + 1 < s.length
 function updCamera(t) {
   camera.position.set(0.55 * Math.sin(t * 0.12) + 0.08 * Math.sin(t * 0.37), 0.3 * Math.sin(t * 0.09 + 1.1), 13);
   for (const tk of KICKS) { const k = (t - tk) / 0.09; if (k > 0 && k < 8) camera.position.z -= 0.28 * k * Math.exp(1 - k); }
-  const sh = (t > T.IMPACT ? 0.12 * Math.exp(-6 * (t - T.IMPACT)) : 0) + (t > T.BOOM0 && t < T.IMPACT ? 0.16 * Math.exp(-6 * (t - T.BOOM0)) : 0);
+  const sh = (t > T.IMPACT ? 0.14 * Math.exp(-6 * (t - T.IMPACT)) : 0) + (t > T.BOOM0 && t < T.IMPACT ? 0.18 * Math.exp(-6 * (t - T.BOOM0)) : 0) + (t > T.SLAM && t < T.BOOM0 ? 0.2 * Math.exp(-7 * (t - T.SLAM)) : 0);
   camera.position.x += sh * Math.sin(t * 91.7); camera.position.y += sh * Math.cos(t * 77.3);
   camera.lookAt(0, 0.6, 0); camera.updateMatrixWorld();
 }
 function updBg(t) {
   const U = bgMat.uniforms; U.uT.value = t;
   U.uDark.value = 0.35 * (1 - E.inOut(inv(0, 0.3, t)));
-  U.uRed.value = (t >= T.BOOM0 ? 0.6 * Math.exp(-3 * (t - T.BOOM0)) : 0) + (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
-  U.uFlash.value = (t >= T.IMPACT ? 0.22 * Math.exp(-14 * (t - T.IMPACT)) : 0) + (t >= T.BOOM0 ? 0.35 * Math.exp(-12 * (t - T.BOOM0)) : 0);
+  U.uRed.value = (t >= T.SLAM ? 0.45 * Math.exp(-4 * (t - T.SLAM)) : 0) + (t >= T.BOOM0 ? 0.6 * Math.exp(-3 * (t - T.BOOM0)) : 0) + (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
+  U.uFlash.value = (t >= T.SLAM ? 0.5 * Math.exp(-14 * (t - T.SLAM)) : 0) + (t >= T.IMPACT ? 0.22 * Math.exp(-14 * (t - T.IMPACT)) : 0) + (t >= T.BOOM0 ? 0.35 * Math.exp(-12 * (t - T.BOOM0)) : 0);
   // photo layer: crossfade between the current and previous cue
   let i = 0; while (i + 1 < PH.length && PH[i + 1][0] <= t) i++;
   const [tb, nb] = PH[i], [ta, na] = i ? PH[i - 1] : PH[0], u = E.inOut(inv(tb, tb + 0.5, t)), P = bgMat.uniforms;
@@ -556,7 +556,7 @@ function updHook(t) {
   // the ring slowly grows toward the blast and bumps on every hook word
   let bump = 0; LINES[0].tokens.forEach((_, k) => { const q = (t - WS(0, k)) / 0.07; if (q > 0 && q < 10) bump += 0.06 * q * Math.exp(1 - q); });
   const cx = 540, cy = RING_Y, D = 9, R = lerp(285, 325, E.inOut(inv(0, T.IMPACT, t))) * (1 + bump), vis = t < T.IMPACT + 0.6;
-  hookRing.g.visible = vis; if (!vis) return;
+  hookRing.g.visible = false; if (!vis) return;   // no ring in the opening any more
   hookRing.grow(E.inOut(inv(T.DRAW0, T.DRAW1, t))); hookRing.pop(t, T.DOTS);
   const ex = t > T.IMPACT ? E.out(inv(T.IMPACT, T.IMPACT + 0.6, t)) : 0;
   camRel(camera, cx, cy, D, hookRing.g.position);
@@ -622,10 +622,11 @@ const HOOK_LOGO = (() => { const c = mkCanvas(760, 760), g = c.getContext('2d');
   const f = { cv: c, w: 760, h: 760, body: 760, path: p => rrPath(p, 760, 760, 120) }; return makeCard(f, backCanvas(f, 0.6), 1.6); })();
 function updHookLogo(t) {
   const L = HOOK_LOGO, x = (t - T.BOOM0) / 0.28; L.g.visible = x < 1; if (!L.g.visible) return;
-  const sp = spring(t + 0.12, 2.0, 0.5), D = lerp(9, 2.2, x > 0 ? E.in(clamp(x)) : 0);
+  // slams in from deep space, hits at T.SLAM with a squash, then blasts toward the viewer at BOOM0
+  const a = clamp(t / T.SLAM), sp = t < T.SLAM ? 1 : 1 + 0.22 * Math.exp(-(t - T.SLAM) / 0.07) * Math.cos((t - T.SLAM) * 38), D = t < T.SLAM ? lerp(35, 9, E.in(a)) : lerp(9, 2.2, x > 0 ? E.in(clamp(x)) : 0);
   camRel(camera, 540, RING_Y, D, L.g.position);
-  L.g.quaternion.copy(camera.quaternion).multiply(Qe(0.4 * clamp(x), -Math.PI * (1 - clamp(sp)) + 0.6 * clamp(x), 0.3 * clamp(x)));
-  L.g.scale.setScalar(Math.max(1e-3, 300 / ppu(9) / 1.6 * sp * (1 + 0.06 * clamp((t - 0.25) / 0.45))));
+  L.g.quaternion.copy(camera.quaternion).multiply(Qe(0.4 * clamp(x), 0.6 * clamp(x), 0.3 * clamp(x) + (1 - a) * 2.4));
+  L.g.scale.setScalar(Math.max(1e-3, 430 / ppu(9) / 1.6 * sp * (1 + 0.06 * clamp((t - 0.25) / 0.45))));
   L.setB(1); const u = (t - 0.3) / 0.45; L.setSheen(clamp(u), u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 0.5 : 0);
 }
 function updEnd(t) {
@@ -660,7 +661,7 @@ function updParticles(t) {
   }
   burst.geo.attributes.position.needsUpdate = true; burst.geo.attributes.aAlpha.needsUpdate = true;
 }
-addBurst(T.IMPACT, 540, RING_Y, 0, 200, 9); addBurst(T.BOOM0, 540, RING_Y, 320, 480, 9);
+addBurst(T.IMPACT, 540, RING_Y, 0, 200, 9); addBurst(T.BOOM0, 540, RING_Y, 320, 480, 9); addBurst(T.SLAM, 540, RING_Y, 200, 320, 9);
 addBurst(WS(L_CTA, 1), 540, CTA_HEART_Y, 200, 320, 7.5);
 addBurst(T.LOGO + 0.15, 540, 515, 320, 480, 8.5);
 
@@ -697,8 +698,8 @@ function layoutBoxes() {
 /* ---------------- SFX cue sheet ---------------- */
 const SFX = [];
 const cue = (t, type, o = {}) => SFX.push(Object.assign({ t: +t.toFixed(3), type }, o));
-cue(0, 'drone', { dur: T.IMPACT }); cue(T.DRAW0, 'draw', { dur: T.DRAW1 - T.DRAW0 }); DOT_A.forEach((_, i) => cue(T.DOTS + i * 0.08 + 0.03, 'dot', { i }));
-cue(0.0, 'whoosh', { dur: 0.45, g: 0.8 }); cue(0.28, 'logo'); cue(0.42, 'glint', { g: 0.6 }); cue(T.BOOM0 - 0.3, 'suck', { dur: 0.3, g: 1.0 }); cue(T.BOOM0, 'impact'); cue(T.BOOM0, 'open'); STREAM.forEach(S => cue(S.t0 + 0.72 * S.dur, 'flyby', { g: 0.32, p: +(0.8 * Math.cos(S.th)).toFixed(2) })); cue(T.SUCK, 'suck', { dur: 0.5, g: 1.3 });
+cue(0, 'drone', { dur: T.IMPACT }); 
+cue(T.SLAM - 0.4, 'riser', { dur: 0.4 }); cue(T.SLAM, 'impact'); cue(T.SLAM, 'open'); cue(0.42, 'glint', { g: 0.6 }); cue(T.BOOM0 - 0.3, 'suck', { dur: 0.3, g: 1.0 }); cue(T.BOOM0, 'impact'); cue(T.BOOM0, 'open'); STREAM.forEach(S => cue(S.t0 + 0.72 * S.dur, 'flyby', { g: 0.32, p: +(0.8 * Math.cos(S.th)).toFixed(2) })); cue(T.SUCK, 'suck', { dur: 0.5, g: 1.3 });
 cue(T.DROP0, 'riser', { dur: T.IMPACT - T.DROP0 }); cue(T.DROP0, 'drip'); cue(T.IMPACT, 'impact');
 CARDS.forEach((c, k) => { if (k % 3 === 0) cue(T.IMPACT + k * 0.012 + 0.05, 'scatter', { g: 0.5 }); });
 // cards: every flight gets a whoosh sized to the flight, every landing a thump, every sweep a glint
