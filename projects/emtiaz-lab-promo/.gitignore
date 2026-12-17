@@ -1,0 +1,7 @@
+# heavy / regenerable
+build/node_modules/
+build/ui/page_home.png
+build/ui/page_guide.png
+out/*.mp4
+out/*.wav
+out/seg_*
