@@ -229,6 +229,54 @@ def s_glint(g=1.0):       # light sweep across a card
     s = sum(np.sin(2 * np.pi * f * tt(d)) * edec(d, 0.12) * a for f, a in [(5274, .05), (7040, .035)])
     return reverb((x + s) * g, 1.0, 11000, 0.35)
 
+
+# ---------- message-app style sounds (original, synthesized) ----------
+def blip(f0, f1, d, tau):
+    return sweep(f0, f1, d) * edec(d, tau) * np.hanning(int(d * SR) * 2)[int(d * SR):][: int(d * SR)] ** 0.3
+def s_msgin(g=1.0):       # message received: rounded two-step "bloop"
+    x = np.zeros(int(0.5 * SR)); a = blip(700, 1050, 0.09, 0.04); b = blip(1050, 1580, 0.11, 0.05)
+    x[: len(a)] += a; k = int(0.085 * SR); x[k:k + len(b)] += b
+    return reverb(att(x, 0.002) * 0.3 * g, 0.9, 8000, 0.25)
+def s_send(d, g=1.0):     # message sent: bright quick swoosh that flies off, ending in a soft tick
+    d = float(np.clip(d, 0.25, 0.7)); u = np.linspace(0, 1, int(d * SR)); env = np.sin(np.pi * u ** 0.6) ** 2
+    x = tvbp(noise(d), 900, 5500, 1.3, 20) * env * 0.5 + sweep(500, 1900, d) * env * 0.05
+    L = x * (0.3 + 0.7 * u); R_ = x * (1 - 0.7 * u)
+    return np.stack([L, R_], 1) * 0.42 * g
+def s_typing(d=0.36):     # someone typing: soft key taps
+    x = np.zeros(int((d + 0.1) * SR)); t0 = 0.0
+    while t0 < d:
+        k = s_key() * 0.8; a = int(t0 * SR); x[a:a + len(k)] += k[: len(x) - a]; t0 += rng.uniform(0.06, 0.11)
+    return filt(x, 'highpass', 1200)
+def s_bubble(g=1.0):      # small message bubble pops onto the wall
+    f = rng.uniform(0.85, 1.25); d = 0.12
+    x = sweep(380 * f, 1500 * f, 0.035); x = np.concatenate([x * np.hanning(len(x) * 2)[len(x):], np.zeros(int((d - 0.035) * SR))])
+    y = sweep(900 * f, 1100 * f, d) * edec(d, 0.025) * 0.35; n = min(len(x), len(y)); x = x[:n] + y[:n]
+    return x * 0.3 * g
+def s_like(g=1.0):        # heart / like: bubbly pop + sparkle
+    x = np.zeros(int(0.6 * SR)); p = blip(500, 1300, 0.07, 0.03); x[: len(p)] += p
+    sp = sum(np.sin(2 * np.pi * f * tt(0.5)) * edec(0.5, 0.09) * a for f, a in [(3136, .22), (4699, .14)]); k = int(0.05 * SR); x[k:k + len(sp)] += sp[: len(x) - k]
+    return reverb(att(x, 0.001) * 0.28 * g, 1.0, 10000, 0.3)
+def s_notif(g=1.0):       # notification chime: three soft mallet notes rising
+    x = np.zeros(int(1.2 * SR))
+    for n, f in enumerate([1568, 2093, 2637]):
+        d = 0.6; m = (np.sin(2 * np.pi * f * tt(d)) + 0.25 * np.sin(2 * np.pi * 4 * f * tt(d)) * edec(d, 0.02)) * edec(d, 0.18)
+        a = int(n * 0.075 * SR); x[a:a + len(m)] += att(m, 0.001) * (0.8 + 0.1 * n)
+    return reverb(x * 0.13 * g, 1.3, 9000, 0.3)
+def s_rec(g=1.0):         # start recording: two short beeps
+    x = np.zeros(int(0.4 * SR)); b = np.sin(2 * np.pi * 1320 * tt(0.07)) * np.hanning(int(0.07 * SR))
+    x[: len(b)] += b; k = int(0.12 * SR); x[k:k + len(b)] += b
+    return x * 0.16 * g
+
+def s_open(g=1.0):        # first frame: deep whoom + air burst + sparkle as the ring portal opens
+    d = 2.0; sub = np.tanh(sweep(64, 33, d) * edec(d, 0.45) * 1.8) * 0.7
+    air = filt(noise(d), 'bandpass', [400, 3000]) * edec(d, 0.12) * 0.35
+    x = reverb(att(sub + air, 0.003) * 0.8, 2.2, 5000, 0.35)
+    sh = s_shimmer() * 0.6; y = np.zeros((max(len(x), len(sh)), 2)); y[: len(x)] += x; y[: len(sh)] += sh
+    return y * g
+def s_flyby(g=1.0):       # a card rushing past the camera
+    d = 0.34; u = np.linspace(0, 1, int(d * SR)); f = rng.uniform(0.85, 1.2)
+    return tvbp(noise(d), 600 * f, 3600 * f, 1.0, 16) * np.sin(np.pi * u ** 1.8) ** 2 * 0.3 * g
+
 # ---------- place cues ----------
 sfx = np.zeros((N + SR * 4, 2))
 def place(x, t, g=1.0, p=0.0):
@@ -241,6 +289,8 @@ R = lambda a=0.5: rng.uniform(-a, a)
 for c in CUES['SFX']:
     t, ty, g, d = c['t'], c['type'], c.get('g', 1.0), c.get('dur', 0.5)
     if ty == 'drone': place(s_drone(d), t, 0.9)
+    elif ty == 'open': place(s_open(g), t)
+    elif ty == 'flyby': place(s_flyby(g), t, 1.0, c.get('p', 0.0))
     elif ty == 'draw': place(s_draw(d), t)
     elif ty == 'dot': place(s_dot(c.get('i', 0)), t, 1.0, -0.4 + 0.27 * c.get('i', 0))
     elif ty == 'riser': place(s_riser(d), t, 0.8)
@@ -248,13 +298,16 @@ for c in CUES['SFX']:
     elif ty == 'impact': place(s_impact(), t, 0.85)
     elif ty == 'scatter': place(s_swipe(0.45, g), t, 1.0, R(0.8))
     elif ty == 'whoosh': place(s_whoosh(d, g), t, 0.7)
-    elif ty == 'land': place(s_land(g), t)
-    elif ty == 'ding': place(s_ding(g), t, 0.75, R(0.3))
-    elif ty == 'card': place(s_card(g), t, 1.0, R(0.7))
+    elif ty == 'land': place(s_land(g) * 0.5, t); place(s_msgin(g), t - 0.01, 0.75)
+    elif ty == 'send': place(s_send(d, g), t, 0.8)
+    elif ty == 'typing': place(s_typing(d), t, 0.7, R(0.2))
+    elif ty == 'step': place([s_rec, s_msgin, lambda g: s_send(0.4, g)][c.get('i', 0) % 3](1.0), t, 0.9); place(s_pop(False) * 0.5, t - 0.1)
+    elif ty == 'ding': place(s_notif(g), t, 0.85, R(0.3))
+    elif ty == 'card': place(s_bubble(g), t, 1.1, R(0.7))
     elif ty == 'flip': place(s_swipe(d, g), t, 0.6, R(0.4))
     elif ty == 'glint': place(s_glint(g), t)
     elif ty == 'click': place(s_click() * g, t, 1.0, R(0.2))
-    elif ty == 'heart': place(s_pop(False) * g, t - 0.1, 1.0, R(0.7))
+    elif ty == 'heart': place(s_like(g), t, 1.0, R(0.7))
     elif ty == 'tick': place(s_tick(g), t, 1.0, R(0.25))
     elif ty == 'hit': place(s_hit(g), t)
     elif ty == 'pop': place(s_pop(g >= 1.0) * min(g, 1.0), t - 0.1)

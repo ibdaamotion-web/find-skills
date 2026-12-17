@@ -82,7 +82,7 @@ const bgMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `uniform float uT,uFlash,uRed,uDark; uniform vec2 uRes; varying vec2 vUv;
   uniform sampler2D tA,tB; uniform float uMix,uA,uB,zA,zB;
-  vec3 grade(vec3 c, vec2 uv){ c = c*0.50 + vec3(0.02,0.04,0.12); float v = smoothstep(1.0,0.2,length((uv-0.5)*vec2(1.0,1.2)));
+  vec3 grade(vec3 c, vec2 uv){ c = c*0.42 + vec3(0.02,0.035,0.11); float v = smoothstep(1.0,0.2,length((uv-0.5)*vec2(1.0,1.2)));
     c *= mix(0.55,1.0,v); return mix(c, vec3(0.04,0.08,0.2), 0.18); }
   float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   void main(){
@@ -110,7 +110,7 @@ const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat); bg.frustumCulle
 // photos: cover-cropped to 9:16, softly blurred (depth of field) — the sharp subject sits on top
 function photoTex(img) {
   const c = mkCanvas(540, 960), g = c.getContext('2d'), s = Math.max(540 / img.width, 960 / img.height) * 1.12;
-  g.filter = 'blur(5px) saturate(1.05)'; g.drawImage(img, (540 - img.width * s) / 2, (960 - img.height * s) / 2, img.width * s, img.height * s);
+  g.filter = 'blur(8px) saturate(1.05)'; g.drawImage(img, (540 - img.width * s) / 2, (960 - img.height * s) / 2, img.width * s, img.height * s);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const PTEX = Object.fromEntries(PHOTO_NAMES.map(n => [n, photoTex(PIMG[n])]));
@@ -240,7 +240,7 @@ const ov = document.getElementById('ov');
 const ITEMS = [];
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function reg(el, o) { const it = Object.assign({ el, in: 0, out: 1e9, a: 'pop', xd: 0.3, settle: 0.55 }, o); ITEMS.push(it); return it; }
-const XL = new Set([`${L_IMPACT}:0`]);
+const XL = new Set([`${L_IMPACT}:0`, '0:0', '0:1']);   // the hook lines are big too
 LINES.forEach((ln, i) => { if (ln.rows.length === 2 && ln.rows[0].length === 1 && (ln.mode === 'hero' || ln.mode === 'same')) XL.add(`${i}:0`); });
 const FLOWS = [];
 function lineFlow(i) {
@@ -321,18 +321,18 @@ END.el.append(eTitle, eSub, ePin, sl1, sl2, pills, web);
 /* ---------------- timing ---------------- */
 const T = {
   // the blast lands just ahead of «والثقة» so the word rides its tail
-  DRAW0: 0.1, DRAW1: 0.75, DOTS: 0.7, IMPACT: WS(L_IMPACT, 0) - 0.14, END0: LS(L_END) - 0.6, LOGO: LS(L_END) + 0.05,
+  DRAW0: -0.15, DRAW1: 0.45, DOTS: 0.42, IMPACT: WS(L_IMPACT, 0) - 0.14, END0: LS(L_END) - 0.6, LOGO: LS(L_END) + 0.05,
   CONTACT: LE(L_END + 1) + 0.1, DUR: TL.dur,
 };
-T.DROP0 = T.IMPACT - 0.55;
+T.DROP0 = T.IMPACT - 0.55; T.SUCK = T.DROP0 - 0.05;
 const lineOut = i => Math.max(LE(i) + 0.08, (i + 1 < NL ? LS(i + 1) : T.DUR) - 0.34);
 FLOWS.forEach((fl, i) => {
   if (!fl) return;
   let out = lineOut(i);
   if (i === L_ASK) out = LS(L_CTA) - 0.34;
-  if (i === L_IMPACT - 1) out = T.IMPACT - 0.12;
+  if (i === L_IMPACT - 1) out = T.IMPACT - 0.3;   // hook words clear before the ring blows
   if (i === L_RING) out = T.END0 - 0.1;
-  fl.words.forEach(w => { w.it = reg(w.el, { in: WS(i, w.k) - 0.04, out, a: w.em ? 'slam' : 'pop' }); });
+  fl.words.forEach(w => { w.it = reg(w.el, { in: WS(i, w.k) - 0.04, out, a: (w.em || i === 0) ? 'slam' : 'pop', em: w.em }); });
 });
 STEPS.items.forEach(s => reg(s.el, { in: WS(L_STEPS, s.w) - 0.06, out: lineOut(L_STEPS), a: 'pop', settle: 0.6 }));
 reg(eTitle, { in: WS(L_END, 0) - 0.04 }); reg(eSub, { in: WS(L_END, 2) - 0.04 }); reg(ePin, { in: WS(L_END, 4) - 0.04, a: 'slam' });
@@ -361,11 +361,10 @@ phAt(LS(L_RING) - 0.3, null); phAt(T.END0, 'building');
 /* ---------------- card choreography (per-card schedule of states) ---------------- */
 const _f = V3();
 function camPose(px, py, D, wpx, rx = 0, ry = 0, rz = 0, b = 1) { return { p: camRel(camera, px, py, D), q: camera.quaternion.clone().multiply(Qe(rx, ry, rz)), s: wpx / ppu(D) / CW, b }; }
-const CLOUD = CARDS.map((c, k) => { const R = rng(100 + k * 7); return { x: (R() - 0.5) * 15, y: -8.5 + R() * 17.5, z: -18 + R() * 10, rx: (R() - 0.5) * 0.6, ry: (R() - 0.5) * 1.1, rz: (R() - 0.5) * 0.7, ph: R() * 6.28 }; });
-function cloudPose(k, t) {
-  const c = CLOUD[k];
-  return { p: V3(c.x + 0.3 * Math.sin(0.31 * t + c.ph), c.y + 0.4 * Math.sin(0.23 * t + 2 * c.ph), c.z), q: Qe(c.rx + 0.12 * Math.sin(0.4 * t + c.ph), Math.PI + c.ry + 0.2 * Math.sin(0.27 * t + c.ph), c.rz), s: 0.6, b: 0.42 };
-}
+// parking spots OUTSIDE the frame: cards burst out of shot and fly back in from the edges, so nothing idles behind the comments
+const CLOUD = CARDS.map((c, k) => { const R = rng(100 + k * 7), sd = k % 2 ? 1 : -1;
+  return { x: sd * (6.0 + R() * 0.8), y: 0.6 + (R() - 0.5) * 7.5, z: -1 + R() * 2, rx: (R() - 0.5) * 0.4, ry: 0.75 * sd, rz: (R() - 0.5) * 0.5 }; });
+function cloudPose(k, t) { const c = CLOUD[k]; return { p: V3(c.x, c.y, c.z), q: Qe(c.rx, c.ry, c.rz), s: 0.5, b: 0.9 }; }
 // drum of comments (L_WHEEL)
 const WH = { cy: 1195, Df: 9, R: 1.75, wpx: 820, gap: 0.1 };
 WH.s = WH.wpx / ppu(WH.Df) / CW;
@@ -409,9 +408,20 @@ function wreathPose(k, t) {
   return camPose(f.x + R * Math.cos(a), f.y - R * Math.sin(a), WR.D - 0.15 * (k % 2), WR.wpx, 0, 0.1 * Math.sin(t + k), 0);
 }
 function heroPose(h, t) { return camPose(540, h.cy, 7, h.wpx, 0.02 * Math.sin(t * 0.7 + h.k), 0.045 * Math.sin(t * 0.5 + h.k * 1.3), 0); }
+// hook: comments stream out of the ring like a portal and rush past the camera (directions skip the text below the ring)
+const STREAM = CARDS.map((c, k) => { const R = rng(300 + k * 13), j = (k * 7) % NC;
+  return { t0: -0.3 + k * 0.07, dur: 0.95, th: -Math.PI / 2 + 1.4 + ((j + 0.2 + 0.6 * R()) / NC) * (2 * Math.PI - 2.8), rw: 1.3 + 1.0 * R(), rz: (R() - 0.5) * 0.5 }; });
+function streamPose(k, t) {
+  const S = STREAM[k], u = clamp((t - S.t0) / S.dur);
+  if (t < S.t0) return { p: camRel(camera, 540, RING_Y, 9), q: camera.quaternion.clone(), s: 0.001, b: 1 };
+  const D = lerp(28, 1.6, u), off = S.rw * ppu(D), c = Math.cos(S.th), sn = Math.sin(S.th);
+  return { p: camRel(camera, 540 + off * c, RING_Y - off * sn, D), q: camera.quaternion.clone().multiply(Qe(0.35 * sn * u, -0.5 * c * u, S.rz)),
+    s: (2.0 / CW) * Math.max(0.003, E.out(clamp(u / 0.12))), b: lerp(0.35, 1, E.out(clamp(u / 0.4))) };
+}
 function statePose(e, k, t) {
   switch (e.st) {
-    case 'ring0': return { p: camRel(camera, 540, RING_Y, 9), q: camera.quaternion.clone(), s: 0.001, b: 1 };
+    case 'ring0': return { p: camRel(camera, 540, RING_Y, 9), q: camera.quaternion.clone(), s: 0.12, b: 1 };
+    case 'stream': return streamPose(k, t);
     case 'cloud': return cloudPose(k, t);
     case 'wheel': return wheelPose(k, t);
     case 'hero': return heroPose(e.arg, t);
@@ -425,8 +435,8 @@ const EASE = { spring: u => spring(u * 1.25, 1.1, 0.62), inOut: E.inOut, out: E.
 const SCHED = CARDS.map(() => []);
 const add = (k, t, st, dur, ease, arc = 0, arg = null) => SCHED[k].push({ t, st, dur, ease, arc, arg });
 CARDS.forEach((c, k) => {
-  add(k, -1e9, 'ring0', 0.01, 'out');
-  add(k, T.IMPACT + k * 0.012, 'cloud', 1.4, 'outExpo');
+  add(k, -1e9, 'stream', 0.01, 'out'); add(k, T.SUCK + k * 0.008, 'ring0', 0.5, 'in');
+  add(k, T.IMPACT + k * 0.012, 'cloud', 1.1, 'out', 5.0);   // the blast throws every card past the viewer
   add(k, WH.t0 + WH.order.indexOf(k) * 0.02, 'wheel', 0.9, 'inOut', 0.6);
   add(k, WH.t1 - 0.1 + k * 0.01, 'cloud', 0.9, 'inOut', 0.5);
   add(k, LS(L_WALL) - 0.3 + k * 0.035, 'wall', 1.0, 'spring', 0.8);
@@ -478,8 +488,8 @@ function updCamera(t) {
 }
 function updBg(t) {
   const U = bgMat.uniforms; U.uT.value = t;
-  U.uDark.value = 0.75 * (1 - E.inOut(inv(0, 0.7, t)));
-  U.uRed.value = (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
+  U.uDark.value = 0.35 * (1 - E.inOut(inv(0, 0.3, t)));
+  U.uRed.value = 0.35 * Math.exp(-5 * Math.max(0, t)) + (t >= T.IMPACT ? 0.5 * Math.exp(-3 * (t - T.IMPACT)) : 0) + (t >= T.LOGO ? 0.25 * Math.exp(-3 * (t - T.LOGO)) : 0);
   U.uFlash.value = t >= T.IMPACT ? 0.22 * Math.exp(-14 * (t - T.IMPACT)) : 0;
   // photo layer: crossfade between the current and previous cue
   let i = 0; while (i + 1 < PH.length && PH[i + 1][0] <= t) i++;
@@ -489,7 +499,9 @@ function updBg(t) {
   P.zA.value = 1 + 0.05 * clamp((t - ta) / 4); P.zB.value = 1 + 0.05 * clamp((t - tb) / 4);
 }
 function updHook(t) {
-  const cx = 540, cy = RING_Y, D = 9, R = 300, vis = t < T.IMPACT + 0.6;
+  // the ring slowly grows toward the blast and bumps on every hook word
+  let bump = 0; LINES[0].tokens.forEach((_, k) => { const q = (t - WS(0, k)) / 0.07; if (q > 0 && q < 10) bump += 0.06 * q * Math.exp(1 - q); });
+  const cx = 540, cy = RING_Y, D = 9, R = lerp(285, 325, E.inOut(inv(0, T.IMPACT, t))) * (1 + bump), vis = t < T.IMPACT + 0.6;
   hookRing.g.visible = vis; if (!vis) return;
   hookRing.grow(E.inOut(inv(T.DRAW0, T.DRAW1, t))); hookRing.pop(t, T.DOTS);
   const ex = t > T.IMPACT ? E.out(inv(T.IMPACT, T.IMPACT + 0.6, t)) : 0;
@@ -619,12 +631,13 @@ function layoutBoxes() {
 const SFX = [];
 const cue = (t, type, o = {}) => SFX.push(Object.assign({ t: +t.toFixed(3), type }, o));
 cue(0, 'drone', { dur: T.IMPACT }); cue(T.DRAW0, 'draw', { dur: T.DRAW1 - T.DRAW0 }); DOT_A.forEach((_, i) => cue(T.DOTS + i * 0.08 + 0.03, 'dot', { i }));
+cue(0.02, 'open'); STREAM.forEach(S => cue(S.t0 + 0.72 * S.dur, 'flyby', { g: 0.32, p: +(0.8 * Math.cos(S.th)).toFixed(2) })); cue(T.SUCK, 'suck', { dur: 0.5, g: 1.3 });
 cue(T.DROP0, 'riser', { dur: T.IMPACT - T.DROP0 }); cue(T.DROP0, 'drip'); cue(T.IMPACT, 'impact');
 CARDS.forEach((c, k) => { if (k % 3 === 0) cue(T.IMPACT + k * 0.012 + 0.05, 'scatter', { g: 0.5 }); });
 // cards: every flight gets a whoosh sized to the flight, every landing a thump, every sweep a glint
 SCHED.forEach((es, k) => es.forEach(e => {
   const land = landOf(e);
-  if (e.st === 'hero') { cue(e.t, 'whoosh', { dur: land - e.t + 0.1, g: 0.9 }); cue(land - 0.04, 'land', { g: 1 }); }
+  if (e.st === 'hero') { cue(e.t, 'send', { dur: land - e.t + 0.1, g: 0.9 }); cue(land - 0.5, 'typing', { dur: 0.36 }); cue(land - 0.04, 'land', { g: 1 }); }
   else if (e.st === 'notif') { cue(e.t, 'whoosh', { dur: land - e.t + 0.05, g: 0.55 }); cue(land - 0.03, 'ding', { g: 0.6 }); }
   else if (e.st === 'wall') cue(land - 0.03, 'card', { g: 0.45 });
   else if (e.st === 'cloud' && HEROES.some(h => h.k === k && Math.abs(h.tOut - e.t) < 0.01)) cue(e.t, 'flip', { dur: 0.75, g: 0.6 });
@@ -639,8 +652,8 @@ cue(WH.t0, 'whoosh', { dur: 0.9, g: 0.8 }); cue(WH.t1 - 0.1, 'whoosh', { dur: 0.
 for (const k of WH.order) { let prev = null; for (let t = WH.t0; t < WH.t1; t += 1 / 240) { const a = wheelPsi(t) - WH.pos[k]; if (prev !== null && prev < 0 && a >= 0) { cue(t, 'click', { g: 0.5 }); break; } prev = a; } }
 CARDS.forEach((_, k) => cue(HEART0 + k * HEART_DT + 0.05, 'heart', { g: 0.5, i: k }));
 // words
-for (const it of ITEMS) cue(it.in + 0.02, it.a === 'slam' ? 'hit' : 'tick', { g: it.a === 'slam' ? 0.55 : 0.28 });
-STEPS.items.forEach(s => cue(WS(L_STEPS, s.w) + 0.06, 'pop', { g: 0.8 }));
+for (const it of ITEMS) cue(it.in + 0.02, it.a === 'slam' ? 'hit' : 'tick', { g: it.a === 'slam' ? (it.em === false ? 0.38 : 0.55) : 0.28 });
+STEPS.items.forEach((s, i) => cue(WS(L_STEPS, s.w) + 0.06, 'step', { g: 0.8, i }));
 // photos change behind the story
 PH.forEach(([t, n], i) => { if (i && n !== PH[i - 1][1]) cue(t - 0.1, 'air', { dur: 0.7, g: 0.6 }); });
 // big heart: pop, then a heartbeat on every pulse
