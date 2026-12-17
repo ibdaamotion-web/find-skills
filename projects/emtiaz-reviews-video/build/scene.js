@@ -457,6 +457,28 @@ function ringFrame(t) {   // ring centre + radius in px, flying to the logo slot
   const u = E.inOut(inv(T.END0, T.END0 + 0.75, t));
   return { x: lerp(WR.cx, LOGO_C[0], u), y: lerp(WR.cy, LOGO_C[1], u), r: lerp(WR.ring, 205, u), k: u };
 }
+// carousel of every review (L_RING): it spins so each comment passes the front while a counter counts them
+const CAR = { cy: 1000, Dc: 17, R: 7, w: 2.1, tilt: 0.22, t0: LS(L_RING) - 0.15, t1: T.END0 - 0.3 };
+const carPsi = t => 2 * Math.PI * (1 - 1 / NC) * E.out(inv(CAR.t0, CAR.t1, t));
+CAR.tk = [CAR.t0]; for (let n = 1; n < NC; n++) { let t = CAR.t0; while (t < CAR.t1 && carPsi(t) < n * 2 * Math.PI / NC) t += 1 / 240; CAR.tk.push(t); }
+function carPose(k, t) {
+  const phi = -(k / NC) * 2 * Math.PI + carPsi(t), x = CAR.R * Math.sin(phi), z = CAR.R * Math.cos(phi);
+  const p = camRel(camera, 540, CAR.cy, CAR.Dc).add(V3(x, -z * Math.sin(CAR.tilt), z * Math.cos(CAR.tilt)).applyQuaternion(camera.quaternion));
+  const yaw = Math.cos(phi) >= 0 ? phi : phi + Math.PI;   // back half turns its face to us too (no card backs on show)
+  return { p, q: camera.quaternion.clone().multiply(Qe(CAR.tilt, yaw, 0)), s: CAR.w / CW, b: 0.4 + 0.6 * ((Math.cos(phi) + 1) / 2) ** 1.5 };
+}
+const CNT = mk('div', 'cnt'), CNT_N = mk('div', 'n'), CNT_L = mk('div', 'l', 'رأي حقيقي'); CNT.append(CNT_N, CNT_L); ov.appendChild(CNT);
+CNT.style.top = '965px';
+const arDig = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+function updCar(t) {
+  const on = t > CAR.t0 && t < T.END0 + 0.15; CNT.style.visibility = on ? 'visible' : 'hidden'; if (!on) { CNT._settled = false; return; }
+  let n = 0; while (n < NC && CAR.tk[n] <= t) n++;
+  const dt = t - CAR.tk[Math.max(0, n - 1)], last = n === NC, bump = last ? 0.5 * Math.exp(-dt / 0.12) * Math.cos(dt * 26) : 0.18 * Math.exp(-dt / 0.07);
+  CNT_N.textContent = '+' + arDig(Math.max(1, n));
+  const o = clamp((t - CAR.t0) / 0.15) * (1 - clamp((t - T.END0) / 0.15));
+  CNT.style.opacity = o.toFixed(3); CNT.style.transform = `translateX(-50%) scale(${(1 + bump).toFixed(3)})`;
+  CNT.classList.toggle('done', last); CNT._settled = o > 0.99 && Math.abs(bump) < 0.02;
+}
 function wreathPose(k, t) {
   const f = ringFrame(t), a = Math.PI / 2 + (k / NC) * Math.PI * 2 + 0.12 * t, R = WR.R * lerp(1, 205 / WR.ring, f.k);
   return camPose(f.x + R * Math.cos(a), f.y - R * Math.sin(a), WR.D - 0.15 * (k % 2), WR.wpx, 0, 0.1 * Math.sin(t + k), 0);
@@ -482,7 +504,8 @@ function statePose(e, k, t) {
     case 'wall': return wallPose(k, t);
     case 'notif': return notifPose(e.arg, t);
     case 'wreath': return wreathPose(k, t);
-    case 'shrink': { const p = wreathPose(k, t); p.s = 0.001; return p; }
+    case 'carou': return carPose(k, t);
+    case 'shrink': return { p: camRel(camera, LOGO_C[0], LOGO_C[1], 9), q: camera.quaternion.clone(), s: 0.001, b: 1 };
   }
 }
 const EASE = { spring: u => spring(u * 1.25, 1.1, 0.62), inOut: E.inOut, out: E.out, outExpo: E.outExpo, in: E.in };
@@ -495,8 +518,8 @@ CARDS.forEach((c, k) => {
   add(k, WH.t1 - 0.1 + k * 0.01, 'cloud', 0.9, 'inOut', 0.5);
   add(k, LS(L_WALL) - 0.3 + k * 0.035, 'wall', 1.0, 'spring', 0.8);
   if (!NOTIF.ids.includes(k)) add(k, LS(L_NOTIF) - 0.35 + k * 0.01, 'cloud', 0.9, 'inOut', 0.5);
-  add(k, LS(L_RING) - 0.45 + k * 0.03, 'wreath', 1.1, 'spring', 0.6);
-  add(k, T.END0 + 0.1 + k * 0.012, 'shrink', 0.5, 'in');
+  add(k, LS(L_RING) - 0.5 + k * 0.012, 'carou', 0.8, 'spring', 0.6);
+  add(k, T.END0 + 0.05 + k * 0.012, 'shrink', 0.55, 'in', 1.0);
 });
 HEROES.forEach(h => {
   SCHED[h.k] = SCHED[h.k].filter(e => !(e.t > h.tIn - 0.05 && e.t < h.tOut + 0.05));
@@ -631,7 +654,7 @@ function updHookLogo(t) {
 }
 function updEnd(t) {
   const r = logoSlot.getBoundingClientRect(); LOGO_C = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
-  const on = t >= LS(L_RING) - 0.45; endRing.g.visible = on;
+  const on = false; endRing.g.visible = false;   // no ring at the end any more
   if (on) {
     const f = ringFrame(t), D = 8.5; camRel(camera, f.x, f.y, D, endRing.g.position);
     endRing.g.quaternion.copy(camera.quaternion).multiply(Qe(0, 0.15 * Math.sin(t * 0.6) * (1 - f.k), 0));
@@ -669,7 +692,7 @@ function renderAt(t) {
   window.__t = t;
   updCamera(t); updBg(t);
   for (const it of ITEMS) animItem(it, t);
-  updEnd(t); updHook(t); updHookLogo(t); updCam(t); updCards(t); updFlares(t); updBigHeart(t); updParticles(t);
+  updEnd(t); updHook(t); updHookLogo(t); updCam(t); updCar(t); updCards(t); updFlares(t); updBigHeart(t); updParticles(t);
   renderer.render(scene, camera);
 }
 
@@ -688,6 +711,7 @@ function layoutBoxes() {
     out.push({ id: 't' + i + ':' + it.el.textContent.slice(0, 18), kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: !!it.settled });
   }
   CARDS.forEach(c => { if (c.live && c.settled) out.push(Object.assign({ id: `card:${c.state}:${c.id}`, kind: 'card', settled: true }, projRect(c.g, CW / 2, c.hU / 2))); });
+  if (CNT._settled) { const r = CNT.getBoundingClientRect(); out.push({ id: 'counter', kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: true }); }
   if (CAM.live) for (const e of [...CAM.caps, CAM.sent]) if (e._settled) { const r = e.getBoundingClientRect(); out.push({ id: 'cam:' + e.textContent.slice(0, 12), kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: true }); }
   if (CAM.live && window.__t > CAM.t.chat + 0.5) { const r = CAM.nm.getBoundingClientRect(); out.push({ id: 'cam:name', kind: 'text', x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, settled: true }); }
   if (LOGO_CARD.g.visible && window.__t > T.LOGO + 0.8) out.push(Object.assign({ id: 'logo', kind: 'card', settled: true }, projRect(LOGO_CARD.g, 0.8, 0.8)));
@@ -729,7 +753,9 @@ for (const it of ITEMS) cue(it.in + 0.02, it.a === 'slam' ? 'hit' : 'tick', { g:
 PH.forEach(([t, n], i) => { if (i && n !== PH[i - 1][1]) cue(t - 0.1, 'air', { dur: 0.7, g: 0.6 }); });
 // big heart: pop, then a heartbeat on every pulse
 { const t0 = WS(L_CTA, 1) - 0.1, t1 = LS(L_RING) - 0.3; cue(t0 + 0.1, 'pop', { g: 1.1 }); for (let n = 0; t0 + (0.25 + n) / 1.2 < t1; n++) cue(t0 + (0.25 + n) / 1.2 - 0.04, 'beat', { g: 0.8 }); }
-cue(LS(L_RING) - 0.45, 'swirl', { dur: 1.3 }); cue(LS(L_RING) - 0.45, 'draw', { dur: 0.7 }); DOT_A.forEach((_, i) => cue(LS(L_RING) + 0.23 + i * 0.07, 'dot', { i }));
+cue(LS(L_RING) - 0.5, 'whoosh', { dur: 0.8, g: 0.9 }); cue(CAR.t0, 'swirl', { dur: CAR.t1 - CAR.t0 });
+CAR.tk.forEach((tk, n) => { if (n) { cue(tk, 'click', { g: 0.75 }); cue(tk + 0.01, 'tick', { g: 0.35 }); } });
+cue(CAR.tk[NC - 1], 'hit', { g: 1.0 }); cue(CAR.tk[NC - 1] + 0.05, 'glint', { g: 0.7 });
 cue(T.END0 + 0.1, 'suck', { dur: 0.6 }); cue(T.LOGO, 'whoosh', { dur: 0.45, g: 0.7 }); cue(T.LOGO + 0.3, 'logo'); cue(T.LOGO + 0.6, 'glint', { g: 0.6 });
 cue(T.CONTACT + 0.24, 'sting');
 SFX.sort((a, b) => a.t - b.t);
