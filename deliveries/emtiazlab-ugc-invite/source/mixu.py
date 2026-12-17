@@ -27,7 +27,7 @@ def crack(g=1.0, big=False):
     m = burst + crunch + low
     p = pings(40 if big else 18, d, 2500, 9500, .35, .05 if big else .03)
     return st2(m, m) + p * 1.2 * g
-O=1.0; D=41.42+O+1.9; N=int(D*SR); T=lambda v:v+O
+O=1.0; T=lambda v:v/0.93+O; D=T(41.42)+1.9; N=int(D*SR)
 L=np.zeros(N); R=np.zeros(N)
 def add(x,t,g=1.0,pan=0.0,M=None):
     a,b=(L,R) if M is None else M
@@ -74,7 +74,7 @@ for k in range(nb):
 mus=np.stack([L,R],1)
 fo=np.ones(N); i0=int((D-1.6)*SR); fo[i0:]=np.linspace(1,0,N-i0); mus*=fo[:,None]
 # ---- VO ----
-w=wave.open('vo48.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)/32768
+w=wave.open('voB.wav'); x=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float)/32768
 x=hp(x,80); vo=np.zeros(N); i=int(O*SR); j=min(N,i+len(x)); vo[i:j]=x[:j-i]
 fr=int(.02*SR); rms=np.sqrt(np.convolve(vo**2,np.ones(fr)/fr,'same')); h=(np.convolve((rms>.01).astype(float),np.ones(int(.25*SR)),'same')>0).astype(float)
 env=np.zeros(N); g=0.; aA=1-np.exp(-1/(.06*SR)); aR=1-np.exp(-1/(.35*SR))
