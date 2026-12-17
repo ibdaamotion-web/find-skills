@@ -39,7 +39,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* ---------------- timing (film seconds, from VO word cues) ---------------- */
 const T = {
-  DETACH: WS(3), IMPACT: WE(4), VORTEX0: 5.05, CONV0: 6.25, CONV1: 7.3, BOOT: 7.32,
+  DETACH: WS(3), IMPACT: WE(4),
   U1: WS(11), U2: TL.lab1, U3: WS(12),
   OFFICIAL: WS(13), LOGO: WS(15), ZEFTA: WS(20),
   SVC: WS(21), SVC1: WS(25), SVC2: WS(29), SVC3: WS(31), SPC: WS(32), SPC_W: WS(33),
@@ -53,6 +53,9 @@ const T = {
   LOGO2: WS(108), SL: [WS(110), WS(111), WS(112), WS(113), WS(114), WS(115)], STING: WE(115) + 0.04, END: TL.dur,
 };
 T.SHRINK0 = T.U3 + 0.45; T.SHRINK1 = T.U3 + 0.9;
+// hook -> phone assembly -> URL submit, all derived from the voice cues
+T.BOOT = WS(10) - 0.08; T.CONV1 = T.BOOT - 0.02; T.CONV0 = T.CONV1 - 1.05;
+T.VORTEX0 = Math.max(T.IMPACT + 0.4, Math.min(T.IMPACT + 0.76, T.CONV0 - 0.8)); T.CAMH = T.CONV0 + 0.35; T.SUBMIT = T.U3 + 0.4;
 
 /* ---------------- fonts & images ---------------- */
 await Promise.all(['900 80px Cairo', '800 80px Cairo', '700 80px Cairo', '600 80px Cairo', '800 60px Tajawal', '700 60px Tajawal', '500 60px Tajawal', '400 60px Tajawal']
@@ -238,7 +241,7 @@ function typed(t, a, b, c) {
   }
   return s;
 }
-const HK = [[12.3, 13.9, 0, 40], [T.SVC + 0.05, T.SVC + 1.3, 40, 1780], [T.SPC - 0.12, T.SPC + 0.3, 1780, 4200], [T.GUIDE - 0.1, T.GUIDE + 0.3, 4200, 4700],
+const HK = [[T.LOGO + 0.8, T.SVC - 0.15, 0, 40], [T.SVC + 0.05, T.SVC + 1.3, 40, 1780], [T.SPC - 0.12, T.SPC + 0.3, 1780, 4200], [T.GUIDE - 0.1, T.GUIDE + 0.3, 4200, 4700],
   [T.PKG - 0.06, T.PKG - 0.05, 4700, 5330], [T.PK2 - 0.55, T.PK2 - 0.1, 5330, 5760], [T.PK3 - 0.55, T.PK3 - 0.1, 5760, 6210], [T.HOME, T.HOME + 0.8, 6210, 7020],
   [T.CRED - 0.05, T.CRED + 0.4, 7020, 2900], [T.B1 - 0.4, T.B1 - 0.05, 2900, 3300], [T.INIT - 0.05, T.INIT + 0.45, 3300, 7950], [T.CON - 0.05, T.CON + 0.4, 7950, 9350],
   [T.CTA + 0.1, T.CTA + 0.3, 9350, 0]];
@@ -246,8 +249,8 @@ function homeScroll(t) { let v = 0; for (const [a, b, f, to] of HK) { if (t >= b
 const guideScroll = t => lerp(0, 2600, E.inOut(inv(T.GCARD + 1.0, T.PKG - 0.35, t)));
 function screenState(t) {
   const s = { page: 'home', scroll: homeScroll(t), dx: 0, page2: null, scroll2: 0, dx2: 0, blank: 0, tap: null };
-  if (t < 10.05) s.blank = 1; else if (t < 10.3) s.blank = 1 - E.out(inv(10.05, 10.3, t));
-  if (t >= T.CTA + 0.04 && t < 55.2) s.blank = t < 54.95 ? E.out(inv(T.CTA + 0.04, T.CTA + 0.2, t)) : 1 - E.out(inv(54.95, 55.2, t));
+  if (t < T.SUBMIT + 0.05) s.blank = 1; else if (t < T.SUBMIT + 0.3) s.blank = 1 - E.out(inv(T.SUBMIT + 0.05, T.SUBMIT + 0.3, t));
+  if (t >= T.CTA + 0.04 && t < T.C3 + 0.75) s.blank = t < T.C3 + 0.5 ? E.out(inv(T.CTA + 0.04, T.CTA + 0.2, t)) : 1 - E.out(inv(T.C3 + 0.5, T.C3 + 0.75, t));
   const g0 = T.GCARD + 0.45, g1 = T.GCARD + 0.8, b0 = T.PKG - 0.05, b1 = T.PKG + 0.3;
   if (t >= g0 && t < b1) {
     if (t < g1) { const p = E.inOut(inv(g0, g1, t)); s.dx = SCW * 0.3 * p; s.page2 = 'guide'; s.dx2 = -SCW * (1 - p); }
@@ -260,7 +263,7 @@ function screenState(t) {
 function urlState(t) {
   const u = { text: 'emtiazlab.com', focus: false, cursor: false, prog: 0 };
   let a = null;
-  if (t < 10.0) { u.focus = true; a = [T.U1, T.U2, T.U3]; } else if (t < 10.32) u.prog = inv(10.0, 10.32, t);
+  if (t < T.SUBMIT) { u.focus = true; a = [T.U1, T.U2, T.U3]; } else if (t < T.SUBMIT + 0.32) u.prog = inv(T.SUBMIT, T.SUBMIT + 0.32, t);
   if (t >= T.CTA + 0.04 && t < T.C3 + 0.36) { u.focus = true; a = [T.C1, T.C2, T.C3]; } else if (t >= T.C3 + 0.36 && t < T.C3 + 0.7) u.prog = inv(T.C3 + 0.36, T.C3 + 0.7, t);
   if (a) { u.text = typed(t, ...a); const busy = typed(t - 0.4, ...a) !== u.text; u.cursor = busy || (t * 1.6) % 1 < 0.55; }
   return u;
@@ -280,7 +283,7 @@ function phoneState(t) {
   for (const [a, b, name] of PSEG) { const tg = POSE[name]; if (t >= b) cur = tg; else if (t > a) { cur = mixPose(cur, tg, E.inOut(inv(a, b, t))); break; } else break; }
   const st = { pos: cur.pos.clone(), rx: cur.rx, ry: cur.ry, dim: cur.dim, s: 1 };
   st.pos.y += 0.035 * Math.sin(t * 0.9); st.ry += 0.05 * Math.sin(t * 0.55 + 1); st.rx += 0.018 * Math.sin(t * 0.7);
-  if (t < 7.7) { const p = spring(t - T.CONV0, 0.95, 0.62); st.s = 0.18 + 0.82 * clamp(p, 0, 1.08); st.ry += (1 - E.out(inv(T.CONV0, 7.55, t))) * -6.2; st.pos.z -= (1 - clamp(p)) * 3; }
+  if (t < T.CONV0 + 1.45) { const p = spring(t - T.CONV0, 0.95, 0.62); st.s = 0.18 + 0.82 * clamp(p, 0, 1.08); st.ry += (1 - E.out(inv(T.CONV0, T.CONV0 + 1.3, t))) * -6.2; st.pos.z -= (1 - clamp(p)) * 3; }
   st.quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(st.rx, st.ry, 0, 'YXZ'));
   st.m = new THREE.Matrix4().compose(st.pos, st.quat, V3(st.s, st.s, st.s));
   return st;
@@ -414,7 +417,7 @@ const IC = {
 };
 
 // hook
-flow([row([txt('hook', 'نقطة…', { in: WS(0), out: WS(2) - 0.3, x: 'fade', xd: 0.22 }), txt('hook', 'واحدة…', { in: WS(1), out: WS(2) - 0.3, x: 'fade', xd: 0.22 })], 34)], { top: 1390, h: 270 });
+flow([row([txt('hook', 'نقطة…', { in: WS(0), out: T.DETACH - 0.05, x: 'fade', xd: 0.22 }), txt('hook', 'واحدة…', { in: WS(1), out: T.DETACH - 0.05, x: 'fade', xd: 0.22 })], 34)], { top: 760, h: 260 });
 flow([row([txt('hook2', 'بتحكي', { in: WS(2), out: T.IMPACT, a: 'up', x: 'blast', bx: 0.8, by: -0.6, xd: 0.32 }), txt('hook2', 'حكاية', { in: WS(3), out: T.IMPACT, a: 'up', x: 'blast', bx: -0.8, by: -0.6, xd: 0.32 })], 26),
   txt('hook3', 'صحتك!', { in: WS(4), out: T.IMPACT, a: 'slam', x: 'blast', bx: 0, by: 0.5, xd: 0.32 })], { top: 1330, h: 340, gap: 0 });
 // bridge
@@ -471,7 +474,7 @@ const urlR = urlBox.getBoundingClientRect(), URL_DY = 470 - (urlR.top + urlR.hei
 const zR = zeftaPill.getBoundingClientRect();
 
 POSE.CONTACT = mkPose(SRCT.cphone.cx, SRCT.cphone.cy, SRCT.cphone.h, -0.03, 0.1, 1);
-PSEG = [[10.15, 10.75, 'BACK'], [T.SVC - 0.05, T.SVC + 0.5, 'FWD'], [T.SVC1 - 0.4, T.SVC1 + 0.1, 'BACK'], [T.GUIDE - 0.15, T.GUIDE + 0.35, 'FWD'],
+PSEG = [[T.SUBMIT + 0.15, T.SUBMIT + 0.75, 'BACK'], [T.SVC - 0.05, T.SVC + 0.5, 'FWD'], [T.SVC1 - 0.4, T.SVC1 + 0.1, 'BACK'], [T.GUIDE - 0.15, T.GUIDE + 0.35, 'FWD'],
   [T.GCARD + 0.35, T.GCARD + 0.85, 'BACKG'], [T.PKG - 0.1, T.PKG + 0.4, 'FWD'], [T.PK1 - 0.4, T.PK1 + 0.1, 'BACK'], [T.HOME - 0.1, T.HOME + 0.4, 'FWD'],
   [T.ST1 - 0.4, T.ST1 + 0.1, 'BACK'], [T.CON - 0.1, T.CON + 0.45, 'CONTACT'], [T.CTA - 0.15, T.CTA + 0.35, 'CTA'], [T.LOGO2 - 0.15, T.LOGO2 + 0.7, 'GONE']];
 const URLW = URL_LOCAL.clone().applyMatrix4(phoneState(T.C1).m);
@@ -661,8 +664,8 @@ const HOOK_BEATS = [WS(0), WS(1)];
 const _M = new THREE.Matrix4(), _P = V3(), _Q = new THREE.Quaternion(), _S = V3(), _V = V3();
 function updCamera(t) {
   const pos = V3(0, 0, 13), look = V3(0, 0.6, 0);
-  if (t < 6.6) {
-    const zH = t < T.IMPACT ? lerp(9.7, 9.0, E.inOut(inv(0, T.IMPACT, t))) : 9.0, k = E.inOut(inv(T.IMPACT + 0.5, 6.6, t));
+  if (t < T.CAMH) {
+    const zH = t < T.IMPACT ? lerp(9.7, 9.0, E.inOut(inv(0, T.IMPACT, t))) : 9.0, k = E.inOut(inv(T.IMPACT + 0.5, T.CAMH, t));
     pos.set(0, 0.22, zH).lerp(V3(0, 0, 13), k); look.set(0, 0.22, 0).lerp(V3(0, 0.6, 0), k);
   }
   pos.x += 0.08 * Math.sin(t * 0.21); pos.y += 0.05 * Math.sin(t * 0.17);
@@ -698,7 +701,7 @@ function updHook(t) {
   if (t < T.IMPACT) { redL.position.set(0.3, (y ?? 0) + 0.1, 0.8); redL.intensity = (6 + 40 * sstep(T.DETACH, T.IMPACT, t)) * grow; }
   else { redL.position.set(0, -0.5, 0.8); redL.intensity = imp < 3 ? 160 * Math.exp(-6 * imp) + 4 * Math.exp(-imp) : 0; }
   // floor
-  floor.visible = t < 6.3; floorMat.opacity = 1 - sstep(5.1, 6.2, t);
+  floor.visible = t < T.CONV0 + 0.05; floorMat.opacity = 1 - sstep(T.VORTEX0 + 0.05, T.CONV0 - 0.05, t);
   // rings / flare
   const ring = (m, t0, dur, smax, omax) => { const u = inv(t0, t0 + dur, t); m.visible = t > t0 && u < 1; if (m.visible) { const s = 0.2 + smax * E.out(u); m.scale.set(s, s, s); m.material.opacity = omax * (1 - u); } };
   ring(fr1, T.IMPACT, 0.9, 7, 0.9); ring(fr2, T.IMPACT + 0.09, 1.1, 5, 0.7); ring(vring, T.IMPACT, 0.55, 9, 0.55);
@@ -711,7 +714,7 @@ function updHook(t) {
   }
   // background
   const U = bgMat.uniforms; U.uT.value = t;
-  U.uDark.value = t < T.IMPACT ? 0.82 : 0.82 * (1 - sstep(T.IMPACT + 0.3, 6.4, t));
+  U.uDark.value = t < T.IMPACT ? 0.82 : 0.82 * (1 - sstep(T.IMPACT + 0.3, T.CONV0 + 0.15, t));
   U.uFlash.value = imp > 0 && imp < 0.35 ? Math.exp(-imp * 14) * 0.85 : 0;
   U.uRed.value = imp > 0 ? 0.9 * Math.exp(-imp * 1.6) : 0.12 * beatEnv(t, HOOK_BEATS);
   U.uPulse.value = beatEnv(t, HOOK_BEATS) * 0.6 + beatEnv(t, HEART_BEATS) * 0.45;
@@ -767,10 +770,10 @@ function updPhone(t) {
   const st = phoneState(t);
   phone.visible = !!st; if (!st) return null;
   phone.position.copy(st.pos); phone.quaternion.copy(st.quat); phone.scale.setScalar(st.s);
-  const boot = t < 50 ? E.out(inv(T.BOOT, T.BOOT + 0.3, t)) : 1;
+  const boot = t < T.CON ? E.out(inv(T.BOOT, T.BOOT + 0.3, t)) : 1;
   screenMat.uniforms.uBright.value = urlMat.uniforms.uBright.value = st.dim;
   screenMat.uniforms.uBoot.value = urlMat.uniforms.uBoot.value = boot;
-  const fl = Math.exp(-Math.pow((t - 7.35) / 0.12, 2));
+  const fl = Math.exp(-Math.pow((t - T.BOOT - 0.03) / 0.12, 2));
   bodyMat.emissive.setRGB(0.55 * fl, 0.05 * fl, 0.08 * fl);
   sheenMat.uniforms.uPos.value = 0.35 + 0.35 * Math.sin(t * 0.33) + st.ry * 0.8; sheenMat.uniforms.uAmt.value = 0.1 * Math.max(0.3, st.dim);
   const ss = screenState(t), k1 = JSON.stringify([ss.page, ss.scroll.toFixed(1), ss.dx.toFixed(0), ss.page2, ss.scroll2.toFixed(1), ss.dx2.toFixed(0), ss.blank.toFixed(3), ss.tap && ss.tap.p.toFixed(3)]);
@@ -785,8 +788,8 @@ function updSpecials(t) {
   pin.visible = pu > 0 && t < T.SVC - 0.1;
   if (pin.visible) {
     const sIn = spring(pu, 2.2, 0.4), out = t > T.SVC - 0.4 ? 1 - E.inBack(inv(T.SVC - 0.4, T.SVC - 0.1, t)) : 1;
-    camRel(camera, zR.right + 62, (zR.top + zR.bottom) / 2 - 16 - (1 - clamp(spring(pu, 1.6, 0.35), 0, 1.2)) * 70, 6.8, pin.position);
-    const s = 105 / (0.62 * ppu(6.8)) * Math.max(0, out) * clamp(sIn * 1.2); pin.scale.set(s, s, s);
+    camRel(camera, zR.right + 62, (zR.top + zR.bottom) / 2, 6.8, pin.position);
+    const s = 96 / (0.62 * ppu(6.8)) * Math.max(0, out) * clamp(sIn * 1.2); pin.scale.set(s, s, s);
     pin.quaternion.copy(camera.quaternion); pin.quaternion.multiply(_qe.setFromEuler(_e.set(0.1, 0.5 * Math.sin(t * 2.2), 0)));
   }
   // heart
@@ -908,10 +911,10 @@ const SFX = [];
 const cue = (t, type, o = {}) => SFX.push(Object.assign({ t: +t.toFixed(3), type }, o));
 cue(0.0, 'swell', { dur: 0.6 }); cue(0.22, 'ting'); HOOK_BEATS.forEach(b => cue(b, 'beat'));
 cue(T.DETACH, 'drip'); cue(T.DETACH + 0.15, 'riser', { dur: T.IMPACT - T.DETACH - 0.15 }); cue(T.IMPACT, 'impact'); cue(T.IMPACT + 0.04, 'glass');
-cue(T.VORTEX0 - 0.1, 'swirl', { dur: 2.2 }); cue(T.CONV1 - 0.12, 'assemble'); cue(T.BOOT, 'boot');
+cue(T.VORTEX0 - 0.1, 'swirl', { dur: T.CONV1 - T.VORTEX0 + 0.1 }); cue(T.CONV1 - 0.12, 'assemble'); cue(T.BOOT, 'boot');
 const typeCues = (a, b, c) => { for (const [w, t0, d] of [['emtiaz', a, 0.34], ['lab', b, 0.15], ['.com', c, 0.22]]) for (let i = 0; i < w.length; i++) cue(t0 + i * d / w.length, 'key'); };
 typeCues(T.U1, T.U2, T.U3); typeCues(T.C1, T.C2, T.C3);
-cue(T.U1, 'slam', { g: 0.8 }); cue(T.U2, 'slam', { g: 0.85 }); cue(T.U3, 'slam', { g: 1 }); cue(10.0, 'enter'); cue(T.C3 + 0.36, 'enter');
+cue(T.U1, 'slam', { g: 0.8 }); cue(T.U2, 'slam', { g: 0.85 }); cue(T.U3, 'slam', { g: 1 }); cue(T.SUBMIT, 'enter'); cue(T.C3 + 0.36, 'enter');
 for (const [a, b] of HK) if (b - a > 0.05) cue(a, 'swipe', { dur: b - a });
 cue(T.GCARD + 0.12, 'tap', { g: 0.6 }); cue(T.GCARD + 0.45, 'swipe', { dur: 0.35 }); cue(T.PKG - 0.05, 'swipe', { dur: 0.35 });
 for (const c of CARDS) { cue(c.t0, c.hero ? 'pophero' : 'pop'); if (c.t1 < 900) cue(c.t1, 'suck', { g: 0.5 }); }

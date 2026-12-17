@@ -265,9 +265,11 @@ fx = np.zeros_like(V)
 w0 = vseg(0); tail = reverb(w0, 2.4, 6000, 1.0, dry=0.0); rev = tail[::-1] * np.linspace(0, 1, len(tail))[:, None] ** 2
 end = int(W[0][0] * SR) + int(0.03 * SR); st = max(0, end - len(rev)); fx[st:end] += rev[len(rev) - (end - st):] * 0.55
 # echo throw on «واحدة»
-w1 = filt(filt(vseg(1), 'highpass', 350), 'lowpass', 4500)
-for k, (dl, gk, p) in enumerate([(0.24, 0.42, -0.7), (0.48, 0.26, 0.7), (0.72, 0.15, -0.5)]):
-    a = int((W[1][0] + dl) * SR); x = pan(w1.mean(1), p) * gk; fx[a:a + len(x)] += x
+w1 = filt(filt(vseg(1), 'highpass', 500), 'lowpass', 3500)
+dl0 = float(np.clip((W[2][0] - W[1][0]) / 2.2, 0.14, 0.26))       # delay fits the gap before the next word
+for k, (gk, p) in enumerate([(0.38, -0.7), (0.2, 0.7), (0.11, -0.5)]):
+    if W[1][0] + (k + 1) * dl0 > W[2][0] + 0.35: break
+    a = int((W[1][0] + (k + 1) * dl0) * SR); x = pan(w1.mean(1), p) * gk; fx[a:a + len(x)] += x
 # «صحتك» slam: reverb bloom on the word
 w4 = vseg(4); bloom = reverb(w4, 1.8, 5000, 1.0, dry=0.0)
 a = int(W[4][0] * SR); fx[a:a + len(bloom)] += bloom * 0.18
