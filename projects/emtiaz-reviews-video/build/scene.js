@@ -621,12 +621,12 @@ const LOGO_CARD = (() => { const c = mkCanvas(760, 760), g = c.getContext('2d');
 const HOOK_LOGO = (() => { const c = mkCanvas(760, 760), g = c.getContext('2d'); g.beginPath(); rrPath(g, 760, 760, 120); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.drawImage(LOGO, 40, 40, 680, 680);
   const f = { cv: c, w: 760, h: 760, body: 760, path: p => rrPath(p, 760, 760, 120) }; return makeCard(f, backCanvas(f, 0.6), 1.6); })();
 function updHookLogo(t) {
-  const L = HOOK_LOGO, x = (t - T.BOOM0) / 0.28; L.g.visible = x < 1; if (!L.g.visible) return;
+  const L = HOOK_LOGO, x = (t - T.BOOM0) / 0.2; L.g.visible = x < 1; if (!L.g.visible) return;
   // slams in from deep space, hits at T.SLAM with a squash, then blasts toward the viewer at BOOM0
   const a = clamp(t / T.SLAM), sp = t < T.SLAM ? 1 : 1 + 0.22 * Math.exp(-(t - T.SLAM) / 0.07) * Math.cos((t - T.SLAM) * 38), D = t < T.SLAM ? lerp(35, 9, E.in(a)) : lerp(9, 2.2, x > 0 ? E.in(clamp(x)) : 0);
   camRel(camera, 540, RING_Y, D, L.g.position);
   L.g.quaternion.copy(camera.quaternion).multiply(Qe(0.4 * clamp(x), 0.6 * clamp(x), 0.3 * clamp(x) + (1 - a) * 2.4));
-  L.g.scale.setScalar(Math.max(1e-3, 430 / ppu(9) / 1.6 * sp * (1 + 0.06 * clamp((t - 0.25) / 0.45))));
+  L.g.scale.setScalar(Math.max(1e-3, 640 / ppu(9) / 1.6 * sp * (1 + 0.06 * clamp((t - 0.25) / 0.45))));
   L.setB(1); const u = (t - 0.3) / 0.45; L.setSheen(clamp(u), u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 0.5 : 0);
 }
 function updEnd(t) {
