@@ -41,10 +41,12 @@ const G = [
   [[11,'ولا'],[12,'تتحرك'],[13,'خطوة','r']],
   [[14,'اسمعني'],[15,'زين'],[16,'قبل…']],
   [[17,'تعبان'],[18,'على'],[19,'حسابك'],[20,'سنين']],
-  [[21,'وفجأة'],[22,'بضغطة'],[23,'وحدة'],[24,'كل'],[25,'شي'],[26,'راح!','r']],
+  [[21,'وفجأة'],[22,'بضغطة'],[23,'وحدة']],
+  [[24,'كل'],[25,'شي'],[26,'راح!','r']],
   [[27,'لا'],[28,'تدري'],[29,'شنو'],[30,'السبب','r']],
   [[31,'ولا'],[32,'من'],[33,'وين'],[34,'تبتدي']],
-  [[35,'تيك توك…'],[37,'إنستقرام…'],[38,'واتساب']],
+  [[35,'تيك توك…'],[37,'إنستقرام…']],
+  [[38,'واتساب…']],
   [[40,'تقييد،','r'],[41,'حظر','r'],[42,'أو'],[43,'منع','r'],[44,'من'],[45,'اللايف']],
   [[46,'إحنا'],[47,'نعرف','b'],[48,'شلون'],[49,'نتعامل'],[50,'وياها'],[51,'عدل','b']],
   [[52,'نفهم'],[53,'سبب'],[54,'المشكلة','b']],
@@ -165,7 +167,7 @@ function render(t) {
     set('s2t1', clamp((t - 4.44) / .12), `translateY(${lerp(60, 0, tx)}px) scale(${lerp(.85, 1, tx)})`);
     const bIn = P(t, 4.6, .5, E.back), bOut = P(t, 7.3, .4, E.in);
     let bx = 0; if (t > 5.72 && t < 6.6) bx = Math.sin(t * 70) * 14 * (1 - (t - 5.72) / .88);
-    set('banner', clamp((t - 4.6) / .15) * (1 - bOut), `translate(${bx}px, ${lerp(260, 0, bIn) + bOut * 500}px) rotate(${bOut * 12}deg)`);
+    set('banner', clamp((t - 4.6) / .15) * (1 - bOut), `translate(${bx}px, ${lerp(260, 0, bIn) + bOut * 500}px)`);
   }
 
   // ---- S3 cards over F2/F3 8.9–16
@@ -271,13 +273,27 @@ function render(t) {
   // ---- S9 CTA 48.3–55
   set('s9', P(t, 48.3, .2, x => x));
   if (t > 48.2) {
-    const pp = P(t, 48.35, .6, E.back); set('portrait', clamp((t - 48.35) / .15), `scale(${lerp(.6, 1, pp)})`);
-    const items = [['cName', 48.75], ['cTitle', 49.0], ['phone', 50.46], ['ctaBtn', 52.08], ['disc', 52.5]];
-    items.forEach(([id, a]) => { const q = P(t, a, .45, E.back); set(id, clamp((t - a) / .15), `translateY(${lerp(50, 0, q)}px) scale(${lerp(.8, 1, q)})`); });
-    if (t > 52.6) { const b = 1 + Math.max(0, Math.sin((t - 52.6) * 7)) * .045; $('ctaBtn').style.transform = `scale(${b})`; }
+    const hp = P(t, 48.35, .9, E.out);
+    set('hero', clamp((t - 48.35) / .3), `translateY(${lerp(140, 0, hp)}px) scale(${lerp(1.08, 1, hp) + (t - 48.35) * .006})`);
+    $('hero').style.filter = `blur(${lerp(10, 0, hp)}px) drop-shadow(0 0 2px rgba(150,200,255,.9)) drop-shadow(0 0 40px rgba(46,139,255,.55))`;
+    const sw = P(t, 48.9, .9, E.io); $('sweep').style.opacity = t > 48.9 && t < 49.8 ? .9 : 0; $('sweep').style.left = lerp(-300, 1180, sw) + 'px';
+    const swap = t >= 52.0;
+    const a = P(t, 48.34, .45, E.back), aOut = P(t, 51.9, .2, E.in);
+    set('hA', clamp((t - 48.34) / .12) * (1 - aOut), `translateY(${lerp(-60, 0, a) - aOut * 40}px) scale(${lerp(1.3, 1, a)})`);
+    const b = P(t, 52.05, .45, E.back);
+    set('hB', swap ? clamp((t - 52.05) / .1) : 0, `scale(${lerp(1.5, 1, b)})`);
+    const pl = P(t, 49.0, .5, E.back);
+    set('plName', clamp((t - 49.0) / .12), `translateX(${lerp(-400, 0, pl)}px)`);
+    const pr = P(t, 49.25, .5, E.out);
+    set('plRole', clamp((t - 49.25) / .15), `translateX(${lerp(-500, 0, pr)}px)`);
+    const co = t >= 51.02 ? 1 : 0; $('plCo').style.color = co ? 'var(--blue)' : '#fff';
+    const wa = P(t, 50.46, .5, E.back);
+    const beat = t > 52.6 ? 1 + Math.max(0, Math.sin((t - 52.6) * 7)) * .045 : 1;
+    set('waBtn', clamp((t - 50.46) / .12), `translateY(${lerp(120, 0, wa)}px) scale(${lerp(.7, 1, wa) * beat})`);
+    set('disc', P(t, 52.4, .4, x => x));
   }
 
-  renderCaptions(t);
+  if (t < 42.3 || (t >= 44.4 && t < 48.3)) renderCaptions(t); else capEl.style.opacity = 0;
 }
 
 window.render = render; window.flowAt = flowAt; window.DUR = DUR; window.FPS = FPS;

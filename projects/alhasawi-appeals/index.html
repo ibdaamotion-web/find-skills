@@ -102,7 +102,7 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
          font-size: 92px; font-weight: 1000; letter-spacing: 6px; color: #fff; padding: 4px 40px;
          border: 9px solid var(--blue); border-radius: 22px; background: rgba(9,22,48,.94);
          text-shadow: 0 0 30px rgba(46,139,255,.8); box-shadow: 0 0 50px rgba(46,139,255,.6); white-space: nowrap; }
-#s6chips { position: absolute; top: 1270px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+#s6chips { position: absolute; top: 1330px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
 .tchip { display: flex; align-items: center; gap: 12px; font-size: 40px; font-weight: 900; padding: 8px 28px 8px 18px;
          border-radius: 60px; background: rgba(46,139,255,.16); border: 3px solid var(--blue); white-space: nowrap; }
 .tchip img { width: 52px; height: 52px; object-fit: contain; }
@@ -118,11 +118,11 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
 .bub .nm { display: block; height: 26px; width: 190px; border-radius: 8px; background: linear-gradient(90deg,#e46ca0,#7fd18a); filter: blur(9px); opacity: .8; margin-bottom: 8px; }
 .bub .q { font-size: 64px; font-weight: 900; line-height: 1.3; }
 .bub .heart { position: absolute; bottom: -26px; left: 30px; font-size: 40px; background: #1d2230; border-radius: 30px; padding: 0 10px; }
-#bigQuote { position: absolute; left: 60px; right: 60px; top: 330px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 40px; }
-#hsFace { width: 300px; height: 300px; border-radius: 50%; overflow: hidden; position: relative; border: 5px solid var(--blue); box-shadow: 0 0 70px rgba(46,139,255,.7); background: radial-gradient(circle at 50% 40%, rgba(46,139,255,.6), #0a142d 70%); }
-#hsFace img { position: absolute; width: 340px; left: 50%; top: 10px; transform: translateX(-50%); }
+#bigQuote { position: absolute; left: 60px; right: 60px; top: 400px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 50px; }
+#hsFace { width: 400px; height: 400px; border-radius: 50%; overflow: hidden; position: relative; border: 5px solid var(--blue); box-shadow: 0 0 70px rgba(46,139,255,.7); background: radial-gradient(circle at 50% 40%, rgba(46,139,255,.6), #0a142d 70%); }
+#hsFace img { position: absolute; width: 740px; left: 50%; top: -24px; transform: translateX(-50%); }
 #bigQuote .q { font-size: 108px; font-weight: 1000; line-height: 1.35; }
-#bigQuote .hs { color: var(--blue); text-shadow: 0 0 50px rgba(46,139,255,.9); display: inline-block; }
+#bigQuote .hs { color: var(--blue); text-shadow: 0 0 50px rgba(46,139,255,.9); display: inline-block; margin: 0 26px; }
 
 /* S8 */
 #livePill { position: absolute; top: 270px; left: 50%; transform: translateX(-50%); direction: ltr; font-size: 54px; font-weight: 1000;
@@ -130,24 +130,33 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
 #liveOk { width: 200px; left: 800px; top: 1150px; }
 
 /* S9 CTA */
-#s9col { top: 250px; gap: 22px; }
-#portrait { position: relative; width: 480px; height: 540px; border-radius: 40px; overflow: hidden;
-            background: radial-gradient(circle at 50% 40%, rgba(46,139,255,.55), rgba(10,20,45,.95) 70%);
-            border: 3px solid rgba(46,139,255,.7); box-shadow: 0 0 80px rgba(46,139,255,.45), 0 40px 90px rgba(0,0,0,.6); }
-#portrait img { position: absolute; left: 50%; top: 26px; width: 350px; transform: translateX(-50%); }
-#cName { font-size: 92px; font-weight: 1000; line-height: 1.15; }
-#cTitle { font-size: 38px; font-weight: 700; color: #c9d3e6; text-align: center; line-height: 1.35; }
-#cTitle b { color: var(--blue); font-weight: 900; }
-#phone { display: flex; align-items: center; gap: 20px; direction: ltr; padding: 12px 36px 12px 16px; border-radius: 80px; }
-#phone img { width: 84px; }
-#phone span { font-size: 64px; font-weight: 900; letter-spacing: 2px; }
-#ctaBtn { font-size: 62px; font-weight: 1000; padding: 14px 64px 20px; border-radius: 80px; background: var(--red);
-          box-shadow: 0 0 60px rgba(229,35,47,.6), inset 0 2px 0 rgba(255,255,255,.3); white-space: nowrap; }
-#disc { font-size: 26px; color: #8e97a8; }
+#ctaGlow { background: radial-gradient(620px 760px at 50% 62%, rgba(46,139,255,.38), transparent 70%),
+                       radial-gradient(500px 900px at 100% 70%, rgba(229,35,47,.22), transparent 70%); }
+#hero { position: absolute; width: 1180px; left: -50px; top: 480px;
+        filter: drop-shadow(0 0 2px rgba(150,200,255,.9)) drop-shadow(0 0 40px rgba(46,139,255,.55)); }
+#heroFade { background: linear-gradient(180deg, transparent 0%, transparent 70%, rgba(7,8,12,.85) 80%, var(--bg) 88%); }
+#sweep { position: absolute; top: 0; bottom: 0; width: 260px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent); transform: skewX(-18deg); opacity: 0; }
+#ctaHead { top: 250px; height: 270px; }
+.hl2 { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
+.hl2 .l1 { font-size: 104px; font-weight: 1000; line-height: 1.15; text-shadow: 0 8px 40px rgba(0,0,0,.9); white-space: nowrap; }
+.hl2 .l2 { font-size: 124px; font-weight: 1000; line-height: 1.12; color: var(--red); text-shadow: 0 0 50px rgba(229,35,47,.6), 0 8px 40px rgba(0,0,0,.9); white-space: nowrap; }
+#plate { position: absolute; right: 60px; top: 1250px; display: flex; flex-direction: column; align-items: flex-start; }
+#plName { background: var(--red); font-size: 72px; font-weight: 1000; line-height: 1.25; padding: 0 34px 6px; border-radius: 14px 14px 14px 0;
+          box-shadow: 0 10px 40px rgba(229,35,47,.5); }
+#plRole { background: rgba(9,12,22,.94); border-right: 6px solid var(--blue); font-size: 34px; font-weight: 700; line-height: 1.5;
+          padding: 8px 26px; border-radius: 0 0 14px 14px; color: #dfe6f3; white-space: nowrap; }
+#plRole i { color: var(--blue); font-style: normal; padding: 0 6px; }
+#plRole b { color: #fff; font-weight: 900; }
+#waBtn { position: absolute; left: 110px; right: 110px; top: 1490px; height: 128px; border-radius: 70px; display: flex; align-items: center; justify-content: center;
+         gap: 22px; direction: ltr; background: linear-gradient(180deg, rgba(20,30,55,.95), rgba(9,13,26,.95)); border: 3px solid var(--blue);
+         box-shadow: 0 0 50px rgba(46,139,255,.5), inset 0 2px 0 rgba(255,255,255,.15); }
+#waBtn img { width: 92px; }
+#waBtn span { font-size: 66px; font-weight: 1000; letter-spacing: 2px; }
+#disc { position: absolute; left: 140px; right: 140px; top: 1640px; text-align: center; font-size: 28px; color: #8e97a8; }
 
 /* captions */
 #cap { position: absolute; left: 70px; right: 70px; top: 1450px; height: 210px; display: flex; flex-wrap: wrap;
-       justify-content: center; align-content: center; column-gap: 34px; row-gap: 0; }
+       justify-content: center; align-content: center; column-gap: 34px; row-gap: 18px; }
 #cap .w { font-size: 68px; font-weight: 900; line-height: 1.32; display: inline-block; color: var(--white);
           text-shadow: 0 4px 20px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,1); transform-origin: center bottom; }
 #cap .w.r { color: var(--red); } #cap .w.b { color: var(--blue); }
@@ -187,8 +196,8 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
 
   <!-- S3 cards over F2/F3 -->
   <div class="scene" id="s3">
-    <div class="fcard" id="fc1"><img src="assets/shots/banned.jpg" style="margin-top:-6px"></div>
-    <div class="fcard" id="fc2"><img src="assets/shots/violation.jpg"></div>
+    <div class="fcard" id="fc1" style="left:70px;top:290px;height:150px"><img src="assets/shots/banned.jpg" style="margin-top:-48px"></div>
+    <div class="fcard" id="fc2" style="left:560px;top:1080px;height:270px"><img src="assets/shots/violation.jpg" style="margin-top:-300px"></div>
   </div>
 
   <!-- S4 platforms -->
@@ -248,7 +257,7 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
       <div class="bub" id="b3"><span class="nm"></span><div class="q txt">تسلم يا كبير</div></div>
       <div class="bub alt" id="b4"><span class="nm"></span><div class="q txt">تم الله يعطيك العافية</div></div>
     </div>
-    <div id="bigQuote"><div id="hsFace"><img src="assets/consultant_cut.png"></div><div class="q txt">«اي هذا <span class="hs" id="hsWord">حسام</span><br>وقت الصعايب»</div></div>
+    <div id="bigQuote"><div id="hsFace"><img src="assets/consultant_cut2.png"></div><div class="q txt">«اي هذا <span class="hs" id="hsWord">حسام</span><br>وقت الصعايب»</div></div>
   </div>
 
   <!-- S8 over F5 -->
@@ -258,14 +267,20 @@ body { font-family: Cairo, sans-serif; color: var(--white); }
 
   <!-- S9 CTA -->
   <div class="scene" id="s9">
-    <div class="flowcol" id="s9col">
-      <div id="portrait"><img src="assets/consultant_cut.png"></div>
-      <div id="cName" class="txt">م/ حسام</div>
-      <div id="cTitle" class="txt">مسؤول الاستشارات التسويقية<br><b>شركة الحساوي</b></div>
-      <div id="phone" class="glass"><img src="assets/icons/whatsapp.png"><span class="txt">+965 6676 5139</span></div>
-      <div id="ctaBtn" class="txt">احجز استشارتك الحين</div>
-      <div id="disc" class="txt">خدمة مستقلة وغير تابعة للمنصات</div>
+    <div class="layer" id="ctaGlow"></div>
+    <img id="hero" src="assets/consultant_cut2.png">
+    <div class="layer" id="heroFade"></div>
+    <div id="sweep"></div>
+    <div class="flowcol" id="ctaHead">
+      <div id="hA" class="hl2"><div class="l1 txt">لا تنطر</div><div class="l2 txt">المشكلة تكبر!</div></div>
+      <div id="hB" class="hl2"><div class="l1 txt">احجز استشارتك</div><div class="l2 txt">الحين!</div></div>
     </div>
+    <div id="plate">
+      <div id="plName" class="txt">م/ حسام</div>
+      <div id="plRole" class="txt">مسؤول الاستشارات التسويقية <i>|</i> <b id="plCo">شركة الحساوي</b></div>
+    </div>
+    <div id="waBtn"><img src="assets/icons/whatsapp.png"><span class="txt">+965 6676 5139</span></div>
+    <div id="disc" class="txt">خدمة مستقلة وغير تابعة للمنصات</div>
   </div>
 
   <div id="cap"></div>
