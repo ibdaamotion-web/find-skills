@@ -93,10 +93,10 @@ export const rocket = () => { const fin = i => { const f = ext(rPoly([[0.28, 0],
 
 // ---------- shared end card: 3D logo builds itself, wordmark, WhatsApp pill ----------
 export class EndCard {
-  constructor(st, t0, { cta = 'أرسل لنا واتساب *الحين*', bg = C.cream, entry = 'slide', tag = 'من الفكرة *للحركة*' } = {}) {
+  constructor(st, t0, { cta = 'أرسل لنا واتساب *الحين*', bg = C.cream, entry = 'slide', tag = 'من الفكرة *للحركة*', icons = null } = {}) {
     Object.assign(this, { st, t0, cta, bg, entry, tag }); const s = this.s = st.scene({ sunPos: [-6, 8, 8] }); this.logo = logo3d(0.98); s.add(this.logo);
     this.b = new Burst(s, { n: 110, t0: t0 + 0.55, at: [0, 0, -1], speed: [5, 15], gravity: -7, life: 3, size: [0.08, 0.3], seed: 9 }); this.sh = shock(s, C.teal); this.wa = I.whatsapp();
-    this.icons = [I.play(), I.bars(), I.heart(C.teal), I.donut(), I.star(), I.camera(), I.chat(), I.clapper()]; this.icons.forEach(i => s.add(i));
+    this.icons = icons || [I.play(), I.bars(), I.heart(C.teal), I.donut(), I.star(), I.camera(), I.chat(), I.clapper()]; this.icons.forEach(i => s.add(i));
   }
   static sfx(t0) { return [[t0 + 0.05, 'whoosh', 0.8], [t0 + 0.5, 'boom', 0.9], [t0 + 0.5, 'thud', 0.8], [t0 + 0.72, 'pop', 0.6, { p: 1 }], [t0 + 0.82, 'pop', 0.6, { p: 1.2 }], [t0 + 0.92, 'pop', 0.6, { p: 1.45 }], [t0 + 1.1, 'swish', 0.5], [t0 + 1.75, 'slam', 0.45], [t0 + 2.0, 'tick', 0.4, { p: 1.1 }], [t0 + 2.08, 'tick', 0.4, { p: 1.2 }], [t0 + 2.16, 'tick', 0.4, { p: 1.3 }], [t0 + 2.24, 'tick', 0.4, { p: 1.4 }], [t0 + 2.6, 'notify', 0.6]]; }
   draw(t) {
@@ -105,7 +105,7 @@ export class EndCard {
     tri.rotation.set(0, this.entry === 'spin' ? (1 - c) * 9 : (1 - c) * 2.5, (1 - c) * -1.5); const sq = s > 0.5 ? Math.exp(-(s - 0.5) * 7) * Math.sin((s - 0.5) * 26) * 0.16 : 0; tri.scale.set(1 + sq, 1 - sq, 1);
     bars.forEach((b, i) => { const k = seg(s, 0.62 + i * 0.1, 1.05 + i * 0.1, E.back); b.scale.set(Math.max(k, 0.001), clamp(k * 2, 0.001), 1); });
     logo.position.set(0.0, 2.0, 0); logo.rotation.set(Math.sin(s * 1.3) * 0.09, Math.sin(s * 0.9) * 0.32, 0); this.b.o.at[1] = 2.0; this.b.update(t); this.sh.position.set(0, 2.0, -0.6); this.sh.at(s - 0.5, 12, 0.8);
-    this.icons.forEach((o, i) => { const k = seg(s, 1.0 + i * 0.05, 1.7 + i * 0.05, E.back), sd = i % 2 ? 1 : -1, row = i >> 1; const ys = [4.15, 0.75, -4.25, -4.75], xs = [1.9, 2.3, 2.25, 0.75]; o.scale.setScalar(Math.max(0.001, k * 0.56)); o.position.set(sd * lerp(0, xs[row], k), lerp(1.9, ys[row] + Math.sin(s * 1.6 + i) * 0.14, k), lerp(0, -1.4, k)); o.rotation.set(Math.sin(s * 1.1 + i) * 0.25, Math.sin(s * 1.4 + i * 2) * 0.5, sd * 0.15); });
+    this.icons.forEach((o, i) => { const k = seg(s, 1.0 + i * 0.05, 1.7 + i * 0.05, E.back), sd = i % 2 ? 1 : -1, row = i >> 1; const ys = [4.15, 0.75, -4.25, -4.75], xs = [1.9, 2.3, 2.25, 0.75]; o.visible = k > 0.001; o.scale.setScalar(Math.max(0.001, k * (o.u ? 1 : 0.56))); o.position.set(sd * lerp(0, xs[row], k), lerp(1.9, ys[row] + Math.sin(s * 1.6 + i) * 0.14, k), lerp(0, -1.4, k)); o.rotation.set(Math.sin(s * 1.1 + i) * 0.25, Math.sin(s * 1.4 + i * 2) * 0.5, sd * 0.15); });
     cam(this.s, [0, 0, 17.5 - Math.min(s, 6) * 0.12], [0, 0, 0]); st.draw3d(this.s);
     say(st, t, { in: this.t0 + 1.0, out: this.t0 + 99, y: 1030, size: 146, lines: ['إبداع *بيتحرك*'], style: 'rise', stagger: 0.12, maxW: 880 });
     say(st, t, { in: this.t0 + 1.35, out: this.t0 + 99, y: 1196, size: 58, lines: [this.tag], style: 'pop', weight: 800 });

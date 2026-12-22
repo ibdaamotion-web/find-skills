@@ -107,7 +107,7 @@ export function say(st, t, o) {
       const wx = cx - w.w / 2; cx -= w.w + sp; const s = t - o.in - idx++ * stagger - (plate ? 0.08 : 0); if (s < 0) continue;
       const p = clamp(s / 0.42); let dx = 0, dy = 0, sc = 1, rot = 0, a = clamp(s / 0.08);
       if (style === 'pop') { sc = lerp(0.3, 1, E.back(p)); dy = lerp(50, 0, E.out(p)); }
-      if (style === 'slam') { sc = lerp(3.2, 1, E.expo(clamp(s / 0.3))); a = clamp(s / 0.12); }
+      if (style === 'slam') { sc = lerp(1.5, 1, E.expo(clamp(s / 0.3))); a = clamp(s / 0.12); }
       if (style === 'rise') { dy = lerp(size * 1.1, 0, E.expo(p)); }
       if (style === 'drop') { dy = lerp(-260, 0, E.bounce(clamp(s / 0.62))); rot = lerp(-0.25, 0, E.out(p)); }
       if (style === 'slide') { dx = lerp(420, 0, E.expo(clamp(s / 0.5))); }
