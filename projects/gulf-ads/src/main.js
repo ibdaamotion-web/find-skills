@@ -1,5 +1,7 @@
 import { Stage, W, H, clamp } from './engine.js';
 import * as films from './films.js';
+import { cover } from './cover.js';
+window.cover = async id => { const l = new Image(); l.src = '/assets/logo-mark.svg'; await l.decode(); return cover(id, window.F, window.st, l); };
 window.boot = async id => {
   await Promise.all([600, 800, 900].map(async w => { const f = new FontFace('Alex', `url(/assets/Alexandria-${w}.ttf)`, { weight: String(w) }); await f.load(); document.fonts.add(f); }));
   const st = window.st = new Stage(); const F = window.F = await films[id](st); window.dur = F.dur; window.sfx = F.sfx;

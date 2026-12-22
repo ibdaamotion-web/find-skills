@@ -5,7 +5,7 @@ export { X, M, T };
 const { C, THREE, clamp, lerp, E, W, H, rng, seg, trans, say, rr, font } = X;
 export const V = id => X.voice(T[id]);
 // scenes: [[start, fn], ...]; cuts: [[time, type, colours, half-length], ...]; caps: say() options
-export const seq = (st, scs, cuts = [], caps = []) => t => { let i = 0; while (i < scs.length - 1 && t >= scs[i + 1][0]) i++; scs[i][1](t, t - scs[i][0]); caps.forEach(c => say(st, t, c)); cuts.forEach(c => trans(st, t, ...c)); };
+export const seq = (st, scs, cuts = [], caps = []) => t => { let i = 0; while (i < scs.length - 1 && t >= scs[i + 1][0]) i++; scs[i][1](t, t - scs[i][0]); if (!window.NOCAP) caps.forEach(c => say(st, t, c)); cuts.forEach(c => trans(st, t, ...c)); };
 export const fit3d = (word, width, m, depth = 0.25) => { const a = M.text3d(word, 1, 'red'), k = width / a.userData.w; return M.text3d(word, k, m, depth); };
 // drifting brand shapes behind everything so the frame never freezes
 export function motes(st, t, { n = 26, seed = 5, vx = 0, vy = -60, cols = [C.teal, C.orange, C.ink], a = 0.5, size = 1 } = {}) {
