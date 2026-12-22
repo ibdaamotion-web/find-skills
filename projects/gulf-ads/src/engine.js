@@ -72,7 +72,7 @@ export class Stage {
     this.clips.push(c); return c;
   }
   async sync() { await Promise.all(this.clips.map(async c => { if (c.want !== c.cur) { c.cur = c.want; c.img = await img(`/clips/${c.name}/${String(c.want).padStart(3, '0')}.jpg`); c.tex.image = c.img; c.tex.needsUpdate = true; } })); }
-  draw3d(s) { this.r.render(s, s.cam); this.g.drawImage(this.gl, 0, 0, W, H); }
+  draw3d(s) { if (this.dry) return; this.r.render(s, s.cam); this.g.drawImage(this.gl, 0, 0, W, H); }
   bg(color, dots = true, off = [0, 0]) {
     const g = this.g; g.fillStyle = color; g.fillRect(0, 0, W, H);
     if (dots) { g.fillStyle = dots === true ? 'rgba(22,21,20,.10)' : dots; const st = 54, ox = ((off[0] % st) + st) % st, oy = ((off[1] % st) + st) % st; for (let y = oy - st; y < H + st; y += st) for (let x = ox - st; x < W + st; x += st) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); } }
@@ -90,16 +90,17 @@ export const font = (sz, w = 900) => `${w} ${sz}px Alex`;
 export function say(st, t, o) {
   if (t < o.in || t > o.out) return;
   const g = st.g, { style = 'pop', color = C.ink, hot = C.orange, plate = null, stagger = 0.07, maxW = 900, x = W / 2, weight = 900 } = o;
-  let size = o.size || 104; const lines = o.lines.map(l => l.split(/\s+/).map(w => { const h = /^\*.*\*$/.test(w); return { s: h ? w.slice(1, -1) : w, h }; }));
+  let size = o.size || 104; const lines = o.lines.map(l => l.replace(/\*([^*]+)\*/g, (_, q) => q.split(/\s+/).map(z => `*${z}*`).join(' ')).split(/\s+/).map(w => { const h = /\*.*\*/.test(w); return { s: w.replace(/\*/g, ''), h }; }));
   g.save(); g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const measure = () => { g.font = font(size, weight); const sp = size * 0.27; for (const l of lines) { l.w = 0; for (const w of l) { w.w = g.measureText(w.s).width; l.w += w.w; } l.w += sp * (l.length - 1); } return Math.max(...lines.map(l => l.w)); };
   let mw = measure(); const lim = plate ? maxW - 90 : maxW; if (mw > lim) { size *= lim / mw; mw = measure(); }
-  const lh = size * 1.38, bh = lh * lines.length, top = o.y - bh / 2, sp = size * 0.27; let idx = 0;
+  const lh = size * 1.5, bh = lh * lines.length, top = o.y - bh / 2, sp = size * 0.27; let idx = 0;
   const ko = seg(t, o.out - 0.22, o.out, E.in), box = [x - mw / 2, top, mw, bh];
   if (plate) {
     const k = seg(t, o.in, o.in + 0.32, E.back) * (1 - ko), pw = mw + 90, ph = bh + size * 0.42; box[0] = x - pw / 2; box[1] = o.y - ph / 2; box[2] = pw; box[3] = ph;
     g.save(); g.translate(x, o.y); g.scale(k, lerp(0.6, 1, k)); g.globalAlpha = clamp(k * 1.6); g.shadowColor = 'rgba(22,21,20,.22)'; g.shadowBlur = 34; g.shadowOffsetY = 14; rr(g, -pw / 2, -ph / 2, pw, ph, 30); g.fillStyle = plate; g.fill(); g.shadowColor = 'transparent'; if (o.rule !== false) { rr(g, pw / 2 - 12, -ph / 2 + 22, 12, ph - 44, 6); g.fillStyle = C.teal; g.fill(); } g.restore();
   }
+  if (plate && (style === 'slide' || style === 'drop' || style === 'rise')) { g.beginPath(); g.rect(box[0], box[1], box[2] - 14, box[3]); g.clip(); }
   lines.forEach((l, li) => {
     let cx = x + l.w / 2; const by = top + lh * li + lh * 0.70;
     for (const w of l) {
@@ -165,3 +166,20 @@ export function shock(scene, color = C.orange) { const m = new THREE.Mesh(new TH
 export const cam = (s, p, l, roll = 0, fov) => { s.cam.position.set(...p); s.cam.up.set(0, 1, 0); s.cam.lookAt(...l); if (roll) s.cam.rotateZ(roll); if (fov) { s.cam.fov = fov; s.cam.updateProjectionMatrix(); } };
 export function project(s, v) { s.cam.updateMatrixWorld(); const p = new THREE.Vector3(...v).project(s.cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H, p.z]; }
 export const ground = (s, y = 0, op = 0.22) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({ opacity: op, color: '#161514' })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; s.add(m); return m; };
+
+// ---------- timing: words of the recorded voice ----------
+export function voice(T) { const L = T.map(l => l.words); const w = (l, i = 0) => L[l][i < 0 ? L[l].length + i : i][1]; w.end = l => L[l][L[l].length - 1][2]; return w; }
+// ---------- transitions: draw on top, scene switches exactly at t0 ----------
+export function trans(st, t, t0, type = 'bars', cols = [C.orange, C.teal, C.ink], d = 0.3) {
+  const s = (t - t0) / d; if (s < -1 || s > 1) return; const g = st.g; g.save();
+  if (type === 'bars') { const n = 6, h = H / n + 2; for (let i = 0; i < n; i++) { const o = (i % 3) * 0.13, k = clamp((s + 1 - o) / (2 - 0.26)), x = lerp(W + 80, -W * 2.1 - 80, E.io(k)); g.fillStyle = cols[i % cols.length]; rr(g, x, i * H / n - 1, W * 2.1, h, h / 2); g.fill(); } }
+  if (type === 'circle') { g.fillStyle = cols[0]; if (s < 0) { g.beginPath(); g.arc(W / 2, H / 2, 1150 * E.in(1 + s), 0, 7); g.fill(); } else { g.beginPath(); g.rect(0, 0, W, H); g.arc(W / 2, H / 2, 1150 * E.out(s), 0, 7, true); g.fill('evenodd'); } }
+  if (type === 'tri') { const k = s < 0 ? E.in(1 + s) : 1, q = s > 0 ? E.in(s) : 0; g.translate(W / 2 - q * 3400, H / 2); g.fillStyle = cols[0]; g.beginPath(); g.moveTo(lerp(W, -2600, k), 0); g.lineTo(lerp(W + 1800, 1500, k), -2400); g.lineTo(lerp(W + 1800, 1500, k), 2400); g.fill(); }
+  if (type === 'up' || type === 'down') { const sg = type === 'up' ? 1 : -1; cols.forEach((c, i) => { const k = clamp((s + 1 - i * 0.12) / (2 - 0.24)); g.fillStyle = c; const y = lerp(H + 60, -H * 1.7 - 60, E.io(k)); if (sg < 0) { g.setTransform(1, 0, 0, -1, 0, H); } rr(g, -20, y, W + 40, H * 1.7, 160); g.fill(); }); }
+  if (type === 'flash') { g.globalAlpha = 1 - Math.abs(s); g.fillStyle = cols[0]; g.fillRect(0, 0, W, H); }
+  g.restore();
+}
+export const wob = (t, a = 1, f = 1, p = 0) => Math.sin(t * f * 6.283 + p) * a;
+// squash-and-stretch pop: 0 -> 1 with overshoot, volume kept
+export function popIn(o, t, t0, s = 1, d = 0.45) { const k = clamp((t - t0) / d); if (k <= 0) { o.visible = false; return 0; } o.visible = true; const e = E.back(k), q = Math.sin(k * Math.PI * 2) * (1 - k) * 0.35; o.scale.set(s * Math.max(e * (1 - q), 0.001), s * Math.max(e * (1 + q), 0.001), s * Math.max(e * (1 - q), 0.001)); return k; }
+export const bump = (t, t0, a = 0.2, d = 7) => (t < t0 ? 0 : a * Math.exp(-(t - t0) * d) * Math.cos((t - t0) * 26));
