@@ -76,7 +76,7 @@ const TR={whip(k,d){const e=io(k),v=Math.sin(Math.PI*k)*260,[dx,dy]={l:[-1,0],r:
 // film runner
 let FILM;const shake=(t)=>{let a=0,b=0,z=0;for(const[h,m]of FILM.hits){const d=t-h;if(d>=0&&d<.5){const e=Math.exp(-d*11)*m;a+=Math.sin(d*95)*e;b+=Math.cos(d*83)*e;z+=e*.0016}}return[a,b,1+z]};
 function scene(s,t,c){x=DRY?nul:c;if(!DRY){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingQuality='high';x.fillStyle=K;x.fillRect(0,0,W,H)}const[a,b,z]=shake(t);x.save();x.translate(W/2+a,H/2+b);x.scale(z,z);x.translate(-W/2,-H/2);s.d(t,t-s.a);x.restore()}
-function draw(t){boxes=[];const S=FILM.scenes;let i=S.length-1;while(i>0&&t<S[i].a)i--;const s=S[i],n=S[i+1],pd=(s.td||.42)/2,nd=n?(n.td||.42)/2:0;
+function draw(t){if(t<0){boxes=[];x=DRY?nul:MX;FILM.cover();return}boxes=[];const S=FILM.scenes;let i=S.length-1;while(i>0&&t<S[i].a)i--;const s=S[i],n=S[i+1],pd=(s.td||.42)/2,nd=n?(n.td||.42)/2:0;
   let A,B,k;if(n&&t>n.a-nd){A=s;B=n;k=(t-n.a+nd)/(2*nd)}else if(i&&t<s.a+pd){A=S[i-1];B=s;k=(t-s.a+pd)/(2*pd)}
   if(B&&B.tr!=='cut'){scene(A,t,cA);const ba=boxes;boxes=[];scene(B,t,cB);boxes=k<.5?ba:boxes;if(k>.12&&k<.88)boxes=[];x=DRY?nul:MX;MX.setTransform(1,0,0,1,0,0);MX.globalAlpha=1;if(!DRY)TR[B.tr||'whip'](k,B.td2)}else scene(s,t,MX);
   x=DRY?nul:MX;if(FILM.hud)FILM.hud(t);caption(FILM.words,t,FILM.st,FILM.nocap)}
