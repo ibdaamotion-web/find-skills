@@ -5,8 +5,8 @@ export const COVERS = {
   ksa2: { t: 5.35, y: 365, size: 138, lines: ['وش داخل', '*العلبة؟*'], color: C.ink, hot: '#C6300B' },
   ksa3: { t: 4.6, y: 385, size: 150, lines: ['شارعك', '*يتحرك!*'] },
   uae1: { t: 1.75, y: 345, size: 210, lines: ['شوف *فوق!*'] },
-  uae2: { t: 15.3, y: 365, size: 138, lines: ['فكرة *وحدة*', 'حرّكت كل شي'] },
-  uae3: { t: 0.9, y: 345, size: 210, lines: ['لا *ترمش!*'] },
+  uae2: { t: 4.12, y: 385, size: 138, lines: ['فكرة *وحدة*', 'حرّكت كل شي'] },
+  uae3: { t: 1.3, y: 345, size: 200, lines: ['لا *ترمش!*'] },
 };
 export async function cover(id, F, st, logo) {
   const c = COVERS[id]; window.NOCAP = true; await window.frame(c.t, 0.9, false); st.boxes = []; const g = st.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
