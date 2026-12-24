@@ -1,0 +1,82 @@
+<!doctype html><html lang="ar"><meta charset="utf-8"><style>
+@font-face{font-family:Al;font-weight:400;src:url(fonts/alexandria-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:Al;font-weight:700;src:url(fonts/alexandria-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:Al;font-weight:400;src:url(fonts/alexandria-latin-400-normal.woff2);unicode-range:U+0-FF,U+2026}
+@font-face{font-family:Al;font-weight:700;src:url(fonts/alexandria-latin-700-normal.woff2);unicode-range:U+0-FF,U+2026}
+@font-face{font-family:Mx;font-style:italic;src:url(fonts/stix-two-text-latin-600-italic.woff2)}
+@font-face{font-family:Mx;font-style:normal;src:url(fonts/stix-two-text-latin-600-normal.woff2)}
+:root{--ink:#f2efe6;--dim:#9aa3b5;--red:#ff5a4f;--grn:#4fd68a;--cy:#5fd0f5;--gold:#ffc94d}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#07090f;color:var(--ink);font-family:Al}
+#s{position:absolute;inset:0;padding:250px 80px 300px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+background:radial-gradient(ellipse 900px 800px at 50% 47%,#151d33 0,#0b101d 55%,#07090f 100%)}
+#s.black{background:#030407}#s.open{justify-content:center;gap:110px}#s.open h1 small{font-size:52px;color:#c3cad8}
+h1{font-size:74px;line-height:1.45;font-weight:700;text-align:center;direction:rtl;text-wrap:balance}
+h1 small{display:block;font-size:46px;font-weight:400;color:var(--dim);margin-top:18px;line-height:1.5}
+svg.fig{display:block;width:920px;flex:none;overflow:visible}
+.m{font-family:Mx;font-style:italic;direction:ltr;display:flex;align-items:center;justify-content:center;gap:26px;font-size:110px;line-height:1.15;white-space:nowrap}
+.m i,.m sup,.m b{font-weight:600}.m b,.m sup{font-style:normal}.m sup{font-size:.55em;position:relative;top:-.12em;margin-left:.06em;vertical-align:super;line-height:0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:76px}.fr u{display:block;height:5px;width:140px;background:var(--ink);border-radius:3px}
+.foot{display:flex;flex-direction:column;align-items:center;gap:44px;min-height:180px;justify-content:center}
+.box{border:4px solid var(--gold);border-radius:28px;padding:26px 54px 34px;box-shadow:0 0 70px #ffc94d38}
+.r{color:var(--red)}.g{color:var(--grn)}.c{color:var(--cy)}.y{color:var(--gold)}
+svg text{font-family:Mx;font-style:italic;font-size:54px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg text.n{font-style:normal}
+</style><body><div id="s"></div><script>
+const n=+new URLSearchParams(location.search).get('n')||1;
+const K={ink:'#f2efe6',dim:'#9aa3b5',r:'#ff5a4f',g:'#4fd68a',c:'#5fd0f5',y:'#ffc94d'};
+const defs=`<defs><filter id="gl" x="-60%" y="-60%" width="220%" height="220%" filterUnits="objectBoundingBox"><feGaussianBlur stdDeviation="11"/></filter></defs>`;
+const L=(a,b,c=K.ink,w=7,x='')=>`<path d="M${a}L${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" ${x}/>`;
+// glow drawn as wide translucent strokes so perfectly vertical/horizontal lines glow too
+const G=(a,b,c,w=9)=>L(a,b,c,w*4.2,'opacity=".09"')+L(a,b,c,w*2.4,'opacity=".18"')+L(a,b,c,w);
+const T=(x,y,s,c=K.ink,z=54,k='')=>`<text x="${x}" y="${y}" style="fill:${c};font-size:${z}px" class="${k}">${s}</text>`;
+const P=(p,f,o=.2,st='none',x='')=>`<polygon points="${p.map(q=>q.join()).join(' ')}" fill="${f}" fill-opacity="${o}" stroke="${st}" stroke-width="7" stroke-linejoin="round" ${x}/>`;
+const dot=(p,c=K.ink,r=10)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}"/>`;
+const svg=(h,b)=>`<svg class="fig" viewBox="0 0 920 ${h}" height="${h}">${defs}${b}</svg>`;
+// true 4-9-6 triangle: AD=4u DC=9u BD=6u
+const geo=(u,x,y)=>({A:[x,y],D:[x+4*u,y],C:[x+13*u,y],B:[x+4*u,y-6*u],u});
+const unit=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/d,(b[1]-a[1])/d]};
+const ra=(o,p,q,s,c=K.ink)=>{const a=unit(o,p),b=unit(o,q);return`<path d="M${o[0]+a[0]*s},${o[1]+a[1]*s}L${o[0]+(a[0]+b[0])*s},${o[1]+(a[1]+b[1])*s}L${o[0]+b[0]*s},${o[1]+b[1]*s}" fill="none" stroke="${c}" stroke-width="5"/>`};
+const ang=(o,p,q,r,c,f=1)=>{const a=unit(o,p),b=unit(o,q);const s=(a[0]*b[1]-a[1]*b[0])>0?1:0;return`<path d="M${o}L${o[0]+a[0]*r},${o[1]+a[1]*r}A${r},${r} 0 0 ${s} ${o[0]+b[0]*r},${o[1]+b[1]*r}Z" fill="${c}" fill-opacity="${.55*f}" stroke="${c}" stroke-width="4"/>`};
+const names=(g,d=1)=>T(g.A[0]-42,g.A[1]+8,'A')+T(g.C[0]+42,g.C[1]+8,'C')+T(g.B[0],g.B[1]-48,'B')+(d?T(g.D[0],g.D[1]+52,'D'):'');
+const semi=g=>`<path d="M${g.A}A${6.5*g.u},${6.5*g.u} 0 0 1 ${g.C}" fill="none" stroke="${K.dim}" stroke-width="3" stroke-dasharray="4 16" stroke-linecap="round" opacity=".55"/>`;
+const eq=`<div class="m box"><span><i class="r">BD</i><sup class="r">2</sup></span><b>=</b><i class="g">AD</i><b>×</b><i class="c">DC</i></div>`;
+const S={
+1(){const g=geo(60,70,520);const t=.66,p=[g.B[0]+(g.C[0]-g.B[0])*t,g.B[1]+(g.C[1]-g.B[1])*t];
+ let dust='';for(let i=0;i<46;i++){const a=(i*137.5)*Math.PI/180,r=10+((i*53)%97);dust+=`<circle cx="${p[0]+Math.cos(a)*r}" cy="${p[1]+Math.sin(a)*r*.8+r*.35}" r="${1.5+i%4*.9}" fill="${K.y}" opacity="${(1-r/115).toFixed(2)}"/>`}
+ const v=unit(g.B,g.C),deg=-52;
+ const pencil=`<g transform="translate(${p}) rotate(${deg})"><path d="M0,0L46,-19L46,19Z" fill="#e9cfa2"/><path d="M0,0L17,-7L17,7Z" fill="#fff"/><rect x="46" y="-19" width="190" height="38" fill="#ffc94d"/><rect x="46" y="-6" width="190" height="12" fill="#e0a52a"/><rect x="236" y="-19" width="22" height="38" fill="#b9c0cc"/><rect x="258" y="-19" width="34" height="38" rx="10" fill="#ff7d74"/></g>`;
+ return['black open',`<h1>تفتكر إن نظرية إقليدس<br>مجرد <span class="y">قانون</span>؟</h1>`,svg(620,G(g.C,g.A,K.ink)+G(g.A,g.B,K.ink)+G(g.B,p,K.ink)+L(p,g.C,K.dim,3,'stroke-dasharray="3 15" opacity=".6"')+dust+dot(p,K.y,13)+pencil),`<h1><small>استنى وشوف الفكرة…</small></h1>`]},
+2(){const g=geo(60,70,560);const e=[g.D[0],g.D[1]-70];
+ return['open',`<h1>نزّلنا <span class="r">الارتفاع</span> على الوتر</h1>`,svg(690,semi(g)+P([g.A,g.B,g.C],K.ink,.05,K.ink)+ra(g.B,g.A,g.C,36,K.y)+ra(g.D,g.C,g.B,36,K.y)+G(g.B,g.D,K.r,10)
+ +dot(g.B,K.r,13)+`<g transform="translate(${g.D[0]},${g.D[1]})"><path d="M-9,-84H9V-70C30,-66 34,-46 26,-30L0,0L-26,-30C-34,-46 -30,-66 -9,-70Z" fill="${K.y}" stroke="#8a5f0c" stroke-width="3"/><path d="M-28,-46H28" stroke="#8a5f0c" stroke-width="4"/></g>`+names(g)),
+ `<h1><small>فإيه العلاقة بين أجزاء المثلث؟</small></h1>`]},
+3(){const g=geo(60,70,560),u=60,D=g.D;const M=[D[0],D[1]-4*u],N=[D[0]+6*u,D[1]];
+ const am=[(g.A[0]+D[0])/2,0];
+ return['open',`<h1>مثلثين… <span class="y">نفس الشكل</span><small>بس بحجم مختلف</small></h1>`,svg(690,
+ P([D,g.B,g.C],K.c,.16,K.c)+P([g.A,g.B,D],K.g,.05,K.g,'stroke-dasharray="4 16" stroke-linecap="round" opacity=".75"')
+ +P([D,M,N],K.g,.38,K.g)+ang(M,D,N,58,K.y)+ang(g.B,D,g.C,58,K.y)+ang(g.A,D,g.B,58,K.y,.45)
+ +`<path d="M${D[0]-150},${D[1]-300}A335,335 0 0 1 ${D[0]-28},${D[1]-334}" transform="translate(-58,-92)" fill="none" stroke="${K.y}" stroke-width="7" stroke-linecap="round"/><path d="M-26,-17L2,0L-23,21" transform="translate(${D[0]-86},${D[1]-426}) rotate(-8)" fill="none" stroke="${K.y}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`
+ +names(g)),`<h1><small>لفّ الصغير… وكبّره… يبقى هو الكبير بالظبط</small></h1>`]},
+4(){const g=geo(56,96,440);
+ return['',`<h1>وده سر القانون</h1>`,svg(520,P([g.A,g.B,g.C],K.ink,.05,K.ink)+ra(g.D,g.C,g.B,32,K.y)+G(g.A,g.D,K.g,13)+G(g.D,g.C,K.c,13)+G(g.B,g.D,K.r,13)+names(g)),
+ `<div class="foot" style="gap:70px"><div class="m" style="gap:36px"><span class="fr"><i class="g">AD</i><u></u><i class="r">BD</i></span><b style="font-size:76px">=</b><span class="fr"><i class="r">BD</i><u></u><i class="c">DC</i></span></div>${eq}</div>`]},
+5(){const u=50,k=46,g=geo(50,135,375),y0=505;let q='';
+ const grid=(x,y,w,h,f)=>{let s='';for(let i=0;i<w;i++)for(let j=0;j<h;j++)s+=`<rect x="${x+i*k+2.5}" y="${y+j*k+2.5}" width="${k-5}" height="${k-5}" rx="7" fill="${f}" fill-opacity=".85"/>`;return s};
+ const x2=478,y2=y0+92;
+ q+=grid(30,y0,6,6,K.r)+grid(x2,y2,9,4,'#dfe5f0');
+ q+=L([x2-14,y2+6],[x2-14,y2+4*k-6],K.g,10)+L([x2+6,y2-14],[x2+9*k-6,y2-14],K.c,10)+T(x2-44,y2+2*k,'4',K.g,54,'n')+T(x2+4.5*k,y2-52,'9',K.c,54,'n');
+ q+=T(368,y0+3*k,'=',K.ink,80,'n')+T(168,y0+330,'6 × 6 = 36',K.r,54,'n')+T(x2+4.5*k,y0+330,'4 × 9 = 36',K.ink,54,'n');
+ return['',`<h1>لو القطعتين <span class="g">4</span> و <span class="c">9</span><br>الارتفاع كام؟</h1>`,svg(870,P([g.A,g.B,g.C],K.ink,.05,K.ink)+ra(g.D,g.C,g.B,28,K.y)+G(g.A,g.D,K.g,11)+G(g.D,g.C,K.c,11)+G(g.B,g.D,K.r,11)+names(g)
+ +T(g.A[0]+2*u,g.A[1]+50,'4',K.g,60,'n')+T(g.D[0]+4.5*u,g.A[1]+50,'9',K.c,60,'n')+T(g.D[0]+38,g.D[1]-3*u,'6',K.r,60,'n')+q),
+ `<div class="m box" style="font-size:96px"><i class="r">BD</i><b>=</b><b class="r">6</b></div>`]},
+6(){const cx=460;const g=geo(29,cx-6.5*29,400);let rays='';for(let i=0;i<13;i++){const a=(-210+i*20)*Math.PI/180;rays+=L([cx+Math.cos(a)*302,340+Math.sin(a)*302],[cx+Math.cos(a)*(i%2?328:346),340+Math.sin(a)*(i%2?328:346)],K.y,9)}
+ return['',`<h1>افهمها مرة…<br><span class="y">ومش هتنساها</span></h1>`,svg(800,`<defs><radialGradient id="b"><stop offset="0" stop-color="#ffc94d" stop-opacity=".34"/><stop offset="1" stop-color="#ffc94d" stop-opacity="0"/></radialGradient></defs><circle cx="${cx}" cy="340" r="450" fill="url(#b)"/>`+rays
+ +`<path d="M${cx-95},640C${cx-95},560 ${cx-270},500 ${cx-270},335A270,270 0 0 1 ${cx+270},335C${cx+270},500 ${cx+95},560 ${cx+95},640Z" fill="#ffc94d" fill-opacity=".09" stroke="${K.y}" stroke-width="8" stroke-linejoin="round"/>`
+ +[668,702,736].map((y,i)=>L([cx-88+i*12,y],[cx+88-i*12,y],'#b9c0cc',18)).join('')
+ +L([cx-50,630],g.A,K.y,4)+L([cx+50,630],g.C,K.y,4)
+ +G(g.A,g.B,K.ink,7)+G(g.B,g.C,K.ink,7)+G(g.A,g.D,K.g,9)+G(g.D,g.C,K.c,9)+G(g.B,g.D,K.r,9)),
+ `<div class="foot">${eq}<h1 style="font-size:48px">أ/ عمرو الكفافي</h1></div>`]}
+};
+const [c,h,f,b]=S[n]();s.className=c;s.innerHTML=h+f+b;
+</script></body></html>
