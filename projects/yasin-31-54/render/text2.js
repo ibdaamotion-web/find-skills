@@ -8,7 +8,7 @@ const T=(p,k,rg)=>`<div class=stage style="top:${p==1?500:560}px;height:760px;ju
 const Hd=(p,k)=>`<div class=stage style="top:${p==1?306:330}px">${nm(p==1?80:74,p==1?0:220,k)}</div>`;
 const W=(c,k)=>{const m=M[c.n];return `<span id=q>`+m.words.slice(c.a-1,c.b).map(w=>`<i data-h="${w.hafs}">${w.ch}</i>`).join(' ')+`</span>`+(c.last?` <i style="color:${k[0]}">${m.end.find(e=>e[0]=='end')[1]}</i>`:'')};
 const v=(c,z)=>c.p==1?`<div class=stage style="top:500px;height:700px;justify-content:center"><div class="v t" style="font-size:${z}px;line-height:1.72;color:#fffaf0;text-shadow:0 0 28px #f2c86a66,0 3px 12px #000b">${W(c,G)}</div></div>`
-:`<div class=stage style="top:640px;height:830px;justify-content:flex-end"><div class="v t" style="font-size:${z-4}px;line-height:1.72;color:#ffeed2;text-shadow:0 2px 6px #000,0 0 34px #000">${W(c,K)}</div></div>`;
+:`<div class=stage style="top:500px;height:700px;justify-content:center"><div class="v t" style="font-size:${z-4}px;line-height:1.72;color:#ffeed2;text-shadow:0 2px 6px #000,0 0 34px #000">${W(c,K)}</div></div>`;
 (async()=>{const b=await chromium.launch(),g=await b.newPage({viewport:{width:1080,height:1920}});let bad=0;const box=JSON.parse(fs.readFileSync('box.json'));
 const only=process.argv[2]&&process.argv[2].split(',');
 const draw=async h=>{fs.writeFileSync('p2.html',`<meta charset=utf8><style>${css}</style>${h}`);await g.goto('file://'+process.cwd()+'/p2.html');await g.evaluate(()=>document.fonts.ready);
