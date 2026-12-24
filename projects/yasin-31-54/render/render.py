@@ -70,7 +70,7 @@ def light(t):
     if a1>a0 and b1>b0:L[a0:a1,b0:b1]+=o*k[a0-Y+n:a1-Y+n,b0-X+n:b1-X+n]
   return L[...,None]
 gr=[rng.normal(0,1.5,(H,W,1)).astype(np.float32) for _ in range(6)]
-ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709:out_range=tv',out],stdin=subprocess.PIPE)
+ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709:out_range=tv',out],stdin=subprocess.PIPE)
 for i in range(round(t0*FPS),round(min(t1,DUR)*FPS)):
   t=i/FPS;k=ss((t-sw+1.2)/2.4)
   f=base(0,t) if k<=0 else base(1,t) if k>=1 else base(0,t)*(1-k)+base(1,t)*k
