@@ -12,6 +12,7 @@ for k,(i,c) in enumerate(cs):
   nx=cs[k+1][1]['s'] if k+1<len(cs) else END
   items.append(('c%d'%i,c['s']-.25,min(nx-.27,c['e']+1.6)))
 items.append(('t%d'%p,END+.5,DUR-.6))
+items.append(('h%d'%p,3.9,END+.4))
 cache={}
 def img(n):
   if n not in cache:
@@ -19,7 +20,7 @@ def img(n):
     y0,y1=max(0,int(B[n][0])-70),min(H,int(B[n][1])+70)
     m=np.zeros((H//4,W//4),np.float32);cv2.rectangle(m,(8,int(B[n][0]/4)-8),(W//4-8,int(B[n][1]/4)+8),1,-1)
     m=cv2.resize(cv2.GaussianBlur(m,(0,0),14),(W,H))[...,None]
-    if len(cache)>3:cache.pop(next(iter(cache)))
+    if len(cache)>4:cache.pop(next(iter(cache)))
     cache[n]=((a[...,:3]*al)[y0:y1],al[y0:y1],y0,y1,m)
   return cache[n]
 S=1.10;bw,bh=int(W*S*1.02),int(H*S*1.02)
@@ -79,7 +80,7 @@ for i in range(round(t0*FPS),round(min(t1,DUR)*FPS)):
   f+=col*light(t)*(1-mask)+col*shafts(t)*(.17 if p==1 else .24)*(1-.6*mask)
   for n,s,e in act:
     pm,al,y0,y1,_=img(n);o=ss((e-t)/.35)
-    if p==1 or n[0]=='t':
+    if p==1 or n[0] in 'th':
       w=ss((t-s)/.6)*o;f[y0:y1]=f[y0:y1]*(1-al*w)+pm*w
     else: # right-to-left soft wipe
       e0=(1-ss((t-s)/.9))*(W+240)-240;w=np.clip((xx[y0:y1]-e0)/240,0,1)[...,None]*o
