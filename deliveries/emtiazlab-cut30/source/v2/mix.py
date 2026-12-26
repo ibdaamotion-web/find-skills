@@ -18,10 +18,10 @@ def hum(d,f1,f2,g,a=.15):
 subprocess.run('ffmpeg -v error -y -i ../h/h.mp4 -ac 1 -ar 48000 hk.wav',shell=True);e=rd('hk.wav');n=int(HIT*SR);x=np.arange(n)/SR
 H=[(0,1.5),(.45,3.3),(.85,5.2),(1.15,6.1),(1.6,6.85),(1.83,7.42)];src=np.interp(x,*zip(*H));sp=np.convolve(src,np.ones(9600)/9600,'same');src[4800:-4800]=sp[4800:-4800]
 rt=1.0+.55*x/HIT;en=np.interp((1.2*SR+np.cumsum(rt))%(4.2*SR),np.arange(len(e)),e)   # engine rising with the danger
-A(stereo(en*np.linspace(.55,1,n)*np.minimum(1,(HIT-x)/.01))*.85,0)
+A(stereo(en*np.linspace(1.5,1.25,n)*np.minimum(1,(HIT-x)/.01))*.85,0)
 t=tt(.98);hp_=sum(np.sign(np.sin(2*np.pi*q*(1+.05*t/.98)*t))*.5 for q in(311,370,466));A(lp(hp_,2600)*np.minimum(1,t/.03)*np.minimum(1,(.98-t)/.01)*np.linspace(.12,.42,len(t)),.85,rv=.12)
-A(whoosh(1.0,180,5000,.8,0,0,.97),.83);A(impact(1.5),HIT);A(thump(1.2,40),HIT);A(stamp(.8),HIT+.01)
-A(tear(.5,1.5),RIP-.06);A(whoosh(.45,500,4500,.55,-.5,.5,.4),RIP)
+A(whoosh(1.0,180,5000,.8,0,0,.97),.83);A(impact(.75),HIT);A(thump(.6,45),HIT);A(stamp(.4),HIT+.01)
+A(tear(.5,1.1),RIP-.06);A(whoosh(.45,500,4500,.55,-.5,.5,.4),RIP)
 P(thump(.7),1.0);P(whoosh(1.2,250,1800,.25,-.3,.3,.4),1.1);P(stamp(.55),2.28);P(impact(.5),2.3)
 P(whoosh(1.0,300,5500,.5,.3,0,.9),2.9);P(impact(.8),4.12);P(tear(.12,.35),4.95);P(whoosh(.45,3500,500,.3,.4,-.4,.3),5.05)
 P(stamp(.22),7.06);P(whoosh(.5,500,200,.4,0,0,.7),7.3);P(thump(1.0,60),7.72);P(stamp(.35),7.72)
