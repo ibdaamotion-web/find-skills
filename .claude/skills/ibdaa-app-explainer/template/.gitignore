@@ -1,0 +1,10 @@
+node_modules/
+frames/
+seq/
+stills/
+caps/
+hook/
+cues.json
+mix_*.wav
+*.mp4
+assets/*.png

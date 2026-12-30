@@ -57,6 +57,7 @@ Rules:
 - **Whisper / faster-whisper** (open-source): Arabic transcription → SRT captions.
 - **Audacity**: VO cleanup. Music/SFX: YouTube Audio Library, Pixabay Music, Freesound (check license).
 - **Blender** (3D, product shots), **Inkscape** (vector), **Krita / GIMP** (raster), **Natron** (compositing).
+- Mobile-app videos: use the `ibdaa-app-explainer` skill (approved 3D-phone style, ready engine).
 - Code-driven motion graphics (Claude can build these fully): **Remotion**, **HyperFrames**, HTML + GSAP rendered with Playwright + FFmpeg, **Manim** for explainers.
 
 ## 6. Quality check before delivery

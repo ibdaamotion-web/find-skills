@@ -35,6 +35,7 @@ npx skills add <owner/repo> -g -y      # تثبيت عام لكل المشاري
 |---|---|
 | `ibdaa-motion-brand` | هوية «إبداع بيتحرك» كاملة: الألوان والنسب، خط Alexandria، اللوجو SVG، نبرة الكلام، **وقالب بورد فيسبوك 1080×1350** بيطلع PNG بأمر واحد |
 | `ibdaa-studio-workflow` | خط الإنتاج: من البريف → أفكار → سكريبت → **برومبتات Flow دقيقة لكل شوت** → **سكريبت صوت ElevenLabs** → مونتاج ببرامج مجانية → مراجعة جودة → البورد |
+| `ibdaa-app-explainer` | ستايل فيديوهات الأبلكيشن بتاعنا: موبايل 3D طاير، هوك انفجار، كروت وأيقونات 3D، ظهور اللوجو، مؤثرات صوت، نهاية المتجر والكفر — **بمحرك جاهز** بنغيّر فيه المحتوى بس |
 
 رسم البورد:
 ```bash
@@ -146,7 +147,7 @@ npx skills add iart-ai/freelance-motion-skills  # شغل العملاء
 
 | المجال | السكيلز |
 |---|---|
-| الهوية والإنتاج والسوشيال (بتوعنا) | `ibdaa-motion-brand`, `ibdaa-studio-workflow`, `ibdaa-social-media`, `ibdaa-audio-engineer` (هندسة صوت بـ FFmpeg), `ibdaa-media-understanding` (أشوف الفيديو وأفرّغ الصوت بـ Whisper) |
+| الهوية والإنتاج والسوشيال (بتوعنا) | `ibdaa-motion-brand`, `ibdaa-studio-workflow`, `ibdaa-app-explainer`, `ibdaa-social-media`, `ibdaa-audio-engineer` (هندسة صوت بـ FFmpeg), `ibdaa-media-understanding` (أشوف الفيديو وأفرّغ الصوت بـ Whisper) |
 | المونتاج | `ffmpeg-skill` |
 | موشن بالكود — Remotion | `remotion-best-practices`, `remotion-create`, `remotion-captions`, `remotion-markup`, `remotion-multimedia`, `remotion-maps`, `remotion-render`, `remotion-studio`, `remotion-docs`, `remotion-license`, `remotion-video` |
 | موشن بالكود — HyperFrames | `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `style-sampling`, `reverse-any-video`, `slideshow` |

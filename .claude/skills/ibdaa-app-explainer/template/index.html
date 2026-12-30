@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic-wght-normal.woff2);font-weight:200 1000;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FEFF}
+@font-face{font-family:Cairo;src:url(fonts/cairo-latin-wght-normal.woff2);font-weight:200 1000;unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#000}#c,#wh,#tx{position:absolute;inset:0;width:1080px;height:1920px}#wh{background:radial-gradient(circle at 50% 52%,#fff,#fff3d0);opacity:0}
+.cap{position:absolute;left:60px;right:60px;text-align:center;direction:rtl;font:900 98px/1.32 Cairo;transform-origin:50% 50%}
+.cap i{font-style:normal}.cap small{font-size:88px;font-weight:800}.cap .l{font-size:112px}.cap .xl{font-size:158px;line-height:1.25}.cap .xxl{font-size:270px;line-height:1.2}
+.night .cap{color:#fff;text-shadow:0 6px 0 #0005,0 0 46px #21c4ea99}.night i,.night .xxl{color:#ffc93c}.night .xxl{text-shadow:0 10px 0 #7a4600,0 0 90px #ff9d00}
+.day .cap{color:#0b2f3b;text-shadow:0 0 26px #fff,0 0 60px #fffc}.day i{color:var(--main)}.day .au{color:#e08900}.day .rd{color:#d8264f}.day .gr{color:#0a8f45}
+.cap .name{font-size:180px;line-height:1.1;color:var(--main)}.cap .tag{font-size:54px;font-weight:800}.cap .cta{font-size:80px}
+.film .cap{text-shadow:0 7px 0 #0009,0 0 34px #000c,0 0 80px #0009!important}
+</style><canvas id=c></canvas><div id=wh></div><div id=tx></div>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type=module>import('./engine.js').catch(e=>{console.error('error',e.message,e.stack);window.failed=e.message})</script>
