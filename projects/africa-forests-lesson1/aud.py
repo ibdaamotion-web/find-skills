@@ -131,6 +131,7 @@ sp=np.convolve(np.abs(s).max(1)[::48],np.ones(5)/5,"same");sl=np.repeat(np.minim
 # gentle dip in the speech band under the voice
 def dip(x,k):return x-k*d*bp(x,500,3800,1)
 Ms=dip(m,.55)*(.42*(1-.58*d));Ss=dip(s*sl,.3)*(.56*(1-.42*d));As=dip(a,.35)*(.85*(1-.4*d))
+Ms=Ms*0  # no music (client request)
 mix=V+Ms+Ss+As
 Q=lambda x:bp(x,300,4000)[:,0]
 h=4800;v_=np.sqrt((Q(V)[:N//h*h].reshape(-1,h)**2).mean(1));r_=np.sqrt((Q(Ms+Ss+As)[:N//h*h].reshape(-1,h)**2).mean(1));sel=v_>.03
