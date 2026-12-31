@@ -1,0 +1,12 @@
+import * as THREE from 'three';import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';import {SVGLoader} from 'three/examples/jsm/loaders/SVGLoader.js';
+const rr=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2,P=Math.PI;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-P/2,0);s.lineTo(x+w,y+h-r);s.absarc(x+w-r,y+h-r,r,0,P/2);s.lineTo(x+r,y+h);s.absarc(x+r,y+h-r,r,P/2,P);s.lineTo(x,y+r);s.absarc(x+r,y+r,r,P,1.5*P);const q=s.getPoints(28).filter((p,i,a)=>!i||p.distanceTo(a[i-1])>1e-4);if(q[0].distanceTo(q[q.length-1])<1e-4)q.pop();return new THREE.Shape(q)};
+window.go=async(svg,rx,ry,rz,k)=>{const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(1000,1000);document.body.appendChild(R.domElement);R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(26,1,.1,100);C.position.z=6.6;S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;S.environmentIntensity=.42;
+const d=new THREE.DirectionalLight(0xffffff,2.1);d.position.set(-2.2,3.4,5);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.radius=7;Object.assign(d.shadow.camera,{left:-2,right:2,top:2,bottom:-2});S.add(d);
+const M=(c,r=.25)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:1,clearcoatRoughness:.12});
+const g=new THREE.Group();S.add(g);const E=(s,dp,b,n=10)=>new THREE.ExtrudeGeometry(s,{depth:dp,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:n,curveSegments:32});
+const rim=new THREE.Mesh(E(rr(2.22,2.22,.55),.34,.09),M(0xffffff,.2));rim.position.z=-.5;g.add(rim);
+const t=new THREE.Mesh(E(rr(2.02,2.02,.47),.2,.08),M(0x1d6e5e,.24));t.position.z=-.12;t.receiveShadow=true;g.add(t);
+const sh=[];for(const p of new SVGLoader().parse(svg).paths){if(p.userData.style.fill==='none')continue;for(const s of SVGLoader.createShapes(p))sh.push([s,p.userData.style.fill])}
+const G=new THREE.Group(),sc=k||.074;sh.forEach(([s,f],i)=>{const m=new THREE.Mesh(E(s,3.4,.4,8),M(/c6f432/i.test(f)?0xb4f000:0xffffff,.22));if(/c6f432/i.test(f))m.position.z=.9;m.castShadow=true;G.add(m)});G.scale.set(sc,-sc,sc);const v=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);G.position.set(-(v[0]+v[2]/2)*sc,(v[1]+v[3]/2)*sc,.16);
+G.traverse(o=>{if(o.material)o.material.side=THREE.DoubleSide});g.add(G);g.rotation.set(rx,ry,rz);R.render(S,C);return[R.domElement.toDataURL(),sh.length]};

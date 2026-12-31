@@ -11,3 +11,4 @@
 .tk{width:84px;height:84px;border-radius:26px;background:#2E7F70;display:grid;place-items:center;flex:none}.tk svg{width:52px;fill:none;stroke:#C6F432;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .gr{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.5;pointer-events:none}
 .ft{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(#174c4100,#174c41e6)}
+.ic{filter:drop-shadow(0 34px 34px #0b2a2266) drop-shadow(0 6px 8px #0b2a2240)}.lb{width:260px;text-align:center;direction:rtl;color:#fff;font-weight:900;font-size:44px;line-height:1.35}.ft{height:620px!important;background:linear-gradient(#123f3500,#123f35f2 58%,#0f362e)!important}

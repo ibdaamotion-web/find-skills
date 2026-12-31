@@ -5,15 +5,16 @@ const PAN=`<svg class=pan viewBox="0 0 8640 1920"><defs><linearGradient id=a x1=
 const im=(f,w,x,y,c='pp',s='')=>`<img class="a ${c}" src=${f}.png style="width:${w}px;left:${x}px;top:${y}px;${s}">`;
 const ck='<div class=tk><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></div>';
 const fl=(k,v,x,y,r,c='',i=ck)=>`<div class="fl ${c}" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${i}<div><div class="k t">${k}</div><div class="v t">${v}</div></div></div>`;
+const ic=(k,w,x,y,l='')=>im('i_'+k,w,x,y,'ic')+(l?`<div class="a lb t" style="left:${x+w/2-130}px;top:${y+w+6}px">${l}</div>`:'');
 const D=[
-[['أكاديميتك كلها','في تطبيق واحد'],960,im('w_foot',800,500,803)+im('w_basket',920,-262,966)+'<div class=ft></div>'+im('p1',570,255,556,'ph')],
-[['الحضور والغياب','بضغطة واحدة'],960,im('p2',660,430,572,'ph')+im('w_coach',800,-215,980)+fl('حضور النهاردة','18 من 20',610,1660,-4)],
-[['الاشتراكات قدامك','أول بأول'],960,im('p3',660,0,590,'ph')+im('w_manager',760,425,1054)+fl('دفعوا الشهر ده','85 لاعب',44,1690,4)],
-[['ملف كامل','لكل لاعب ومدرب'],960,im('p4',660,0,590,'ph')+im('w_volley',800,400,1030)+fl('مهارات اللاعب','بالأرقام',44,1690,4)],
+[['أكاديميتك كلها','في تطبيق واحد'],960,im('w_foot',800,500,803)+im('w_basket',920,-262,966)+'<div class=ft></div>'+im('p1',530,275,548,'ph')+ic('att0',218,30,1578,'الحضور')+ic('sub0',218,297,1578,'الاشتراكات')+ic('cup0',218,564,1578,'البطولات')+ic('bag0',218,831,1578,'المتجر')],
+[['الحضور والغياب','بضغطة واحدة'],960,im('p2',660,430,572,'ph')+im('w_coach',800,-215,980)+ic('att',370,46,585)+fl('حضور النهاردة','18 من 20',610,1660,-4)],
+[['الاشتراكات قدامك','أول بأول'],960,im('p3',660,0,590,'ph')+im('w_manager',760,425,1054)+ic('sub',370,672,600)+fl('دفعوا الشهر ده','85 لاعب',44,1690,4)],
+[['ملف كامل','لكل لاعب ومدرب'],960,im('p4',660,0,590,'ph')+im('w_volley',800,400,1030)+ic('prof',370,672,600)+fl('مهارات اللاعب','بالأرقام',44,1690,4)],
 [['يا كابتن..','ده كارتك'],600,'<div id=g></div>'],
-[['من القرعة','للكأس'],690,im('p6',680,400,622,'ph')+im('w_cup',620,-50,1010)],
-[['الجدول والنتائج','لحظة بلحظة'],960,im('p7b',600,470,590,'ph')+im('p7a',600,20,665,'ph')+im('w_balls',640,250,1450)],
-[['متجر أكاديميتك','بمنتجاتك وأسعارك'],960,im('w_shirt',620,-150,600,'pp','transform:rotate(-12deg)')+im('w_bag',640,590,1300,'pp','transform:rotate(5deg)')+im('p8',590,270,550,'ph')+im('w_boots',620,-40,1500,'pp','transform:rotate(-5deg)')]];
+[['من القرعة','للكأس'],690,im('p6',680,400,622,'ph')+im('w_cup',600,-50,1050)+ic('draw',370,36,640)],
+[['الجدول والنتائج','لحظة بلحظة'],960,im('p7b',600,470,590,'ph')+im('p7a',600,20,665,'ph')+im('w_balls',600,440,1480)+ic('tab',370,34,1500)],
+[['متجر أكاديميتك','بمنتجاتك وأسعارك'],960,im('w_shirt',620,-230,640,'pp','transform:rotate(-12deg)')+im('w_bag',640,590,1300,'pp','transform:rotate(5deg)')+im('p8',590,215,550,'ph')+ic('bag',350,712,560)+im('w_boots',620,-40,1500,'pp','transform:rotate(-5deg)')]];
 const N=['01-academy','02-attendance','03-subscriptions','04-profiles','05-player-card','06-draw-to-cup','07-table-results','08-store'];
 (async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const only=process.argv.slice(2).map(Number);const cardcss=fs.readFileSync('s5.html','utf8').match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\.rays\{[^}]*\}/,'');const cardjs=fs.readFileSync('s5.html','utf8').match(/g\.innerHTML[\s\S]*?(?=<\/script>)/)[0];
 await Promise.all([0,1,2,3].map(async w=>{for(let i=w;i<8;i+=4){if(only.length&&!only.includes(i+1))continue;const[h,mx,s]=D[i];
