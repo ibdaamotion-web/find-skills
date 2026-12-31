@@ -25,16 +25,13 @@ N=2048;I=shadow(gr(N,N),bev(N,N,N*.6/23.6,N/2,N/2,[(P[1],WH),(P[2],WH),(P[4],LM)
 rc(I,N*.21).save(OUT+'/SportXHub-Icon-2048.png')
 for s in(1024,512):I.resize((s,s),Image.LANCZOS).save(OUT+f'/SportXHub-GooglePlay-{s}.png')
 def word(w,h,S,sh,x):return bev(w,h,S,w/2,h/2,[(P[0],sh),(P[1],x),(P[2],x),(P[3],sh),(P[4],LM)])
-# wordmark: S and H are ALWAYS the dark app green; X is white, so it needs a mint plate
-def mint(w,h):
-    y,x=np.mgrid[0:h,0:w].astype(np.float32);k=((x/w+y/h)/2)[...,None];m=np.array(M);v=m*1.06*(1-k)+m*.88*k+np.random.default_rng(2).uniform(-.5,.5,(h,w,1));return Image.fromarray(v.clip(0,255).astype(np.uint8))
-W,H=4000,1760
-rc(shadow(mint(W,H),word(W,H,W*.74/80,G,WH),36,34,.42).convert('RGB'),440).save(OUT+'/SXH-Mint-Plate.png')
+# wordmark: S and H are ALWAYS the dark app green
 for n,x in(('WhiteX',WH),('LightBG',G)):
     t=word(4000,1300,4000*.94/80,G,x);t.crop(t.getchannel('A').getbbox()).save(OUT+f'/SXH-Transparent-{n}.png')
-# DEFAULT set: white background, green letters, lime dot. X icon + square SXH icon
-def white(S,parts):return shadow(Image.new('RGB',(N,N),WH),bev(N,N,S,N/2,N/2,parts),22,26,.2).convert('RGB')
-XI=[(P[1],G),(P[2],G),(P[4],LM)]
-for n,S,p in(('Icon',N*.6/23.6,XI),('SXH',N*.78/80,[(P[0],G),(P[3],G)]+XI)):
-    J=white(S,p);rc(J,N*.21).save(OUT+f'/White-{n}-Rounded-2048.png')
-    for s in(2048,1024,512):J.resize((s,s),Image.LANCZOS).save(OUT+f'/White-{n}-{s}.png')
+# DEFAULT set: the approved icon tile and the approved green wordmark, untouched, centred on pure white
+def onwhite(src,w,h,tw,name):
+    im=Image.open(OUT+'/'+src).convert('RGBA');im=im.resize((tw,round(im.height*tw/im.width)),Image.LANCZOS)
+    b=Image.new('RGBA',(w,h),WH+(255,));b.alpha_composite(im,((w-im.width)//2,(h-im.height)//2));b.convert('RGB').save(OUT+'/'+name)
+onwhite('SXH-Transparent-LightBG.png',4000,1760,2960,'SXH-White-Wide.png')
+onwhite('SXH-Transparent-LightBG.png',2048,2048,1600,'SXH-White-Square.png')
+onwhite('SportXHub-Icon-2048.png',2048,2048,1500,'SportXHub-Icon-White.png')
