@@ -32,3 +32,9 @@ W,H=4000,1760
 rc(shadow(mint(W,H),word(W,H,W*.74/80,G,WH),36,34,.42).convert('RGB'),440).save(OUT+'/SXH-Mint-Plate.png')
 for n,x in(('WhiteX',WH),('LightBG',G)):
     t=word(4000,1300,4000*.94/80,G,x);t.crop(t.getchannel('A').getbbox()).save(OUT+f'/SXH-Transparent-{n}.png')
+# DEFAULT set: white background, green letters, lime dot. X icon + square SXH icon
+def white(S,parts):return shadow(Image.new('RGB',(N,N),WH),bev(N,N,S,N/2,N/2,parts),22,26,.2).convert('RGB')
+XI=[(P[1],G),(P[2],G),(P[4],LM)]
+for n,S,p in(('Icon',N*.6/23.6,XI),('SXH',N*.78/80,[(P[0],G),(P[3],G)]+XI)):
+    J=white(S,p);rc(J,N*.21).save(OUT+f'/White-{n}-Rounded-2048.png')
+    for s in(2048,1024,512):J.resize((s,s),Image.LANCZOS).save(OUT+f'/White-{n}-{s}.png')
