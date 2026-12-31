@@ -1,0 +1,10 @@
+// original SXH card: angled shoulders follow the logo's X cuts
+function card(o){const S='M70 60 L190 60 L240 20 L400 20 L450 60 L570 60 L620 110 L620 760 L560 830 L390 868 L320 910 L250 868 L80 830 L20 760 L20 110 Z',u='u'+o.n;
+return `<div class=card style="${o.st}"><svg viewBox="0 0 640 930"><defs><linearGradient id=${u}a x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#57b8a5 /><stop offset=.35 stop-color=#2E7F70 /><stop offset=.7 stop-color=#174c41 /><stop offset=1 stop-color=#0d332b /></linearGradient>
+<linearGradient id=${u}b x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color=#f4ffd0 /><stop offset=.25 stop-color=#C6F432 /><stop offset=.5 stop-color=#7ea31a /><stop offset=.72 stop-color=#e6ff8f /><stop offset=1 stop-color=#8fb71f /></linearGradient>
+<radialGradient id=${u}c cx=.5 cy=.33 r=.45><stop offset=0 stop-color=#d9fff4 stop-opacity=.75 /><stop offset=1 stop-color=#7DC7B7 stop-opacity=0 /></radialGradient><clipPath id=${u}d><path d="${S}"/></clipPath></defs>
+<path d="${S}" fill="url(#${u}b)"/><g transform="translate(320 465) scale(.965 .975) translate(-320 -465)"><path d="${S}" fill="url(#${u}a)"/><g clip-path="url(#${u}d)"><g fill=#fff opacity=.07><path d="M-60 0 L160 220 L160 420 L-60 200Z"/><path d="M700 0 L480 220 L480 420 L700 200Z"/><path d="M-60 330 L200 590 L200 700 L-60 440Z"/><path d="M700 330 L440 590 L440 700 L700 440Z"/></g><rect width=640 height=930 fill="url(#${u}c)"/><path d="M-50 330 L330 -50 L420 -50 L-50 420Z" fill=#fff opacity=.13 /></g></g>
+<path d="${S}" transform="translate(320 465) scale(.925 .945) translate(-320 -465)" fill=none stroke=#C6F432 stroke-opacity=.55 stroke-width=2 /></svg>
+<div class=pl><img src="${o.img}" style="${o.is}"></div>
+<div class=pos><span class="t num">${o.num}</span><span class=t>${o.pos}</span></div><img class=bd src=icon.png>
+<div class=inf><div class="nm t">${o.name}</div><div class=ln></div><div class=st>${o.s.map(x=>`<div><b class=t>${x[1]}</b><span class=t>${x[0]}</span></div>`).join('')}</div></div></div>`}
