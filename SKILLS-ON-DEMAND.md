@@ -24,5 +24,7 @@ Install into the repo: `npx skills add <source> -a claude-code --copy -y -s <ski
 | directing-stickman-videos Code Engine (B) media | kaomei/stickman-video-director | stickman mode B (full ~500 MB install) |
 | full caveman suite | JuliusBrussee/caveman | deeper token analytics |
 
+Installed later: `voice-clone-tts` (x-half/voice-clone-tts) — free voice cloning via OpenBMB VoxCPM2 demo.
+
 Other free sources to search when something is missing: `npx skills find <query>`, skills.sh,
 `zhuyansen/awesome-claude-video-skills`, `iart-ai/motion-skills` (index of 19 motion packs).
